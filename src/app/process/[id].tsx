@@ -8,6 +8,7 @@ import { Accordion } from '@/components/accordion';
 import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Badge } from '@/components/badge';
 import { PressableScale } from '@/components/pressable-scale';
+import { ShareButtons } from '@/components/share-buttons';
 import { StateMessage } from '@/components/state-message';
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
@@ -112,6 +113,7 @@ function ProcessDetail({ process }: { process: Process }) {
     });
   const openExport = () => router.push({ pathname: '/export/[id]', params: { id: process.id } });
   const openEdit = () => router.push({ pathname: '/process/modifier/[id]', params: { id: process.id } });
+  const openLink = () => router.push({ pathname: '/partager-lien', params: { source: 'process', id: process.id } });
   const openSharing = () => router.push({ pathname: '/partage/[id]', params: { id: process.id } });
   const openMyPart = () => router.push({ pathname: '/ma-partie/[id]', params: { id: process.id } });
   const track = () => {
@@ -131,7 +133,8 @@ function ProcessDetail({ process }: { process: Process }) {
       t.common.cancel,
     );
 
-  // Les 4 actions rondes : Modifier (ou Ma partie pour un process partagé avec moi), Exporter, Partager, Suivre.
+  // Les actions rondes : Modifier (ou Ma partie pour un process partagé avec moi), Exporter, Suivre.
+  // Le partage a ses deux boutons sous le titre (ShareButtons).
   const quick = (
     [
       imported
@@ -153,9 +156,6 @@ function ProcessDetail({ process }: { process: Process }) {
         icon: { ios: 'square.and.arrow.down', android: 'download' },
         onPress: openExport,
       },
-      imported
-        ? { label: t.detail.quick.share, icon: { ios: 'person.2', android: 'group' }, onPress: openSharing }
-        : { label: t.detail.quick.share, icon: { ios: 'square.and.arrow.up', android: 'share' }, onPress: share },
       { label: t.detail.quick.track, icon: { ios: 'clock', android: 'schedule' }, onPress: track },
     ] as (QuickActionProps | null)[]
   ).filter((action): action is QuickActionProps => action !== null);
@@ -166,7 +166,7 @@ function ProcessDetail({ process }: { process: Process }) {
     {
       label: t.viewLink.menu,
       icon: { ios: 'link', android: 'link' },
-      onPress: () => router.push({ pathname: '/partager-lien', params: { source: 'process', id: process.id } }),
+      onPress: openLink,
     },
     ...(imported
       ? [
@@ -264,6 +264,8 @@ function ProcessDetail({ process }: { process: Process }) {
             </Pressable>
           )}
         </View>
+
+        <ShareButtons onInvite={imported ? openSharing : undefined} onLink={openLink} />
 
         <View style={styles.stats}>
           <StatTile value={summary.stepCount} label={t.detail.stats.steps(summary.stepCount)} />
