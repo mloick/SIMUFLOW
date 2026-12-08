@@ -1223,6 +1223,15 @@ export const enScreens: ScreenMessages = {
     addAttachmentAfter: 'Add an attachment after',
   },
 
+  shareButtons: {
+    invite: 'Invite',
+    inviteHint: 'Invites a team member who has a SimuFlow account',
+    link: 'Link',
+    linkHint: 'Creates a link anyone can open without an account',
+    explain: 'Invite: a team member, with an account. Link: anyone, without an account, to look.',
+    explainLink: 'Link: anyone opens it without an account, to look and try.',
+  },
+
   viewLink: {
     kinds: { form: 'Form', workflow: 'Workflow', form_workflow: 'Form and workflow' },
     openError: 'The link could not be opened.',

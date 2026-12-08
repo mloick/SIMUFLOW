@@ -1260,6 +1260,16 @@ export const frScreens = {
     addAttachmentAfter: 'Ajouter une pièce jointe après',
   },
 
+  /** Boutons « Inviter » et « Lien » sous le titre d'un process ou d'un formulaire. */
+  shareButtons: {
+    invite: 'Inviter',
+    inviteHint: 'Invite une personne de l’équipe, qui a un compte SimuFlow',
+    link: 'Lien',
+    linkHint: 'Crée un lien que n’importe qui ouvre sans compte',
+    explain: 'Inviter : une personne de l’équipe, avec un compte. Lien : n’importe qui, sans compte, pour regarder.',
+    explainLink: 'Lien : n’importe qui l’ouvre sans compte, pour regarder et essayer.',
+  },
+
   viewLink: {
     kinds: { form: 'Formulaire', workflow: 'Workflow', form_workflow: 'Formulaire et workflow' },
     // Page du lien, ouverte sans compte.
