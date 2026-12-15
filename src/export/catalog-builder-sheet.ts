@@ -7,9 +7,8 @@
  * est dans l'app, corrections comprises.
  *
  * Parties produites : 0 Avant de commencer, 1 Template, 2 Details,
- * 3 Destination, 5 Questions, 6 UI Policy, puis les points à vérifier.
- * Location, Settings, Access et Release (4, 7, 8, 10) attendent des colonnes
- * que le template ne lit pas encore.
+ * 3 Destination, 4 Location, 5 Questions, 6 UI Policy, 7 Settings, 8 Access,
+ * puis les contrôles et les points à vérifier. Release (10) viendra plus tard.
  *
  * Seuls quelques types de question ont été relevés sur le Builder
  * (BUILDER_TYPES) ; les autres sont marqués « à relever » dans la fiche.
@@ -127,6 +126,14 @@ export function formToBuilderSheet(form: FormTemplate, options: BuilderSheetOpti
   };
   const out: string[] = [];
   const line = (text = '') => out.push(text);
+  /** Une ligne « Libellé : valeurs », ou « à renseigner » et un point à vérifier si la liste est vide. */
+  const listPart = (label: string, values: readonly string[] | undefined, missing?: string) => {
+    if (values && values.length > 0) line(`- **${label}** : ${values.map(oneLine).join(', ')}`);
+    else {
+      line(`- **${label}** : à renseigner`);
+      if (missing) check(missing);
+    }
+  };
 
   line(`# Fiche Catalog Builder : ${name}`);
   line();
@@ -156,7 +163,8 @@ export function formToBuilderSheet(form: FormTemplate, options: BuilderSheetOpti
   line();
   line(`- **Item name** : ${name}`);
   line(`- **Short description** : ${form.description ? oneLine(form.description) : '(à rédiger)'}`);
-  line(`- **Description** : ${form.description ? oneLine(form.description) : '(à rédiger)'}`);
+  const details = form.details ?? form.description;
+  line(`- **Description** : ${details ? oneLine(details) : '(à rédiger)'}`);
   line('- Remplacer le texte par défaut du modèle : il ne doit jamais rester.');
   if (form.keywords.length > 0) line(`- Mots clés pour la recherche : ${form.keywords.join(', ')}`);
   line();
@@ -166,6 +174,13 @@ export function formToBuilderSheet(form: FormTemplate, options: BuilderSheetOpti
   line();
   if (template?.table) line(`- Table attendue : **${template.table}** (lecture seule, à vérifier).`);
   else line('- Table attendue : à vérifier à l’écran.');
+  line();
+
+  // 4. Location : le catalogue manque souvent, et sans lui le formulaire est introuvable.
+  line('## 4. Location');
+  line();
+  listPart('Catalog', form.catalogs, 'Renseigner le catalogue (onglet Location du template)');
+  listPart('Category', form.categories, 'Renseigner la catégorie (onglet Location du template)');
   line();
 
   // 5. Questions
@@ -241,12 +256,25 @@ export function formToBuilderSheet(form: FormTemplate, options: BuilderSheetOpti
     });
   }
 
+  // 7. Settings : le template ne les décrit pas, on les décide à l'écran.
+  line('## 7. Settings');
+  line();
+  line('- **Hide attachment button** : à décider. Sans lui, la zone « Add attachments » générale apparaît sous la dernière question.');
+  line();
+
+  // 8. Access
+  line('## 8. Access');
+  line();
+  listPart('Available for', form.availableFor, 'Renseigner « Available for » (onglet Access du template)');
+  if ((form.notAvailableFor ?? []).length > 0) listPart('Not available for', form.notAvailableFor);
+  line('- « Not available for » l’emporte sur « Available for ».');
+  line();
+
   // Contrôles et points ouverts
   line('## Avant de soumettre');
   line();
   line(`- Le formulaire publié doit avoir ${form.questions.length} questions et ${policies.length} UI ${policies.length > 1 ? 'policies' : 'policy'}.`);
   line('- « Review and submit » peut afficher « No ui policies added » alors qu’elles existent : contrôler l’onglet Catalog UI Policies de la fiche publiée.');
-  line('- La zone « Add attachments » générale apparaît sous la dernière question, sauf si Hide attachment est coché dans Settings.');
   line();
   line('## Points à vérifier');
   line();

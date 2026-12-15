@@ -48,8 +48,11 @@ describe('formToBuilderSheet', () => {
       '## 1. Template',
       '## 2. Details',
       '## 3. Destination',
+      '## 4. Location',
       '## 5. Questions',
       '## 6. UI Policy',
+      '## 7. Settings',
+      '## 8. Access',
       '## Avant de soumettre',
       '## Points à vérifier',
     ]);
@@ -58,6 +61,16 @@ describe('formToBuilderSheet', () => {
     expect(sheet).toContain("Créer l'update set **Demande sur un dossier**");
     expect(sheet).toContain('Modèle : **Standard Catalog Item**');
     expect(sheet).toContain('Table attendue : **sc_req_item**');
+  });
+
+  it('reprend la description longue, le catalogue, la catégorie et l’accès du template', () => {
+    expect(sheet).toContain('- **Short description** : Signaler un problème sur un dossier');
+    expect(sheet).toContain('- **Description** : Utilisez ce formulaire pour signaler une erreur ou un changement sur un dossier.');
+    expect(sheet).toContain('- **Catalog** : Catalogue des services');
+    expect(sheet).toContain('- **Category** : Dossiers');
+    expect(sheet).toContain('- **Available for** : Tous les clients');
+    expect(sheet).toContain('- **Not available for** : Comptes de test');
+    expect(sheet).toContain('**Hide attachment button** : à décider');
   });
 
   it('écrit une fiche par question, avec les libellés du Builder', () => {
@@ -113,14 +126,18 @@ describe('cas particuliers', () => {
 
   it('traite un texte d’information comme un libellé mis en forme, sans Question label', () => {
     const sheet = formToBuilderSheet(
-      form([question(1, { type: 'info', label: 'À lire', explanation: 'Consultez le guide avant de commencer.' })]),
+      form([question(1, { type: 'info', label: 'À lire', explanation: 'Consultez le guide avant de commencer.' })], {
+        catalogs: ['Catalogue A'],
+        categories: ['Rubrique B'],
+        availableFor: ['Tout le monde'],
+      }),
       { date: 'x' },
     );
+    expect(sheet).toContain('## Points à vérifier\n\nAucun.');
     expect(sheet).toContain('- **Question type** : Display label > Rich text');
     expect(sheet).toContain("- Texte, saisi dans l'éditeur : Consultez le guide avant de commencer.");
     expect(sheet).not.toContain('Question label** :');
     expect(sheet).toContain('Aucune : toutes les questions sont toujours affichées.');
-    expect(sheet).toContain('## Points à vérifier\n\nAucun.');
   });
 
   it('demande de choisir le modèle quand le type de ticket est inconnu', () => {
@@ -129,6 +146,15 @@ describe('cas particuliers', () => {
     expect(sheet).toContain('Modèle : **à choisir**');
     expect(sheet).toContain('- [ ] Choisir le modèle du Builder');
     expect(sheet).toContain('**Short description** : (à rédiger)');
+  });
+
+  it('signale le catalogue et l’accès manquants', () => {
+    const sheet = formToBuilderSheet(form([]), { date: 'x' });
+    expect(sheet).toContain('- **Catalog** : à renseigner');
+    expect(sheet).toContain('- **Available for** : à renseigner');
+    expect(sheet).not.toContain('Not available for** :');
+    expect(sheet).toContain('- [ ] Renseigner le catalogue (onglet Location du template).');
+    expect(sheet).toContain('- [ ] Renseigner « Available for » (onglet Access du template).');
   });
 
   it('écrit les retours à la ligne sur une seule ligne', () => {
