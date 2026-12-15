@@ -105,4 +105,16 @@ describe('FormScreen', () => {
     await fireEvent.press(screen.getByText('Garder ce formulaire'));
     expect(screen.getByText('Gardé : retrouvez-le dans Profil, « Mes formulaires ».')).toBeOnTheScreen();
   });
+
+  it('range les points à vérifier et la suite de l’envoi dans « Plus », dépliables', async () => {
+    showForm(template);
+    await render(<FormScreen />);
+    expect(screen.queryByText('Après l’envoi')).toBeNull();
+    const points = template.warnings.length;
+    await fireEvent.press(screen.getByText(`${points} point${points > 1 ? 's' : ''} à vérifier`));
+    expect(screen.getByText(template.warnings[0].message)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByLabelText('Après l’envoi'));
+    expect(screen.queryByText(template.warnings[0].message)).toBeNull();
+    expect(screen.getByText(`Ticket attribué à ${template.assignmentGroup}`)).toBeOnTheScreen();
+  });
 });
