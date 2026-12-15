@@ -189,7 +189,8 @@ export function FormField({
       {question.type === 'checkbox' &&
         (question.options.length > 0 ? (
           <>
-            {question.options.length > 1 && (
+            {question.options.length > 1 &&
+              !sameText(question.help, question.single ? f.singleChoice : f.multipleChoice) && (
               <ThemedText type="small" themeColor="textSecondary">
                 {question.single ? f.singleChoice : f.multipleChoice}
               </ThemedText>
@@ -465,6 +466,18 @@ export function Dropdown({
 }
 
 /** Un texte dont les liens (https://…, www.…) sont soulignés et s'ouvrent d'un toucher. */
+/** Le texte d'aide du template dit déjà la même chose (« Plusieurs choix possibles ») : ne pas l'écrire deux fois. */
+function sameText(a: string | undefined | null, b: string): boolean {
+  const simple = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/gi, ' ')
+      .trim()
+      .toLowerCase();
+  return !!a && simple(a) === simple(b);
+}
+
 function LinkedText({ text, color, hint }: { text: string; color: string; hint: string }) {
   return (
     <>
