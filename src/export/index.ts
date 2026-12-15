@@ -13,6 +13,7 @@ import { processToBpmn } from './bpmn';
 import { processToDrawio } from './drawio';
 
 export { processToBpmn } from './bpmn';
+export { formToBuilderSheet } from './catalog-builder-sheet';
 export { processToDrawio } from './drawio';
 export { processToPdfHtml } from './pdf';
 export { diagramSvg } from './svg';
