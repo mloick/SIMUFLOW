@@ -84,10 +84,14 @@ def template(nom="template-formulaire.xlsx"):
         ["Ticket : Incident, Case ou Request", "Voir l'onglet Values", "Request"],
         ["Nom du formulaire visible", "Nom unique du formulaire", "Demande sur un dossier"],
         ["Description du formulaire", "Affichée sur la tuile du formulaire", "Signaler un problème sur un dossier"],
+        ["Item Details (optional)", "Texte long affiché sur la page du formulaire",
+         "Utilisez ce formulaire pour signaler une erreur ou un changement sur un dossier."],
         ["Mots clés pour retrouver le formulaire", "Aident la recherche", "dossier, document, adresse"],
     ])
     remplir(classeur.create_sheet("2 - Location"), [
-        ["Où le formulaire apparaît"], [None, "Instructions", "Your Value"], ["Category", "Rubrique du catalogue", "Dossiers"],
+        ["Où le formulaire apparaît"], [None, "Instructions", "Your Value"],
+        ["Catalog", "Catalogue du portail", "Catalogue des services"],
+        ["Category", "Rubrique du catalogue", "Dossiers"],
     ])
     questions = classeur.create_sheet("3 - Questions")
     lignes = [
@@ -130,7 +134,8 @@ def template(nom="template-formulaire.xlsx"):
     ]
     remplir(questions, lignes)
     remplir(classeur.create_sheet("4 - Access"), [["Qui peut faire la demande"], [None, "Instructions", "Your Value"],
-                                                  ["Disponible pour", "Public visé", "Tous les clients"]])
+                                                  ["Disponible pour", "Public visé", "Tous les clients"],
+                                                  ["Pas disponible pour", "Public exclu, prioritaire", "Comptes de test"]])
     remplir(classeur.create_sheet("5 - Fulfillment flow"), [
         ["Traitement de la demande"],
         [None, "Instructions", "Task 1", "Task 2"],

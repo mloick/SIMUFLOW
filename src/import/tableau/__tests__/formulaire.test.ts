@@ -298,3 +298,41 @@ describe('template en anglais', () => {
   });
 });
 
+
+describe('onglets Location et Access', () => {
+  it('lit le catalogue, la catégorie, l’accès et la description longue, même avec les intitulés du template complet', () => {
+    const template = readFormTemplate(
+      workbook(
+        sheet('1 - Basic info', [
+          ['', 'Instructions', 'Your Value'],
+          ['Description du formulaire', '', 'Courte'],
+          ['Item Details (optional)', '', 'Longue'],
+        ]),
+        sheet('2 - Location', [
+          ['', 'Instructions', 'Your Value'],
+          ['Catalog - ne pas renseigner', '', 'Catalogue A ; Catalogue B'],
+          ['Category\nRegrouper les formulaires', '', 'Rubrique'],
+          ['Topic - ne pas renseigner', '', 'Sujet'],
+        ]),
+        sheet('3 - Questions', [['', 'Question 1'], ['Nom de la question', 'Nom'], ['Format', 'Texte sur une ligne']]),
+        sheet('4 - Access', [
+          ['', 'Instructions', 'Your Value'],
+          ['Propriétaire du Catalogue', '', 'Personne X'],
+          ['Disponible pour (ciblage)', '', 'Groupe 1, Groupe 2'],
+          ['Not available for', '', 'Groupe 3'],
+        ]),
+      ),
+    )!;
+    expect(template.description).toBe('Courte');
+    expect(template.details).toBe('Longue');
+    expect(template.catalogs).toEqual(['Catalogue A', 'Catalogue B']);
+    expect(template.categories).toEqual(['Rubrique']);
+    expect(template.availableFor).toEqual(['Groupe 1', 'Groupe 2']);
+    expect(template.notAvailableFor).toEqual(['Groupe 3']);
+  });
+
+  it('laisse ces listes vides sans les onglets', () => {
+    const template = readFormTemplate(workbook(sheet('3 - Questions', [['', 'Question 1'], ['Nom de la question', 'Nom'], ['Format', 'Texte']])))!;
+    expect([template.details, template.catalogs, template.availableFor]).toEqual([null, [], []]);
+  });
+});

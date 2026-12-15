@@ -50,3 +50,12 @@ describe('anonymizeShown', () => {
     expect(getShownForm()).toMatchObject({ form, workflow, source: 'Famille X.xlsx', anonymous: undefined });
   });
 });
+
+describe('anonymizeForm et l’onglet Access', () => {
+  it('renomme aussi les publics « Available for » et « Not available for »', () => {
+    const text = JSON.stringify(anonymizeForm(form, workflow).form);
+    expect(form.availableFor).toEqual(['Tous les clients']);
+    expect(text).not.toContain('Tous les clients');
+    expect(text).not.toContain('Comptes de test');
+  });
+});

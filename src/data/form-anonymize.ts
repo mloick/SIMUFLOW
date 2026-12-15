@@ -34,7 +34,14 @@ export function formActors(form: FormTemplate, workflow: LinkedWorkflow | null):
       : workflow?.kind === 'process'
         ? workflow.process.steps.map((step) => step.actor)
         : [];
-  return distinctNames([form.assignmentGroup, ...form.tasks.map((task) => task.group), ...fromWorkflow]);
+  return distinctNames([
+    form.assignmentGroup,
+    ...form.tasks.map((task) => task.group),
+    // Groupes ou publics de l'onglet Access : renommés comme les autres groupes.
+    ...(form.availableFor ?? []),
+    ...(form.notAvailableFor ?? []),
+    ...fromWorkflow,
+  ]);
 }
 
 export function anonymizeForm(form: FormTemplate, workflow: LinkedWorkflow | null, hidden: string[] = []): AnonymousForm {

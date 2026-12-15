@@ -124,8 +124,23 @@ export type FormTemplate = {
   assignmentGroup: string | null;
   /** Résumé du ticket créé, avec ses {réponses}. */
   summary: string | null;
+  /** Texte long de l'item (« Item Details »), sous la description courte. */
+  details?: string | null;
+  /** Catalogues et catégories où le formulaire apparaît (onglet Location). */
+  catalogs?: string[];
+  categories?: string[];
+  /** Qui peut voir et envoyer le formulaire, et qui ne le peut pas (onglet Access). */
+  availableFor?: string[];
+  notAvailableFor?: string[];
   warnings: FormWarning[];
 };
+
+/** Une liste écrite dans une case : séparée par des virgules, des points-virgules ou des retours à la ligne. */
+const listOf = (text: string | undefined) =>
+  (text ?? '')
+    .split(/[,;\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 // ---------------------------------------------------------------------------
 // Textes
@@ -690,8 +705,26 @@ export function readFormTemplate(workbook: Workbook): FormTemplate | null {
     ? readValues(basicSheet, [
         ['name', /nom du formulaire|^nom\b|item name|^name/],
         ['description', /^description/],
+        ['details', /item details|details du formulaire/],
         ['ticket', /^ticket/],
         ['keywords', /mots?.cles?|keyword/],
+      ])
+    : {};
+
+  const locationSheet = findSheet(workbook, ['location']);
+  const location = locationSheet
+    ? readValues(locationSheet, [
+        ['catalog', /^catalog/],
+        ['category', /^categor/],
+      ])
+    : {};
+
+  const accessSheet = findSheet(workbook, ['access']);
+  // « Pas disponible pour » d'abord : « Not available for » contient « available for ».
+  const access = accessSheet
+    ? readValues(accessSheet, [
+        ['not', /^pas disponible|not available/],
+        ['available', /^disponible|available for/],
       ])
     : {};
 
@@ -729,14 +762,16 @@ export function readFormTemplate(workbook: Workbook): FormTemplate | null {
     name: basic.name ?? null,
     description: basic.description ?? null,
     ticketType: basic.ticket ?? null,
-    keywords: (basic.keywords ?? '')
-      .split(/[,;\n]/)
-      .map((word) => word.trim())
-      .filter(Boolean),
+    keywords: listOf(basic.keywords),
     questions,
     tasks,
     assignmentGroup: assignment.group ?? null,
     summary: assignment.summary ?? null,
+    details: basic.details ?? null,
+    catalogs: listOf(location.catalog),
+    categories: listOf(location.category),
+    availableFor: listOf(access.available),
+    notAvailableFor: listOf(access.not),
     warnings,
   };
 }
