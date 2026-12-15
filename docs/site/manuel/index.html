@@ -478,7 +478,7 @@ const G=[
    {t:'Donner votre avis',d:'Comme un membre : « Valider », ou « À revoir… » avec un commentaire. Chaque avis porte votre nom.',img:'relire'}
   ],tip:'Le lien affiche « Lien expiré » après 30 jours : demandez à la personne qui vous l’a envoyé de le prolonger.'},
  {id:'lien-consultation',ch:'equipe',title:'Envoyer un formulaire ou un workflow par lien',short:'Le montrer à quelqu’un qui n’a ni compte ni formation, dans son navigateur.',
-  intro:'Connecté à votre compte, ouvrez un formulaire (avec ou sans son workflow), ou la fiche d’un process, et touchez « Lien », le bouton à contour sous le titre.',
+  intro:'Connecté à votre compte, ouvrez un formulaire (avec ou sans son workflow) et touchez « Partager » sous son titre, ou ouvrez la fiche d’un process et touchez « Lien », le bouton à contour sous le titre.',
   steps:[
    {t:'Préparer le lien',d:'Vérifiez le titre affiché, puis écrivez si vous voulez un mot pour la personne (« regardez surtout l’étape de validation »). Anonymisez avant si le contenu cite de vrais noms.',img:'partager-lien'},
    {t:'Créer et envoyer',d:'« Créer le lien », puis « Envoyer » : par message, par e-mail ou copié. Le lien est valable 30 jours. Dans « Mes liens de consultation », « Prolonger » en ajoute 30 et « Retirer » le coupe.',img:'partager-lien'}
@@ -520,12 +520,13 @@ const G=[
   intro:'Un template de formulaire (un classeur Excel avec ses onglets de questions) est reconnu tout seul à l’import, en français comme en anglais.',
   steps:[
    {t:'Voir le formulaire',d:'Il s’affiche tel que le demandeur le verra, et se remplit pour de vrai : les questions conditionnelles apparaissent selon les réponses.',img:'formulaire'},
+   {t:'Les outils du formulaire',d:'Sous le titre, des pastilles le résument : nombre de questions, workflow lié, « Simulation » (rien n’est envoyé). « Modifier » ouvre l’éditeur, « Partager » crée un lien. « Plus » range le reste : le workflow lié (« Lier », « Changer »), « Anonymiser le formulaire », la fiche Catalog Builder et « Garder ce formulaire ».',img:'formulaire-plus'},
    {t:'Envoyer pour vérifier',d:'L’envoi vérifie les réponses obligatoires et les formats, puis affiche le récapitulatif. Rien n’est envoyé.',img:'formulaire-recap'}
-  ],tip:'Relié à son workflow, la réponse choisit la situation à simuler ou à suivre.'},
+  ],tip:'Relié à son workflow (« Plus », puis « Lier »), la réponse choisit la situation à simuler ou à suivre.'},
  {id:'corriger-formulaire',ch:'confort',title:'Corriger un formulaire importé',short:'Faire apparaître une question selon une réponse, ajouter un texte avec un lien.',
   intro:'Un template est souvent rempli à la main : des conditions manquent ou sont fausses. Tout se corrige dans l’app, sans toucher au fichier.',
   steps:[
-   {t:'Ouvrir l’éditeur',d:'Sur le formulaire, touchez « Modifier le formulaire ». Les questions viennent une à la fois : la question posée, comment répondre (quatre grandes tuiles, les autres sous « Autres façons »), obligatoire ou non. « Question suivante » et « Précédente » pour avancer ; « Toutes les questions » pour aller directement à l’une d’elles.',img:'editeur-formulaire'},
+   {t:'Ouvrir l’éditeur',d:'Sur le formulaire, touchez « Modifier », sous le titre. Les questions viennent une à la fois : la question posée, comment répondre (quatre grandes tuiles, les autres sous « Autres façons »), obligatoire ou non. « Question suivante » et « Précédente » pour avancer ; « Toutes les questions » pour aller directement à l’une d’elles.',img:'editeur-formulaire'},
    {t:'Faire apparaître une question selon une réponse',d:'Allez à la question qui doit apparaître, pas celle qui décide, et touchez « Plus d’options ». Sous « S’affiche », choisissez la question dont elle dépend, puis la réponse qui la fait apparaître. « Retirer » enlève une condition mal lue.',img:'editeur-formulaire'},
    {t:'Ajouter un texte d’information',d:'Sur un justificatif, touchez « Plus d’options », puis « Ajouter une question après » ; sur la nouvelle question, choisissez « Texte d’information » sous « Autres façons ». La première ligne de l’intitulé sert de titre ; un lien https:// s’ouvre d’un toucher. Il reprend les conditions de la question d’avant et n’attend aucune réponse.',img:'texte-information'},
    {t:'Enregistrer',d:'Touchez « Enregistrer », puis remplissez le formulaire pour vérifier que chaque question apparaît au bon choix.',img:'texte-information'}
@@ -533,9 +534,9 @@ const G=[
  {id:'fiche-catalog-builder',ch:'confort',title:'Construire un formulaire dans un outil de tickets',short:'Exporter une fiche à suivre pour le reconstruire dans le Catalog Builder de ServiceNow.',
   intro:'Le Catalog Builder de ServiceNow n’a pas d’import : on y construit le formulaire à la main. La fiche suit ses écrans dans l’ordre, avec leurs libellés anglais, pour recopier chaque valeur sans réfléchir.',
   steps:[
-   {t:'Exporter la fiche',d:'Sur le formulaire, sous le workflow lié, touchez « Exporter la fiche ». Un fichier Markdown part avec la feuille de partage (sur le web, il se télécharge). Il reprend le formulaire tel qu’il est dans l’app, corrections comprises.',img:'fiche-catalog-builder'},
-   {t:'Suivre les écrans du Builder',d:'Une partie par écran : update set à créer, modèle, Details, Location, une fiche par question (type, label, nom, obligatoire, aide, exemple, choix), une UI policy par groupe de conditions, Settings et Access.',img:'fiche-catalog-builder'},
-   {t:'Contrôler avant de soumettre',d:'En bas, le nombre de questions et de UI policies attendu, puis les points à vérifier : un type de question pas encore relevé, un catalogue ou un public manquant.',img:'fiche-catalog-builder'}
+   {t:'Exporter la fiche',d:'Sur le formulaire, touchez « Plus », puis « Fiche Catalog Builder ». Un fichier Markdown part avec la feuille de partage (sur le web, il se télécharge). Il reprend le formulaire tel qu’il est dans l’app, corrections comprises.',img:'formulaire-plus'},
+   {t:'Suivre les écrans du Builder',d:'Une partie par écran : update set à créer, modèle, Details, Location, une fiche par question (type, label, nom, obligatoire, aide, exemple, choix), une UI policy par groupe de conditions, Settings et Access.',img:'formulaire-plus'},
+   {t:'Contrôler avant de soumettre',d:'En bas, le nombre de questions et de UI policies attendu, puis les points à vérifier : un type de question pas encore relevé, un catalogue ou un public manquant.',img:'formulaire-plus'}
   ],tip:'Remplissez les onglets Location et Access du template : sans catalogue, le formulaire publié est introuvable. La fiche est rédigée en français.'},
  {id:'reglages',ch:'confort',title:'Régler l’app à votre goût',short:'Couleurs, mode sombre, langue, rappels, Siri.',
   intro:'Le troisième onglet, Réglages. Chaque réglage a son bouton « ? » qui l’explique.',

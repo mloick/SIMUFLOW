@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import FormScreen from '@/app/formulaire';
 import { getSentAnswers, showForm } from '@/data/form-store';
@@ -59,7 +59,7 @@ describe('FormScreen', () => {
     const { situations } = workbookToSituations(linked);
     showForm({ ...form, questions: form.questions.slice(1, 3) }, { source: 'f.xlsx', workflow: { kind: 'situations', source: 'f.xlsx', situations } });
     await render(<FormScreen />);
-    expect(screen.getByText('6 situations. La réponse à « Situation » choisit le process qui suit la demande (6 choix reliés).')).toBeOnTheScreen();
+    expect(screen.getByText('Workflow · 6 situations')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText('Situation'));
     await fireEvent.press(screen.getByText('Cas 3'));
     await fireEvent.press(screen.getByText('Oui'));
@@ -73,7 +73,7 @@ describe('FormScreen', () => {
   it('un formulaire seul s’arrête à l’envoi', async () => {
     showForm({ ...template, questions: template.questions.slice(1, 3) });
     await render(<FormScreen />);
-    expect(screen.getByText('Formulaire seul')).toBeOnTheScreen();
+    expect(screen.getByText('Sans workflow')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText('Situation'));
     await fireEvent.press(screen.getByText('Cas 1'));
     await fireEvent.press(screen.getByText('Oui'));
@@ -85,11 +85,24 @@ describe('FormScreen', () => {
   it('exporte la fiche Catalog Builder du formulaire affiché', async () => {
     showForm(template);
     await render(<FormScreen />);
+    await fireEvent.press(screen.getByLabelText('Plus'));
     expect(screen.getByText('Fiche Catalog Builder')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText('Exporter la fiche'));
+    await fireEvent.press(screen.getByLabelText('Fiche Catalog Builder'));
+    await waitFor(() => expect(shareTextFile).toHaveBeenCalled());
     const [fileName, content, mimeType] = jest.mocked(shareTextFile).mock.calls[0];
     expect(fileName).toBe('fiche-catalog-builder-demande-sur-un-dossier.md');
     expect(mimeType).toBe('text/markdown');
     expect(content).toContain('# Fiche Catalog Builder : Demande sur un dossier');
+  });
+
+  it('range le workflow, l’anonymisation et « Garder » dans la feuille « Plus »', async () => {
+    showForm({ ...template, questions: template.questions.slice(1, 3) });
+    await render(<FormScreen />);
+    expect(screen.queryByText('Anonymiser le formulaire')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Plus'));
+    expect(screen.getByText('Aucun workflow')).toBeOnTheScreen();
+    expect(screen.getByText('Anonymiser le formulaire')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Garder ce formulaire'));
+    expect(screen.getByText('Gardé : retrouvez-le dans Profil, « Mes formulaires ».')).toBeOnTheScreen();
   });
 });

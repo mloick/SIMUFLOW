@@ -1,17 +1,18 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnonymizeOption } from '@/components/anonymize-option';
 import { Badge, type BadgeTone } from '@/components/badge';
 import { FormField } from '@/components/form-field';
+import { FormMoreSheet, MoreRow } from '@/components/form-more-sheet';
 import { PrimaryButton } from '@/components/primary-button';
 import { situationMeta } from '@/components/situation-list';
-import { ShareButtons } from '@/components/share-buttons';
 import { StateMessage } from '@/components/state-message';
-import { SymbolView } from '@/components/symbol';
+import { PressableScale } from '@/components/pressable-scale';
+import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { processForForm, readWorkflowFile, startFormTracking } from '@/data/form-chain';
@@ -71,6 +72,8 @@ export default function FormScreen() {
   const [attempted, setAttempted] = useState(false);
   const [sent, setSent] = useState(false);
   const [showHidden, setShowHidden] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [builderError, setBuilderError] = useState<string | null>(null);
   const [hiddenWords, setHiddenWords] = useState(shown?.anonymous?.hidden.join(', ') ?? '');
 
   // Formulaire modifié dans l'éditeur : les réponses repartent de zéro.
@@ -123,6 +126,40 @@ export default function FormScreen() {
     }
   };
   const unlink = () => setShownWorkflow(null);
+
+  /**
+   * Ferme la feuille « Plus », puis lance l'action. Sur iOS, un sélecteur de
+   * fichier ou un partage ouvert pendant que la feuille se ferme ne s'affiche
+   * pas : on attend la fin de l'animation.
+   */
+  const afterSheet = (action: () => void) => {
+    setMoreOpen(false);
+    if (Platform.OS === 'ios') setTimeout(action, 400);
+    else action();
+  };
+
+  /** Fiche à suivre pour reconstruire le formulaire dans le Catalog Builder, partagée en Markdown. */
+  const exportSheet = async () => {
+    setBuilderError(null);
+    try {
+      await shareTextFile(builderSheetFileName(form), formToBuilderSheet(form), 'text/markdown', f.builderSheet);
+    } catch (cause) {
+      setBuilderError(cause instanceof Error && cause.message ? cause.message : f.builderError);
+    }
+  };
+
+  const workflowChip =
+    workflow?.kind === 'situations'
+      ? f.workflowChip(count(workflow.situations.length, t.words.situation))
+      : workflow
+        ? f.processChip
+        : f.noWorkflowChip;
+  const workflowDetail =
+    workflow?.kind === 'situations'
+      ? `${workflow.source || f.workflow} · ${count(workflow.situations.length, t.words.situation)}`
+      : workflow
+        ? workflow.process.name
+        : f.moreNoWorkflowText;
   /** Anonymiser : les groupes deviennent Service A, B…, partout, workflow compris. */
   const toggleAnonymous = () => anonymizeShown(shown?.anonymous ? null : parseHiddenWords(hiddenWords));
   const changeHiddenWords = (value: string) => {
@@ -249,70 +286,141 @@ export default function FormScreen() {
       style={{ backgroundColor: theme.background }}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
-      <View style={[styles.notice, { backgroundColor: theme.primaryBackground }]}>
-        <SymbolView name={{ ios: 'square.and.pencil', android: 'edit_note' }} size={20} tintColor={theme.link} />
-        <View style={[styles.flex, styles.noticeText]}>
-          <ThemedText type="small">
-            {f.fillIntro} {hidden > 0 && f.willAppear(hidden, count(hidden, t.words.question))}
-            {f.nothingSent}
-          </ThemedText>
-          {hidden > 0 && (
-            <Pressable
-              onPress={() => setShowHidden(!showHidden)}
-              accessibilityRole="switch"
-              accessibilityState={{ checked: showHidden }}
-              hitSlop={8}>
-              <ThemedText type="smallBold" style={{ color: theme.link }}>
-                {showHidden ? f.hideHidden : f.showHidden}
-              </ThemedText>
-            </Pressable>
-          )}
+      <View style={[styles.card, styles.padded, styles.top, { backgroundColor: theme.surface }]}>
+        <ThemedText type="subtitle" accessibilityRole="header">
+          {form.name ?? f.unnamed}
+        </ThemedText>
+        {form.description && <ThemedText themeColor="textSecondary">{form.description}</ThemedText>}
+        <View style={styles.badges}>
+          <Badge label={count(form.questions.length, t.words.question)} />
+          {form.ticketType && <Badge label={form.ticketType} />}
           <Pressable
-            onPress={() => router.push('/formulaire-modifier')}
+            onPress={() => setMoreOpen(true)}
             accessibilityRole="button"
-            accessibilityHint={f.editHint}
-            hitSlop={8}>
-            <ThemedText type="smallBold" style={{ color: theme.link }}>
-              {f.edit}
+            accessibilityHint={f.moreHint}
+            style={[styles.chip, { backgroundColor: workflow ? theme.successBackground : theme.surfaceMuted }]}>
+            <SymbolView
+              name={{ ios: 'link', android: 'link' }}
+              size={14}
+              tintColor={workflow ? theme.success : theme.textSecondary}
+            />
+            <ThemedText type="smallBold" style={{ color: workflow ? theme.success : theme.textSecondary }}>
+              {workflowChip}
             </ThemedText>
           </Pressable>
+          {shown?.anonymous && <Badge label={f.anonymousChip} tone="primary" />}
+          <View accessible accessibilityLabel={f.simulationHint}>
+            <Badge label={f.simulation} />
+          </View>
+        </View>
+        <View style={styles.tools}>
+          <ToolButton
+            label={f.modify}
+            hint={f.editHint}
+            icon={{ ios: 'pencil', android: 'edit' }}
+            onPress={() => router.push('/formulaire-modifier')}
+          />
+          <ToolButton
+            label={f.share}
+            hint={f.shareHint}
+            icon={{ ios: 'square.and.arrow.up', android: 'ios_share' }}
+            onPress={() => router.push({ pathname: '/partager-lien', params: { source: 'form' } })}
+          />
+          <ToolButton
+            label={f.more}
+            hint={f.moreHint}
+            icon={{ ios: 'ellipsis', android: 'more_horiz' }}
+            onPress={() => setMoreOpen(true)}
+          />
         </View>
       </View>
 
-      <ShareButtons onLink={() => router.push({ pathname: '/partager-lien', params: { source: 'form' } })} />
+      {(linkError || builderError) && (
+        <ThemedText type="small" style={{ color: theme.danger }} accessibilityRole="alert">
+          {linkError ?? builderError}
+        </ThemedText>
+      )}
 
-      <View style={[styles.card, styles.padded, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <AnonymizeOption
-          checked={!!shown?.anonymous}
-          onToggle={toggleAnonymous}
-          hidden={hiddenWords}
-          onChangeHidden={changeHiddenWords}
-          label={f.anonymize}
-          description={f.anonymizeHint}
-          result={
-            shown?.anonymous
-              ? `${count(shown.anonymous.actorCount, f.renamedGroup)}${savedId ? f.savedFollows : ''}`
-              : undefined
-          }
+      {hidden > 0 && (
+        <View style={styles.hiddenLine}>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+            {f.willAppear(hidden, count(hidden, t.words.question))}
+          </ThemedText>
+          <Pressable
+            onPress={() => setShowHidden(!showHidden)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: showHidden }}
+            accessibilityHint={f.hiddenHint}
+            hitSlop={8}
+            style={styles.linkButton}>
+            <ThemedText type="smallBold" style={{ color: theme.link }}>
+              {showHidden ? f.hideHidden : f.showHidden}
+            </ThemedText>
+          </Pressable>
+        </View>
+      )}
+
+      <FormMoreSheet
+        visible={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        keepLabel={f.keep(Boolean(workflow))}
+        kept={savedId !== null ? f.kept : null}
+        onKeep={keep}>
+        <MoreRow
+          icon={{ ios: 'link', android: 'link' }}
+          tone={workflow ? 'success' : 'neutral'}
+          title={workflow ? f.moreWorkflow : f.moreNoWorkflow}
+          detail={workflowDetail}
+          right={
+            <Pressable
+              onPress={() => afterSheet(pickWorkflow)}
+              accessibilityRole="button"
+              accessibilityLabel={workflow ? f.changeWorkflow : f.linkWorkflow}
+              hitSlop={8}
+              style={styles.linkButton}>
+              <ThemedText type="smallBold" style={{ color: theme.link }}>
+                {workflow ? f.moreChange : f.moreLink}
+              </ThemedText>
+            </Pressable>
+          }>
+          {workflow && (
+            <Pressable onPress={unlink} accessibilityRole="button" hitSlop={8} style={styles.sheetLink}>
+              <ThemedText type="small" style={{ color: theme.danger }}>
+                {f.unlink}
+              </ThemedText>
+            </Pressable>
+          )}
+        </MoreRow>
+        <View style={[styles.sheetItem, { borderBottomColor: theme.border }]}>
+          <AnonymizeOption
+            checked={!!shown?.anonymous}
+            onToggle={toggleAnonymous}
+            hidden={hiddenWords}
+            onChangeHidden={changeHiddenWords}
+            label={f.anonymize}
+            description={f.anonymizeHint}
+            result={
+              shown?.anonymous
+                ? `${count(shown.anonymous.actorCount, f.renamedGroup)}${savedId ? f.savedFollows : ''}`
+                : undefined
+            }
+          />
+        </View>
+        <MoreRow
+          icon={{ ios: 'list.bullet.clipboard', android: 'checklist' }}
+          tone="neutral"
+          title={f.builderSheet}
+          detail={f.builderExport}
+          onPress={() => afterSheet(exportSheet)}
+          accessibilityHint={f.builderExportHint}
+          last
         />
-      </View>
-
-      {workflowCard}
-
-      <BuilderSheetCard form={form} />
+      </FormMoreSheet>
 
       <View
         onLayout={(event) => (cardTop.current = event.nativeEvent.layout.y)}
         style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <View style={styles.header}>
-          <ThemedText type="subtitle" accessibilityRole="header">
-            {form.name ?? f.unnamed}
-          </ThemedText>
-          {form.description && <ThemedText themeColor="textSecondary">{form.description}</ThemedText>}
-          <View style={styles.badges}>
-            {form.ticketType && <Badge label={form.ticketType} />}
-            <Badge label={count(form.questions.length, t.words.question)} />
-          </View>
           <ThemedText type="small" themeColor="textSecondary">
             <ThemedText type="small" style={{ color: theme.danger }}>
               *
@@ -508,59 +616,31 @@ function WorkflowCard({
   );
 }
 
-/**
- * Fiche à suivre pour reconstruire le formulaire dans le Catalog Builder de
- * ServiceNow (un outil de tickets parmi d'autres) : un fichier Markdown partagé
- * comme les autres exports. Elle part du formulaire affiché, corrections et
- * anonymisation comprises.
- */
-function BuilderSheetCard({ form }: { form: FormTemplate }) {
+/** Un des trois boutons sous le titre : icône au-dessus, libellé court en dessous. */
+function ToolButton({
+  label,
+  hint,
+  icon,
+  onPress,
+}: {
+  label: string;
+  hint: string;
+  icon: SymbolViewProps['name'];
+  onPress: () => void;
+}) {
   const theme = useTheme();
-  const f = useT().form;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const exportSheet = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await shareTextFile(builderSheetFileName(form), formToBuilderSheet(form), 'text/markdown', f.builderSheet);
-    } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : f.builderError);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
-    <View style={styles.section}>
-      <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
-        {f.builderTitle}
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      style={[styles.tool, { backgroundColor: theme.primaryBackground }]}>
+      <SymbolView name={icon} size={22} tintColor={theme.link} />
+      <ThemedText type="smallBold" style={{ color: theme.link }}>
+        {label}
       </ThemedText>
-      <View style={[styles.card, styles.padded, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-        <View style={styles.row}>
-          <SymbolView name={{ ios: 'list.bullet.clipboard', android: 'checklist' }} size={20} tintColor={theme.link} />
-          <ThemedText type="smallBold" style={styles.flex}>
-            {f.builderSheet}
-          </ThemedText>
-        </View>
-        <ThemedText type="small" themeColor="textSecondary">
-          {f.builderHint}
-        </ThemedText>
-        <PrimaryButton
-          label={f.builderExport}
-          accessibilityLabel={`${f.builderExport}. ${f.builderExportHint}`}
-          onPress={exportSheet}
-          disabled={busy}
-          variant="secondary"
-        />
-        {error && (
-          <ThemedText type="small" style={{ color: theme.danger }} accessibilityRole="alert">
-            {error}
-          </ThemedText>
-        )}
-      </View>
-    </View>
+    </PressableScale>
   );
 }
 
@@ -680,7 +760,33 @@ const styles = StyleSheet.create({
   submitArea: { gap: Spacing.two },
   center: { textAlign: 'center' },
   hidden: { opacity: 0.45 },
-  noticeText: { gap: Spacing.two },
+  top: { gap: Spacing.two },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.three - Spacing.one,
+    paddingVertical: Spacing.one,
+  },
+  tools: { flexDirection: 'row', gap: Spacing.two, paddingTop: Spacing.one },
+  tool: {
+    flex: 1,
+    minHeight: 68,
+    borderRadius: Radius.medium,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.one,
+    padding: Spacing.two,
+  },
+  hiddenLine: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingHorizontal: Spacing.one },
+  sheetItem: { paddingVertical: Spacing.three - Spacing.one, borderBottomWidth: StyleSheet.hairlineWidth },
+  sheetLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    marginLeft: 40 + Spacing.three - Spacing.one,
+  },
   line: { gap: Spacing.half, padding: Spacing.three },
   actions: { gap: Spacing.two },
   secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },

@@ -29,6 +29,18 @@ const question = (overrides: Partial<FormQuestion>): FormQuestion => ({
 });
 
 describe('FormField', () => {
+  it('n’écrit pas deux fois « Plusieurs choix possibles » quand l’aide du template le dit déjà', async () => {
+    await render(
+      <FormField
+        question={question({ type: 'checkbox', options: ['A', 'B'], help: 'Plusieurs choix possibles.' })}
+        questions={[]}
+        value={undefined}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getAllByText(/Plusieurs choix possibles/)).toHaveLength(1);
+  });
+
   it('marque une question obligatoire et écrit son aide', async () => {
     await render(
       <FormField

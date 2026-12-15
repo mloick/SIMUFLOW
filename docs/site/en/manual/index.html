@@ -479,7 +479,7 @@ const G=[
    {t:'Give your feedback',d:'Just like a member: “Validate”, or “To review…” with a comment. Each review carries your name.',img:'relire'}
   ],tip:'The link shows “Link expired” after 30 days: ask the person who sent it to you to extend it.'},
  {id:'lien-consultation',ch:'equipe',title:'Send a form or a workflow by link',short:'Show it to someone with no account and no training, in their browser.',
-  intro:'Signed in to your account, open a form (with or without its workflow), or a process detail screen, and tap “Link”, the outlined button under the title.',
+  intro:'Signed in to your account, open a form (with or without its workflow) and tap “Share” under its title, or open a process detail screen and tap “Link”, the outlined button under the title.',
   steps:[
    {t:'Prepare the link',d:'Check the displayed title, then write a note for the person if you want (“look at the approval step first”). Anonymise first if the content mentions real names.',img:'partager-lien'},
    {t:'Create and send',d:'“Create the link”, then “Send”: by message, by e-mail or copied. The link is valid for 30 days. In “My view links”, “Extend” adds 30 more and “Remove” cuts it off.',img:'partager-lien'}
@@ -521,12 +521,13 @@ const G=[
   intro:'A form template (an Excel workbook with its sheets of questions) is recognised automatically at import, in French or in English.',
   steps:[
    {t:'See the form',d:'It is shown as the requester will see it, and can really be filled in: conditional questions appear depending on the answers.',img:'formulaire'},
+   {t:'The form’s tools',d:'Under the title, chips sum it up: number of questions, linked workflow, “Simulation” (nothing is sent). “Edit” opens the editor, “Share” creates a link. “More” holds the rest: the linked workflow (“Link”, “Change”), “Anonymise the form”, the Catalog Builder sheet and “Keep this form”.',img:'formulaire-plus'},
    {t:'Submit to check',d:'Submitting checks the required answers and the formats, then shows the summary. Nothing is sent.',img:'formulaire-recap'}
-  ],tip:'Once linked to its workflow, the answer chooses the situation to simulate or track.'},
+  ],tip:'Once linked to its workflow (“More”, then “Link”), the answer chooses the situation to simulate or track.'},
  {id:'corriger-formulaire',ch:'confort',title:'Correct an imported form',short:'Show a question for one answer, add a text with a link.',
   intro:'A template is often filled in by hand: some conditions are missing or wrong. You can correct everything in the app, without touching the file.',
   steps:[
-   {t:'Open the editor',d:'On the form, tap « Edit the form ». Questions come one at a time: the question asked, how to answer (four big tiles, the others under « Other ways »), required or not. « Next question » and « Previous » move along; « All questions » jumps straight to any of them.',img:'editeur-formulaire'},
+   {t:'Open the editor',d:'On the form, tap « Edit », under the title. Questions come one at a time: the question asked, how to answer (four big tiles, the others under « Other ways »), required or not. « Next question » and « Previous » move along; « All questions » jumps straight to any of them.',img:'editeur-formulaire'},
    {t:'Show a question for one answer',d:'Go to the question that must appear, not the one that decides, and tap « More options ». Under « Shown », choose the question it depends on, then the answer that shows it. « Remove » takes away a condition that was read wrong.',img:'editeur-formulaire'},
    {t:'Add an information text',d:'On a supporting document, tap « More options », then « Add a question after »; on the new question, choose « Information text » under « Other ways ». The first line of the label is the title; an https:// link opens with a tap. It takes the conditions of the question before it and expects no answer.',img:'texte-information'},
    {t:'Save',d:'Tap « Save », then fill in the form to check that each question appears for the right choice.',img:'texte-information'}
@@ -534,9 +535,9 @@ const G=[
  {id:'fiche-catalog-builder',ch:'confort',title:'Build a form in a ticketing tool',short:'Export a sheet to follow to rebuild it in the ServiceNow Catalog Builder.',
   intro:'The ServiceNow Catalog Builder has no import: you build the form by hand. The sheet follows its screens in order, with their English labels, so you can copy each value without thinking.',
   steps:[
-   {t:'Export the sheet',d:'On the form, under the linked workflow, tap « Export the sheet ». A Markdown file goes out with the share sheet (on the web, it downloads). It takes the form as it is in the app, corrections included.',img:'fiche-catalog-builder'},
-   {t:'Follow the Builder screens',d:'One part per screen: update set to create, template, Details, Location, one card per question (type, label, name, mandatory, help, example, choices), one UI policy per group of conditions, Settings and Access.',img:'fiche-catalog-builder'},
-   {t:'Check before submitting',d:'At the bottom, the expected number of questions and UI policies, then the points to check: a question type not yet noted, a missing catalog or audience.',img:'fiche-catalog-builder'}
+   {t:'Export the sheet',d:'On the form, tap « More », then « Catalog Builder sheet ». A Markdown file goes out with the share sheet (on the web, it downloads). It takes the form as it is in the app, corrections included.',img:'formulaire-plus'},
+   {t:'Follow the Builder screens',d:'One part per screen: update set to create, template, Details, Location, one card per question (type, label, name, mandatory, help, example, choices), one UI policy per group of conditions, Settings and Access.',img:'formulaire-plus'},
+   {t:'Check before submitting',d:'At the bottom, the expected number of questions and UI policies, then the points to check: a question type not yet noted, a missing catalog or audience.',img:'formulaire-plus'}
   ],tip:'Fill in the Location and Access tabs of the template: without a catalog, the published form cannot be found. The sheet itself is written in French.'},
  {id:'reglages',ch:'confort',title:'Set up the app your way',short:'Colours, dark mode, language, reminders, Siri.',
   intro:'The third tab, Settings. Each setting has a “?” button that explains it.',
