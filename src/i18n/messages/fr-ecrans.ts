@@ -1196,9 +1196,11 @@ export const frScreens = {
     taskWord: ['task', 'tasks'] as readonly [string, string],
     question: (question: string): string => `Question à poser : ${question}`,
     builderSheet: 'Fiche Catalog Builder',
-    builderExport: 'Exporter la fiche à suivre',
+    builderExport: 'Exporter la fiche à suivre (PDF)',
     builderExportHint:
-      'Prépare un fichier Markdown pour reconstruire ce formulaire dans le Catalog Builder de ServiceNow, écran par écran, et ouvre le partage',
+      'Prépare un PDF pour reconstruire ce formulaire dans le Catalog Builder de ServiceNow, écran par écran, et ouvre le partage',
+    builderMarkdown: 'Ou en texte (.md)',
+    builderMarkdownHint: 'La même fiche en fichier texte Markdown, à retoucher ou à coller ailleurs',
     builderError: 'La fiche n’a pas pu être créée.',
     linked: 'Workflow lié',
     workflow: 'Workflow',

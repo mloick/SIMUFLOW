@@ -14,6 +14,7 @@ import { processToDrawio } from './drawio';
 
 export { processToBpmn } from './bpmn';
 export { builderSheetFileName, formToBuilderSheet } from './catalog-builder-sheet';
+export { builderSheetMarkdownToHtml, formToBuilderSheetHtml } from './catalog-builder-pdf';
 export { processToDrawio } from './drawio';
 export { processToPdfHtml } from './pdf';
 export { diagramSvg } from './svg';

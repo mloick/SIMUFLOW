@@ -10,7 +10,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import FormScreen from '@/app/formulaire';
 import { getSentAnswers, showForm } from '@/data/form-store';
 import { getProcess } from '@/data/process-store';
-import { shareTextFile } from '@/utils/share-file';
+import { sharePdf, shareTextFile } from '@/utils/share-file';
 import { readFormTemplate, readTableFile, workbookToSituations } from '@/import/tableau';
 
 import { lireExemple } from '../../../jest/lire-exemple';
@@ -19,7 +19,7 @@ jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }
 // La suite du formulaire écrit dans les process et les suivis : en mémoire pour le test.
 jest.mock('@/data/saved-file', () => ({ readSaved: () => null, writeSaved: () => {} }));
 jest.mock('@/data/tracking-store', () => ({ saveTracking: jest.fn() }));
-jest.mock('@/utils/share-file', () => ({ shareTextFile: jest.fn(async () => {}) }));
+jest.mock('@/utils/share-file', () => ({ sharePdf: jest.fn(async () => {}), shareTextFile: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const template = readFormTemplate(readTableFile('template-formulaire.xlsx', lireExemple('template-formulaire.xlsx')))!;
@@ -82,12 +82,19 @@ describe('FormScreen', () => {
     expect(screen.queryByText('Simuler le parcours')).toBeNull();
   });
 
-  it('exporte la fiche Catalog Builder du formulaire affiché', async () => {
+  it('exporte la fiche Catalog Builder en PDF, ou en texte par le lien', async () => {
     showForm(template);
     await render(<FormScreen />);
     await fireEvent.press(screen.getByLabelText('Plus'));
     expect(screen.getByText('Fiche Catalog Builder')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText('Fiche Catalog Builder'));
+    await waitFor(() => expect(sharePdf).toHaveBeenCalled());
+    const [pdfName, html] = jest.mocked(sharePdf).mock.calls[0];
+    expect(pdfName).toBe('fiche-catalog-builder-demande-sur-un-dossier.pdf');
+    expect(html).toContain('<h1>Fiche Catalog Builder : Demande sur un dossier</h1>');
+
+    await fireEvent.press(screen.getByLabelText('Plus'));
+    await fireEvent.press(screen.getByText('Ou en texte (.md)'));
     await waitFor(() => expect(shareTextFile).toHaveBeenCalled());
     const [fileName, content, mimeType] = jest.mocked(shareTextFile).mock.calls[0];
     expect(fileName).toBe('fiche-catalog-builder-demande-sur-un-dossier.md');

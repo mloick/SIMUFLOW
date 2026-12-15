@@ -535,9 +535,9 @@ const G=[
  {id:'fiche-catalog-builder',ch:'confort',title:'Build a form in a ticketing tool',short:'Export a sheet to follow to rebuild it in the ServiceNow Catalog Builder.',
   intro:'The ServiceNow Catalog Builder has no import: you build the form by hand. The sheet follows its screens in order, with their English labels, so you can copy each value without thinking.',
   steps:[
-   {t:'Export the sheet',d:'On the form, tap « More », then « Catalog Builder sheet ». A Markdown file goes out with the share sheet (on the web, it downloads). It takes the form as it is in the app, corrections included.',img:'formulaire-plus'},
-   {t:'Follow the Builder screens',d:'One part per screen: update set to create, template, Details, Location, one card per question (type, label, name, mandatory, help, example, choices), one UI policy per group of conditions, Settings and Access.',img:'formulaire-plus'},
-   {t:'Check before submitting',d:'At the bottom, the expected number of questions and UI policies, then the points to check: a question type not yet noted, a missing catalog or audience.',img:'formulaire-plus'}
+   {t:'Export the sheet',d:'On the form, tap « More », then « Catalog Builder sheet ». A PDF goes out with the share sheet (on the web, it opens in a tab, ready to print or save). It takes the form as it is in the app, corrections included. « Or as text (.md) », just below, gives the same sheet as a text file you can edit.',img:'formulaire-plus'},
+   {t:'Follow the Builder screens',d:'One part per screen: update set to create, template, Details, Location, one card per question (type, label, name, mandatory, help, example, choices), one UI policy per group of conditions, Settings and Access. Each value to copy sits alone in a box: a double or triple click selects it, and nothing else.',img:'fiche-catalog-builder-pdf'},
+   {t:'Check before submitting',d:'At the bottom, the expected number of questions and UI policies, then the points to check, each with a checkbox: a question type not yet noted, a missing catalog or audience.',img:'fiche-catalog-builder-pdf'}
   ],tip:'Fill in the Location and Access tabs of the template: without a catalog, the published form cannot be found. The sheet itself is written in French.'},
  {id:'reglages',ch:'confort',title:'Set up the app your way',short:'Colours, dark mode, language, reminders, Siri.',
   intro:'The third tab, Settings. Each setting has a “?” button that explains it.',
