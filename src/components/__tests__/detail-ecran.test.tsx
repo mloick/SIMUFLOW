@@ -45,6 +45,17 @@ describe('Détail d’un process', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/export/[id]', params: { id: process.id } });
   });
 
+  it('partage par lien depuis le bouton « Lien » sous le titre', async () => {
+    await render(<ProcessDetailScreen />);
+    // Un process d'exemple n'est pas à moi : pas de bouton « Inviter », seulement « Lien ».
+    expect(screen.queryByRole('button', { name: 'Inviter' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Lien' }));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/partager-lien',
+      params: { source: 'process', id: process.id },
+    });
+  });
+
   it('déplie les étapes', async () => {
     await render(<ProcessDetailScreen />);
     expect(screen.queryByText(process.steps[1].title)).toBeNull();

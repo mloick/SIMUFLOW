@@ -9,6 +9,7 @@ import { Badge, type BadgeTone } from '@/components/badge';
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { situationMeta } from '@/components/situation-list';
+import { ShareButtons } from '@/components/share-buttons';
 import { StateMessage } from '@/components/state-message';
 import { SymbolView } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
@@ -273,16 +274,10 @@ export default function FormScreen() {
               {f.edit}
             </ThemedText>
           </Pressable>
-          <Pressable
-            onPress={() => router.push({ pathname: '/partager-lien', params: { source: 'form' } })}
-            accessibilityRole="button"
-            hitSlop={8}>
-            <ThemedText type="smallBold" style={{ color: theme.link }}>
-              {t.viewLink.shareTitle}
-            </ThemedText>
-          </Pressable>
         </View>
       </View>
+
+      <ShareButtons onLink={() => router.push({ pathname: '/partager-lien', params: { source: 'form' } })} />
 
       <View style={[styles.card, styles.padded, { backgroundColor: theme.surface, borderColor: theme.border }]}>
         <AnonymizeOption
