@@ -83,6 +83,7 @@ export function MoreRow({
   detail,
   right,
   onPress,
+  expanded,
   accessibilityHint,
   children,
   last = false,
@@ -94,6 +95,8 @@ export function MoreRow({
   right?: ReactNode;
   /** Toute la ligne se touche (une flèche s'affiche) ; sinon l'action est dans `right`. */
   onPress?: () => void;
+  /** Ligne qui se déplie : sa flèche pointe vers le bas, ou vers le haut une fois dépliée. */
+  expanded?: boolean;
   accessibilityHint?: string;
   /** Ce qui s'affiche sous la ligne (liens, réglages). */
   children?: ReactNode;
@@ -124,7 +127,13 @@ export function MoreRow({
       {right}
       {onPress && (
         <SymbolView
-          name={{ ios: 'chevron.right', android: 'chevron_right' }}
+          name={
+            expanded === undefined
+              ? { ios: 'chevron.right', android: 'chevron_right' }
+              : expanded
+                ? { ios: 'chevron.up', android: 'expand_less' }
+                : { ios: 'chevron.down', android: 'expand_more' }
+          }
           size={16}
           tintColor={theme.textSecondary}
         />
@@ -139,7 +148,8 @@ export function MoreRow({
           onPress={onPress}
           accessibilityRole="button"
           accessibilityLabel={title}
-          accessibilityHint={accessibilityHint}>
+          accessibilityHint={accessibilityHint}
+          accessibilityState={expanded === undefined ? undefined : { expanded }}>
           {body}
         </Pressable>
       ) : (

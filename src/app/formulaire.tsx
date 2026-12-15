@@ -73,6 +73,8 @@ export default function FormScreen() {
   const [sent, setSent] = useState(false);
   const [showHidden, setShowHidden] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  /** La ligne dépliée dans la feuille « Plus » : points à vérifier ou suite de l'envoi. */
+  const [unfolded, setUnfolded] = useState<'check' | 'after' | null>(null);
   const [builderError, setBuilderError] = useState<string | null>(null);
   const [hiddenWords, setHiddenWords] = useState(shown?.anonymous?.hidden.join(', ') ?? '');
 
@@ -147,6 +149,18 @@ export default function FormScreen() {
       setBuilderError(cause instanceof Error && cause.message ? cause.message : f.builderError);
     }
   };
+
+  const openMore = (row: 'check' | 'after' | null = null) => {
+    setUnfolded(row);
+    setMoreOpen(true);
+  };
+  const unfold = (row: 'check' | 'after') => setUnfolded(unfolded === row ? null : row);
+  const afterSend = [
+    form.assignmentGroup ? f.ticketShort(form.assignmentGroup) : null,
+    form.tasks.length > 0 ? count(form.tasks.length, f.taskWord) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const workflowChip =
     workflow?.kind === 'situations'
@@ -295,7 +309,7 @@ export default function FormScreen() {
           <Badge label={count(form.questions.length, t.words.question)} />
           {form.ticketType && <Badge label={form.ticketType} />}
           <Pressable
-            onPress={() => setMoreOpen(true)}
+            onPress={() => openMore()}
             accessibilityRole="button"
             accessibilityHint={f.moreHint}
             style={[styles.chip, { backgroundColor: workflow ? theme.successBackground : theme.surfaceMuted }]}>
@@ -308,6 +322,17 @@ export default function FormScreen() {
               {workflowChip}
             </ThemedText>
           </Pressable>
+          {form.warnings.length > 0 && (
+            <Pressable
+              onPress={() => openMore('check')}
+              accessibilityRole="button"
+              accessibilityHint={f.checkHint}
+              style={[styles.chip, { backgroundColor: theme.warningBackground }]}>
+              <ThemedText type="smallBold" style={{ color: theme.warning }}>
+                {f.checkChip(count(form.warnings.length, f.point))}
+              </ThemedText>
+            </Pressable>
+          )}
           {shown?.anonymous && <Badge label={f.anonymousChip} tone="primary" />}
           <View accessible accessibilityLabel={f.simulationHint}>
             <Badge label={f.simulation} />
@@ -330,7 +355,7 @@ export default function FormScreen() {
             label={f.more}
             hint={f.moreHint}
             icon={{ ios: 'ellipsis', android: 'more_horiz' }}
-            onPress={() => setMoreOpen(true)}
+            onPress={() => openMore()}
           />
         </View>
       </View>
@@ -391,6 +416,62 @@ export default function FormScreen() {
             </Pressable>
           )}
         </MoreRow>
+        {form.warnings.length > 0 && (
+          <MoreRow
+            icon={{ ios: 'exclamationmark.circle', android: 'error' }}
+            tone="warning"
+            title={f.toCheck}
+            detail={count(form.warnings.length, f.point)}
+            expanded={unfolded === 'check'}
+            onPress={() => unfold('check')}>
+            {unfolded === 'check' &&
+              form.warnings.map((warning, index) => (
+                <View
+                  key={`${warning.cell}-${index}`}
+                  style={[styles.warning, { backgroundColor: theme.surfaceMuted }]}>
+                  <View style={styles.row}>
+                    <Badge label={f.levels[warning.level]} tone={TONES[warning.level]} />
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
+                      {warning.sheet}
+                      {warning.cell ? ` · ${warning.cell}` : ''}
+                    </ThemedText>
+                  </View>
+                  <ThemedText type="small">{warning.message}</ThemedText>
+                  {warning.question && (
+                    <ThemedText type="small" themeColor="textSecondary" style={styles.italic}>
+                      {f.question(warning.question)}
+                    </ThemedText>
+                  )}
+                </View>
+              ))}
+          </MoreRow>
+        )}
+        {afterSend !== '' && (
+          <MoreRow
+            icon={{ ios: 'list.bullet', android: 'list' }}
+            tone="primary"
+            title={f.afterSend}
+            detail={afterSend}
+            expanded={unfolded === 'after'}
+            onPress={() => unfold('after')}>
+            {unfolded === 'after' && (
+              <View style={[styles.warning, { backgroundColor: theme.surfaceMuted }]}>
+                {form.assignmentGroup && <ThemedText type="small">{f.assignedTo(form.assignmentGroup)}</ThemedText>}
+                {form.summary && (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {f.summaryLine(form.summary)}
+                  </ThemedText>
+                )}
+                {form.tasks.map((task) => (
+                  <ThemedText key={task.n} type="small">
+                    {f.task(String(task.sequence ?? task.n), task.description ?? null)}
+                    {task.group ? ` · ${task.group}` : ''}
+                  </ThemedText>
+                ))}
+              </View>
+            )}
+          </MoreRow>
+        )}
         <View style={[styles.sheetItem, { borderBottomColor: theme.border }]}>
           <AnonymizeOption
             checked={!!shown?.anonymous}
@@ -471,60 +552,6 @@ export default function FormScreen() {
           </View>
         )}
       </View>
-
-      {(form.assignmentGroup || form.tasks.length > 0) && (
-        <View style={styles.section}>
-          <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
-            {f.afterSend}
-          </ThemedText>
-          <View style={[styles.card, styles.padded, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {form.assignmentGroup && <ThemedText>{f.assignedTo(form.assignmentGroup)}</ThemedText>}
-            {form.summary && (
-              <ThemedText type="small" themeColor="textSecondary">
-                {f.summaryLine(form.summary)}
-              </ThemedText>
-            )}
-            {form.tasks.map((task) => (
-              <ThemedText key={task.n} type="small">
-                {f.task(String(task.sequence ?? task.n), task.description ?? null)}
-                {task.group ? ` · ${task.group}` : ''}
-              </ThemedText>
-            ))}
-          </View>
-        </View>
-      )}
-
-      {form.warnings.length > 0 && (
-        <View style={styles.section}>
-          <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
-            {f.toCheck}
-          </ThemedText>
-          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            {form.warnings.map((warning, index) => (
-              <View
-                key={`${warning.cell}-${index}`}
-                style={[
-                  styles.warning,
-                  index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
-                ]}>
-                <View style={styles.row}>
-                  <Badge label={f.levels[warning.level]} tone={TONES[warning.level]} />
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {warning.sheet}
-                    {warning.cell ? ` · ${warning.cell}` : ''}
-                  </ThemedText>
-                </View>
-                <ThemedText type="small">{warning.message}</ThemedText>
-                {warning.question && (
-                  <ThemedText type="small" themeColor="textSecondary" style={styles.italic}>
-                    {f.question(warning.question)}
-                  </ThemedText>
-                )}
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
     </ScrollView>
   );
 }
@@ -794,7 +821,7 @@ const styles = StyleSheet.create({
   linkButton: { minHeight: 44, justifyContent: 'center' },
   keep: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.two },
   section: { gap: Spacing.two },
-  warning: { gap: Spacing.one, padding: Spacing.three },
+  warning: { gap: Spacing.one, padding: Spacing.three, borderRadius: Radius.medium },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   italic: { fontStyle: 'italic' },
 });
