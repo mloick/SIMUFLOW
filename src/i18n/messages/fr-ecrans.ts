@@ -1176,6 +1176,13 @@ export const frScreens = {
     task: (n: string, text: string | null): string => `Task ${n} : ${text ?? 'sans titre'}`,
     toCheck: 'Points à vérifier dans le template',
     question: (question: string): string => `Question à poser : ${question}`,
+    builderTitle: 'Construire dans un outil de tickets',
+    builderSheet: 'Fiche Catalog Builder',
+    builderHint:
+      'Une fiche à suivre pour reconstruire ce formulaire dans le Catalog Builder de ServiceNow, écran par écran, avec ses libellés anglais. Elle est rédigée en français.',
+    builderExport: 'Exporter la fiche',
+    builderExportHint: 'Prépare un fichier Markdown et ouvre le partage',
+    builderError: 'La fiche n’a pas pu être créée.',
     linked: 'Workflow lié',
     workflow: 'Workflow',
     formOnly: 'Formulaire seul',

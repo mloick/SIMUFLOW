@@ -531,6 +531,13 @@ const G=[
    {t:'Add an information text',d:'On a supporting document, tap « More options », then « Add a question after »; on the new question, choose « Information text » under « Other ways ». The first line of the label is the title; an https:// link opens with a tap. It takes the conditions of the question before it and expects no answer.',img:'texte-information'},
    {t:'Save',d:'Tap « Save », then fill in the form to check that each question appears for the right choice.',img:'texte-information'}
   ],tip:'Two conditions on the same question must both be true. Your corrections stay in the kept form; a new import of the same file starts again from the template.'},
+ {id:'fiche-catalog-builder',ch:'confort',title:'Build a form in a ticketing tool',short:'Export a sheet to follow to rebuild it in the ServiceNow Catalog Builder.',
+  intro:'The ServiceNow Catalog Builder has no import: you build the form by hand. The sheet follows its screens in order, with their English labels, so you can copy each value without thinking.',
+  steps:[
+   {t:'Export the sheet',d:'On the form, under the linked workflow, tap « Export the sheet ». A Markdown file goes out with the share sheet (on the web, it downloads). It takes the form as it is in the app, corrections included.',img:'fiche-catalog-builder'},
+   {t:'Follow the Builder screens',d:'One part per screen: update set to create, template, Details, Location, one card per question (type, label, name, mandatory, help, example, choices), one UI policy per group of conditions, Settings and Access.',img:'fiche-catalog-builder'},
+   {t:'Check before submitting',d:'At the bottom, the expected number of questions and UI policies, then the points to check: a question type not yet noted, a missing catalog or audience.',img:'fiche-catalog-builder'}
+  ],tip:'Fill in the Location and Access tabs of the template: without a catalog, the published form cannot be found. The sheet itself is written in French.'},
  {id:'reglages',ch:'confort',title:'Set up the app your way',short:'Colours, dark mode, language, reminders, Siri.',
   intro:'The third tab, Settings. Each setting has a “?” button that explains it.',
   steps:[

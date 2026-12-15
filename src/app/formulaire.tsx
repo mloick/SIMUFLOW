@@ -26,6 +26,8 @@ import {
 } from '@/data/form-store';
 import { parseHiddenWords, type Process } from '@/domain';
 import { useTheme } from '@/hooks/use-theme';
+import { builderSheetFileName, formToBuilderSheet } from '@/export/catalog-builder-sheet';
+import { shareTextFile } from '@/utils/share-file';
 import { useT } from '@/i18n';
 import { ImportError } from '@/import';
 import {
@@ -297,6 +299,8 @@ export default function FormScreen() {
 
       {workflowCard}
 
+      <BuilderSheetCard form={form} />
+
       <View
         onLayout={(event) => (cardTop.current = event.nativeEvent.layout.y)}
         style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -499,6 +503,62 @@ function WorkflowCard({
             </Pressable>
           )}
         </View>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Fiche à suivre pour reconstruire le formulaire dans le Catalog Builder de
+ * ServiceNow (un outil de tickets parmi d'autres) : un fichier Markdown partagé
+ * comme les autres exports. Elle part du formulaire affiché, corrections et
+ * anonymisation comprises.
+ */
+function BuilderSheetCard({ form }: { form: FormTemplate }) {
+  const theme = useTheme();
+  const f = useT().form;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const exportSheet = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await shareTextFile(builderSheetFileName(form), formToBuilderSheet(form), 'text/markdown', f.builderSheet);
+    } catch (cause) {
+      setError(cause instanceof Error && cause.message ? cause.message : f.builderError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={styles.section}>
+      <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
+        {f.builderTitle}
+      </ThemedText>
+      <View style={[styles.card, styles.padded, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <View style={styles.row}>
+          <SymbolView name={{ ios: 'list.bullet.clipboard', android: 'checklist' }} size={20} tintColor={theme.link} />
+          <ThemedText type="smallBold" style={styles.flex}>
+            {f.builderSheet}
+          </ThemedText>
+        </View>
+        <ThemedText type="small" themeColor="textSecondary">
+          {f.builderHint}
+        </ThemedText>
+        <PrimaryButton
+          label={f.builderExport}
+          accessibilityLabel={`${f.builderExport}. ${f.builderExportHint}`}
+          onPress={exportSheet}
+          disabled={busy}
+          variant="secondary"
+        />
+        {error && (
+          <ThemedText type="small" style={{ color: theme.danger }} accessibilityRole="alert">
+            {error}
+          </ThemedText>
+        )}
       </View>
     </View>
   );
