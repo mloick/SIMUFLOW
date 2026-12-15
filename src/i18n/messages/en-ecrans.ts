@@ -1159,9 +1159,11 @@ export const enScreens: ScreenMessages = {
     taskWord: ['task', 'tasks'],
     question: (question: string) => `Question to ask: ${question}`,
     builderSheet: 'Catalog Builder sheet',
-    builderExport: 'Export the sheet to follow',
+    builderExport: 'Export the sheet to follow (PDF)',
     builderExportHint:
-      'Prepares a Markdown file to rebuild this form in the ServiceNow Catalog Builder, screen by screen, and opens sharing',
+      'Prepares a PDF to rebuild this form in the ServiceNow Catalog Builder, screen by screen, and opens sharing',
+    builderMarkdown: 'Or as text (.md)',
+    builderMarkdownHint: 'The same sheet as a Markdown text file, to edit or paste elsewhere',
     builderError: 'The sheet could not be created.',
     linked: 'Linked workflow',
     workflow: 'Workflow',

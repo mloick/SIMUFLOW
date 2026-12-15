@@ -27,8 +27,9 @@ import {
 } from '@/data/form-store';
 import { parseHiddenWords, type Process } from '@/domain';
 import { useTheme } from '@/hooks/use-theme';
+import { formToBuilderSheetHtml } from '@/export/catalog-builder-pdf';
 import { builderSheetFileName, formToBuilderSheet } from '@/export/catalog-builder-sheet';
-import { shareTextFile } from '@/utils/share-file';
+import { sharePdf, shareTextFile } from '@/utils/share-file';
 import { useT } from '@/i18n';
 import { ImportError } from '@/import';
 import {
@@ -140,11 +141,16 @@ export default function FormScreen() {
     else action();
   };
 
-  /** Fiche à suivre pour reconstruire le formulaire dans le Catalog Builder, partagée en Markdown. */
-  const exportSheet = async () => {
+  /**
+   * Fiche à suivre pour reconstruire le formulaire dans le Catalog Builder :
+   * en PDF (valeurs à copier encadrées), ou en texte Markdown à retoucher.
+   */
+  const exportSheet = async (format: 'pdf' | 'md') => {
     setBuilderError(null);
     try {
-      await shareTextFile(builderSheetFileName(form), formToBuilderSheet(form), 'text/markdown', f.builderSheet);
+      const fileName = builderSheetFileName(form, format);
+      if (format === 'pdf') await sharePdf(fileName, formToBuilderSheetHtml(form), f.builderSheet);
+      else await shareTextFile(fileName, formToBuilderSheet(form), 'text/markdown', f.builderSheet);
     } catch (cause) {
       setBuilderError(cause instanceof Error && cause.message ? cause.message : f.builderError);
     }
@@ -492,10 +498,20 @@ export default function FormScreen() {
           tone="neutral"
           title={f.builderSheet}
           detail={f.builderExport}
-          onPress={() => afterSheet(exportSheet)}
+          onPress={() => afterSheet(() => exportSheet('pdf'))}
           accessibilityHint={f.builderExportHint}
-          last
-        />
+          last>
+          <Pressable
+            onPress={() => afterSheet(() => exportSheet('md'))}
+            accessibilityRole="button"
+            accessibilityHint={f.builderMarkdownHint}
+            hitSlop={8}
+            style={styles.sheetLink}>
+            <ThemedText type="small" style={{ color: theme.link }}>
+              {f.builderMarkdown}
+            </ThemedText>
+          </Pressable>
+        </MoreRow>
       </FormMoreSheet>
 
       <View
