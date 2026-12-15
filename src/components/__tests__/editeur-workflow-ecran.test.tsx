@@ -46,6 +46,25 @@ jest.mock('@/data/process-store', () => ({
   isImported: () => true,
   updateImportedProcess: jest.fn(),
 }));
+// Le vrai schéma a besoin des gestes natifs : on le remplace par une étape à toucher.
+jest.mock('@/components/process-diagram', () => {
+  const { Pressable, Text, View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    ProcessDiagram: ({
+      accessibilityLabel,
+      onPressStep,
+    }: {
+      accessibilityLabel: string;
+      onPressStep?: (id: string) => void;
+    }) => (
+      <View accessibilityLabel={accessibilityLabel}>
+        <Pressable onPress={() => onPressStep?.('c')}>
+          <Text>étape c du schéma</Text>
+        </Pressable>
+      </View>
+    ),
+  };
+});
 jest.mock('@/data/rules-store', () => ({ learnFromCorrection: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -85,5 +104,21 @@ describe('Éditeur de workflow en frise', () => {
     const saved = jest.mocked(updateImportedProcess).mock.calls[0][0] as Process;
     expect(saved.steps).toHaveLength(5);
     expect(saved.steps[1].kind).toBe('task');
+  });
+
+  it('passe au schéma, y choisit une étape, puis revient à la frise', async () => {
+    await render(<EditProcessScreen />);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Schéma' }));
+    expect(screen.getByRole('tab', { name: 'Schéma' })).toBeSelected();
+    expect(screen.getByText('Touchez une étape du schéma', { exact: false })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Schéma de', { exact: false })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Plus d’infos' })).toBeNull();
+    // Toucher une étape du schéma la choisit : la barre d'actions apparaît.
+    await fireEvent.press(screen.getByText('étape c du schéma'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Plus d’infos' }));
+    expect(screen.getByDisplayValue('Commander le matériel')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'C’est bon' }));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Frise' }));
+    expect(screen.getByRole('tab', { name: 'Frise' })).toBeSelected();
   });
 });
