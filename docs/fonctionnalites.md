@@ -18,7 +18,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 ## Vérifier et corriger
 
 - **Diagnostic** : impasse, branche sans nom, étape jamais atteinte… · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#diagnostic)
-- **Éditeur** : étapes, acteurs, délais, décisions, tâches en parallèle · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger)
+- **Éditeur** : en frise ou sur le schéma ; étapes, acteurs, délais, décisions, tâches en parallèle · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger)
 - **L'app apprend de vos corrections** (règles refaites aux imports suivants) · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger)
 
 ## Simuler et partager le schéma
@@ -45,7 +45,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 ## Formulaires, compte et réglages
 
 - **Formulaires de demande** : voir, remplir, relier à leur workflow · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#formulaire)
-- **Corriger un formulaire importé** : conditions d'affichage, texte d'information avec lien · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger-formulaire)
+- **Corriger un formulaire importé** : une question à la fois, conditions d'affichage, texte d'information avec lien · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger-formulaire)
 - **Compte et synchronisation**, hors connexion compris · Disponible · [FAQ](https://mloick.github.io/SIMUFLOW/manuel/#faq)
 - **Version web**, à ajouter à l'écran d'accueil · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#installer)
 - **Mises à jour sans réinstaller** · Disponible

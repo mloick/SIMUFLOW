@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dropdown } from '@/components/form-field';
-import { SymbolView } from '@/components/symbol';
+import { PrimaryButton } from '@/components/primary-button';
+import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { StateMessage } from '@/components/state-message';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -38,12 +39,14 @@ import { confirmAction } from '@/utils/confirm';
 
 /**
  * « Modifier le formulaire » : corriger à la main ce que la lecture du
- * template n'a pas pu deviner. Une question par ligne ; touchée, elle s'ouvre :
- * intitulé, type, obligatoire, choix / champs / documents, aide, conditions
- * d'affichage, compléments (une description sous une pièce jointe, une pièce
- * jointe ou une précision sous une réponse, pour un choix précis ou toujours),
- * monter, descendre, ajouter une question après, supprimer.
- * « Enregistrer » remplace le formulaire affiché (et le formulaire gardé).
+ * template n'a pas pu deviner, une question à la fois (maquette A). En haut,
+ * « Question 3 sur 12 » et « Toutes les questions » pour aller directement à
+ * l'une d'elles. Pour chaque question : ce qu'on demande, comment on répond
+ * (quatre grandes tuiles, puis « Autres façons »), obligatoire ou non, la liste
+ * des choix ; sous « Plus d'options » : aide, conditions d'affichage,
+ * compléments, ordre, ajout et suppression. En bas, « Précédente » et
+ * « Question suivante ». Les modifications passent par les mêmes fonctions
+ * qu'avant. « Enregistrer » remplace le formulaire affiché (et le formulaire gardé).
  */
 export default function FormEditorScreen() {
   const theme = useTheme();
@@ -65,18 +68,33 @@ export default function FormEditorScreen() {
   return <Editor original={shown.form} />;
 }
 
+/** Les quatre façons de répondre proposées en grandes tuiles ; les autres types sont sous « Autres façons ». */
+const MAIN_TYPES: { type: QuestionType; icon: SymbolViewProps['name'] }[] = [
+  { type: 'text', icon: { ios: 'pencil.line', android: 'edit' } },
+  { type: 'select', icon: { ios: 'list.bullet', android: 'list' } },
+  { type: 'yesno', icon: { ios: 'checkmark.circle', android: 'check_circle' } },
+  { type: 'attachment', icon: { ios: 'paperclip', android: 'attach_file' } },
+];
+
 function Editor({ original }: { original: FormTemplate }) {
   const theme = useTheme();
   const t = useT();
   const fe = t.formEditor;
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState(original);
-  const [open, setOpen] = useState<number | null>(null);
+  // La question affichée (par son numéro), et la liste de toutes les questions pour y aller directement.
+  const [currentN, setCurrentN] = useState<number | undefined>(original.questions[0]?.n);
+  const [listOpen, setListOpen] = useState(false);
   // Les boutons de l'en-tête peuvent garder une ancienne version de la fonction : ils lisent le brouillon ici.
   const latest = useRef(draft);
   useEffect(() => {
     latest.current = draft;
   }, [draft]);
+
+  const found = draft.questions.findIndex((question) => question.n === currentN);
+  const index = found >= 0 ? found : 0;
+  const question = draft.questions[index];
+  const total = draft.questions.length;
 
   const save = () => {
     if (latest.current !== original) editShownForm(cleanForm(latest.current));
@@ -89,8 +107,9 @@ function Editor({ original }: { original: FormTemplate }) {
   const add = (after: number, type?: QuestionType) => {
     const { form, n } = addQuestion(draft, after, type);
     setDraft(type === 'attachment' ? updateQuestion(form, n, { label: fe.attachment }) : form);
-    setOpen(n);
+    setCurrentN(n);
   };
+  const goTo = (position: number) => setCurrentN(draft.questions[position]?.n);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -117,61 +136,168 @@ function Editor({ original }: { original: FormTemplate }) {
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
+        contentContainerStyle={[styles.content, { paddingBottom: Spacing.four }]}>
         <ThemedText type="subtitle" accessibilityRole="header">
           {draft.name ?? t.form.unnamed}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {fe.intro(t.format.count(draft.questions.length, t.words.question))}
+          {fe.intro(t.format.count(total, t.words.question))}
         </ThemedText>
 
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {draft.questions.map((question, index) => (
-            <QuestionEditor
+        {question ? (
+          <>
+            <View style={styles.stepHead}>
+              <ThemedText type="smallBold" themeColor="textSecondary" accessibilityLiveRegion="polite">
+                {fe.stepOf(index + 1, total)}
+              </ThemedText>
+              <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" hitSlop={8}>
+                <ThemedText type="smallBold" style={{ color: theme.link }}>
+                  {fe.allQuestions}
+                </ThemedText>
+              </Pressable>
+            </View>
+            <View style={[styles.progress, { backgroundColor: theme.border }]}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { backgroundColor: theme.primary, width: `${((index + 1) / total) * 100}%` },
+                ]}
+              />
+            </View>
+            <QuestionStep
               key={question.n}
               question={question}
-              index={index}
               form={draft}
-              open={open === question.n}
-              onToggle={() => setOpen((current) => (current === question.n ? null : question.n))}
               onChange={setDraft}
               onMove={(delta) => {
                 const moved = moveBlock(draft, question.n, delta);
                 setDraft(moved.form);
-                setOpen(moved.n);
+                setCurrentN(moved.n);
               }}
               onAddComplement={(type, option) => {
                 const added = addComplement(draft, question.n, type, option);
                 setDraft(added.form);
-                setOpen(added.n);
+                setCurrentN(added.n);
               }}
               onAddAfter={(type) => add(question.n, type)}
               onRemove={() => {
-                setDraft(removeQuestion(draft, question.n));
-                setOpen(null);
+                const next = removeQuestion(draft, question.n);
+                setDraft(next);
+                setCurrentN(next.questions[Math.min(index, next.questions.length - 1)]?.n);
               }}
             />
-          ))}
-        </View>
-        <Pressable
-          onPress={() => add(draft.questions.at(-1)?.n ?? 0)}
-          accessibilityRole="button"
-          style={[styles.action, { borderColor: theme.link }]}>
-          <ThemedText type="smallBold" style={{ color: theme.link }}>
-            {fe.addAtEnd}
-          </ThemedText>
-        </Pressable>
+          </>
+        ) : (
+          <Action label={fe.addQuestion} onPress={() => add(0)} />
+        )}
       </ScrollView>
+
+      {question && (
+        <View
+          style={[
+            styles.navBar,
+            {
+              backgroundColor: theme.background,
+              borderTopColor: theme.border,
+              paddingBottom: insets.bottom + Spacing.three,
+            },
+          ]}>
+          <Pressable
+            onPress={() => goTo(index - 1)}
+            disabled={index === 0}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: index === 0 }}
+            style={[styles.navPrevious, { borderColor: theme.fieldBorder, opacity: index === 0 ? 0.4 : 1 }]}>
+            <ThemedText type="smallBold">{fe.previous}</ThemedText>
+          </Pressable>
+          <View style={styles.flex}>
+            {index < total - 1 ? (
+              <PrimaryButton label={fe.next} onPress={() => goTo(index + 1)} />
+            ) : (
+              <PrimaryButton label={fe.addQuestion} onPress={() => add(draft.questions.at(-1)?.n ?? 0)} />
+            )}
+          </View>
+        </View>
+      )}
+
+      <Modal
+        visible={listOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setListOpen(false)}
+        statusBarTranslucent>
+        <View style={styles.backdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setListOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel={fe.close}
+          />
+          <View
+            accessibilityViewIsModal
+            style={[styles.sheet, { backgroundColor: theme.surface, paddingBottom: Spacing.four + insets.bottom }]}>
+            <View style={[styles.grabber, { backgroundColor: theme.border }]} />
+            <ThemedText style={styles.sheetTitle} accessibilityRole="header">
+              {fe.allQuestions}
+            </ThemedText>
+            <ScrollView>
+              {draft.questions.map((item, position) => (
+                <Pressable
+                  key={item.n}
+                  onPress={() => {
+                    setCurrentN(item.n);
+                    setListOpen(false);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: item.n === question?.n }}
+                  style={[
+                    styles.row,
+                    item.partOf !== undefined && styles.complement,
+                    item.n === question?.n && { backgroundColor: theme.primaryBackground },
+                  ]}>
+                  <ThemedText type="smallBold" themeColor="textSecondary" style={styles.number}>
+                    {position + 1}
+                  </ThemedText>
+                  <View style={styles.flex}>
+                    <ThemedText numberOfLines={2}>
+                      {item.label.split('\n')[0] || fe.untitled}
+                      {item.mandatory && <ThemedText style={{ color: theme.danger }}> *</ThemedText>}
+                    </ThemedText>
+                    <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+                      {[
+                        item.partOf !== undefined ? fe.complementOf(item.partOf) : null,
+                        fe.types[item.type] ?? typeLabel(item.type),
+                        item.conditions.length > 0 ? fe.conditional : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </ThemedText>
+                  </View>
+                </Pressable>
+              ))}
+            </ScrollView>
+            <Action
+              label={fe.addAtEnd}
+              onPress={() => {
+                setListOpen(false);
+                add(draft.questions.at(-1)?.n ?? 0);
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
-function QuestionEditor({
+/**
+ * Une question, en grand : ce qu'on demande, comment on répond (quatre tuiles, puis les autres façons),
+ * obligatoire ou non, la liste des choix. Le reste (aide, conditions, compléments, ordre, suppression)
+ * est replié sous « Plus d'options ».
+ */
+function QuestionStep({
   question,
-  index,
   form,
-  open,
-  onToggle,
   onChange,
   onMove,
   onAddAfter,
@@ -179,10 +305,7 @@ function QuestionEditor({
   onRemove,
 }: {
   question: FormQuestion;
-  index: number;
   form: FormTemplate;
-  open: boolean;
-  onToggle: () => void;
   onChange: (next: FormTemplate) => void;
   onMove: (delta: -1 | 1) => void;
   onAddAfter: (type?: QuestionType) => void;
@@ -195,6 +318,9 @@ function QuestionEditor({
   const ALWAYS = fe.alwaysWith;
   const [source, setSource] = useState<number | null>(null);
   const [forOption, setForOption] = useState(ALWAYS);
+  const isMain = MAIN_TYPES.some((item) => item.type === question.type);
+  const [otherWays, setOtherWays] = useState(!isMain);
+  const [more, setMore] = useState(false);
   const complements = complementTypes(question);
   const choices = answersOf(question);
   const blockEnd =
@@ -206,6 +332,7 @@ function QuestionEditor({
   const labelOf = (n: number) =>
     form.questions.find((item) => item.n === n)?.label.split('\n')[0] ?? t.field.question(n);
   const update = (patch: Partial<Omit<FormQuestion, 'n'>>) => onChange(updateQuestion(form, question.n, patch));
+  const others = EDITABLE_TYPES.filter((item) => !MAIN_TYPES.some((main) => main.type === item.type));
 
   const remove = () => {
     const linked = dependants(form, question.n).filter((item) => item.partOf !== question.n).length;
@@ -218,157 +345,212 @@ function QuestionEditor({
   };
 
   return (
-    <View
-      style={[
-        index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
-        question.partOf !== undefined && styles.complement,
-      ]}>
-      <Pressable
-        onPress={onToggle}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityHint={open ? fe.collapse : fe.expand}
-        style={[styles.row, open && { backgroundColor: theme.primaryBackground }]}>
-        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.number}>
-          {question.n}
+    <View style={styles.step}>
+      {question.partOf !== undefined && (
+        <ThemedText type="small" themeColor="textSecondary">
+          {fe.complementOf(question.partOf)}
         </ThemedText>
-        <View style={styles.flex}>
-          <ThemedText numberOfLines={2}>
-            {title}
-            {question.mandatory && <ThemedText style={{ color: theme.danger }}> *</ThemedText>}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-            {[
-              question.partOf !== undefined ? fe.complementOf(question.partOf) : null,
-              fe.types[question.type] ?? typeLabel(question.type),
-              question.type === 'checkbox' && question.single ? fe.single : null,
-              question.conditions.length > 0 ? fe.conditional : null,
-            ]
-              .filter(Boolean)
+      )}
+      {question.conditions.length > 0 && (
+        <View style={[styles.chip, { backgroundColor: theme.primaryBackground }]}>
+          <ThemedText type="small" style={[styles.flex, { color: theme.link }]}>
+            {question.conditions
+              .map((condition) => fe.condition(labelOf(condition.question), condition.equals))
               .join(' · ')}
           </ThemedText>
         </View>
-        <ThemedText type="link" style={{ color: theme.link }}>
-          {open ? fe.close : fe.edit}
+      )}
+
+      <Label text={fe.askLabel} />
+      <Field
+        value={question.label}
+        onCommit={(label) => update({ label })}
+        accessibilityLabel={fe.labelA11y}
+        multiline
+        large
+      />
+
+      <ThemedText style={styles.howTitle} accessibilityRole="header">
+        {fe.howTitle}
+      </ThemedText>
+      <View style={styles.tiles} accessibilityRole="radiogroup">
+        {MAIN_TYPES.map((item) => {
+          const selected = question.type === item.type;
+          return (
+            <Pressable
+              key={item.type}
+              onPress={() => onChange(changeType(form, question.n, item.type))}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={fe.ways[item.type]}
+              style={[
+                styles.tile,
+                {
+                  backgroundColor: selected ? theme.primaryBackground : theme.surface,
+                  borderColor: selected ? theme.primary : theme.border,
+                  borderWidth: selected ? 2.5 : 1.5,
+                },
+              ]}>
+              <SymbolView name={item.icon} size={26} tintColor={theme.primary} />
+              <ThemedText style={styles.tileLabel}>{fe.ways[item.type]}</ThemedText>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Pressable
+        onPress={() => setOtherWays(!otherWays)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: otherWays }}
+        hitSlop={6}>
+        <ThemedText type="smallBold" style={{ color: theme.link }}>
+          {fe.otherWays}
         </ThemedText>
       </Pressable>
+      {otherWays && (
+        <View style={styles.options} accessibilityRole="radiogroup">
+          {others.map((item) => {
+            const selected = question.type === item.type;
+            return (
+              <Pressable
+                key={item.type}
+                onPress={() => onChange(changeType(form, question.n, item.type))}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                style={[
+                  styles.option,
+                  {
+                    backgroundColor: selected ? theme.primary : theme.surface,
+                    borderColor: selected ? theme.primary : theme.border,
+                  },
+                ]}>
+                <ThemedText type="small" style={{ color: selected ? theme.onPrimary : theme.text }}>
+                  {fe.types[item.type] ?? item.label}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
-      {open && (
-        <View style={styles.form}>
-          <Label text={fe.label} />
-          <Field
-            value={question.label}
-            onCommit={(label) => update({ label })}
-            accessibilityLabel={fe.labelA11y}
-            multiline
-          />
-
-          <Label text={fe.type} />
-          <View style={styles.options} accessibilityRole="radiogroup">
-            {EDITABLE_TYPES.map((item) => {
-              const selected = question.type === item.type;
+      {question.type === 'info' ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {fe.infoHint}
+        </ThemedText>
+      ) : (
+        <View style={[styles.box, { backgroundColor: theme.surface }]}>
+          <ThemedText type="smallBold">{fe.requiredQuestion}</ThemedText>
+          <View style={styles.yesNo} accessibilityRole="radiogroup" accessibilityLabel={fe.required}>
+            {[true, false].map((value) => {
+              const selected = question.mandatory === value;
               return (
                 <Pressable
-                  key={item.type}
-                  onPress={() => onChange(changeType(form, question.n, item.type))}
+                  key={String(value)}
+                  onPress={() => update({ mandatory: value })}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
+                  accessibilityLabel={value ? fe.requiredYes : fe.requiredNo}
                   style={[
-                    styles.option,
-                    {
-                      backgroundColor: selected ? theme.primary : theme.background,
-                      borderColor: selected ? theme.primary : theme.border,
-                    },
+                    styles.yesNoButton,
+                    selected
+                      ? { backgroundColor: theme.primary, borderColor: theme.primary }
+                      : { backgroundColor: theme.surface, borderColor: theme.fieldBorder },
                   ]}>
-                  <ThemedText type="small" style={{ color: selected ? theme.onPrimary : theme.text }}>
-                    {fe.types[item.type] ?? item.label}
+                  <ThemedText type="smallBold" style={{ color: selected ? theme.onPrimary : theme.text }}>
+                    {value ? fe.yes : fe.no}
                   </ThemedText>
                 </Pressable>
               );
             })}
           </View>
+        </View>
+      )}
 
-          {question.type === 'info' ? (
+      {question.type === 'checkbox' && (
+        <View style={styles.switchRow}>
+          <View style={styles.flex}>
+            <ThemedText>{fe.multiple}</ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
-              {fe.infoHint}
+              {question.single ? fe.oneBox : fe.manyBoxes}
             </ThemedText>
-          ) : (
-            <View style={styles.switchRow}>
-              <ThemedText style={styles.flex}>{fe.required}</ThemedText>
-              <Switch
-                value={question.mandatory}
-                onValueChange={(mandatory) => update({ mandatory })}
-                accessibilityLabel={fe.required}
-                trackColor={{ true: theme.primary }}
-              />
-            </View>
-          )}
+          </View>
+          <Switch
+            value={!question.single}
+            onValueChange={(many) => update({ single: many ? undefined : true })}
+            accessibilityLabel={fe.multiple}
+            trackColor={{ true: theme.primary }}
+          />
+        </View>
+      )}
 
-          {question.type === 'checkbox' && (
-            <View style={styles.switchRow}>
-              <View style={styles.flex}>
-                <ThemedText>{fe.multiple}</ThemedText>
-                <ThemedText type="small" themeColor="textSecondary">
-                  {question.single ? fe.oneBox : fe.manyBoxes}
-                </ThemedText>
-              </View>
-              <Switch
-                value={!question.single}
-                onValueChange={(many) => update({ single: many ? undefined : true })}
-                accessibilityLabel={fe.multiple}
-                trackColor={{ true: theme.primary }}
-              />
-            </View>
+      {kind && (
+        <>
+          <Label text={fe.lists[kind].title} />
+          {kind === 'documents' && question.documents.filter((document) => document.trim()).length > 1 && (
+            <Action label={fe.split} onPress={() => onChange(splitDocuments(form, question.n))} />
           )}
+          <ThemedText type="small" themeColor="textSecondary">
+            {fe.lists[kind].hint}
+          </ThemedText>
+          <Field
+            value={question[kind].join('\n')}
+            onCommit={(text) => update({ [kind]: text.split('\n') })}
+            accessibilityLabel={fe.lists[kind].title}
+            multiline
+          />
+        </>
+      )}
 
-          {kind && (
+      <Pressable
+        onPress={() => setMore(!more)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: more }}
+        style={[styles.moreRow, { borderTopColor: theme.border }]}>
+        <View style={styles.flex}>
+          <ThemedText type="smallBold">{fe.moreOptions}</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {fe.moreHint}
+          </ThemedText>
+        </View>
+        <SymbolView
+          name={more ? { ios: 'chevron.up', android: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more' }}
+          size={18}
+          tintColor={theme.textSecondary}
+        />
+      </Pressable>
+
+      {more && (
+        <View style={styles.form}>
+          {kind === 'fields' && question.fields.filter((field) => field.trim()).length > 1 && (
             <>
-              <Label text={fe.lists[kind].title} />
-              {kind === 'documents' && question.documents.filter((document) => document.trim()).length > 1 && (
-                <Action label={fe.split} onPress={() => onChange(splitDocuments(form, question.n))} />
-              )}
+              <Label text={fe.atLeastOne} />
               <ThemedText type="small" themeColor="textSecondary">
-                {fe.lists[kind].hint}
+                {fe.atLeastOneHint}
               </ThemedText>
-              <Field
-                value={question[kind].join('\n')}
-                onCommit={(text) => update({ [kind]: text.split('\n') })}
-                accessibilityLabel={fe.lists[kind].title}
-                multiline
-              />
-              {kind === 'fields' && question.fields.filter((field) => field.trim()).length > 1 && (
-                <>
-                  <Label text={fe.atLeastOne} />
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {fe.atLeastOneHint}
-                  </ThemedText>
-                  {question.fields
-                    .filter((field) => field.trim())
-                    .map((field) => {
-                      const checked = question.atLeastOne?.[0]?.includes(field) ?? false;
-                      return (
-                        <Pressable
-                          key={field}
-                          onPress={() => onChange(toggleAtLeastOne(form, question.n, field))}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked }}
-                          accessibilityLabel={fe.atLeastOneLabel(field)}
-                          style={styles.switchRow}>
-                          <SymbolView
-                            name={
-                              checked
-                                ? { ios: 'checkmark.square.fill', android: 'check_box' }
-                                : { ios: 'square', android: 'check_box_outline_blank' }
-                            }
-                            size={22}
-                            tintColor={checked ? theme.primary : theme.textSecondary}
-                          />
-                          <ThemedText style={styles.flex}>{field}</ThemedText>
-                        </Pressable>
-                      );
-                    })}
-                </>
-              )}
+              {question.fields
+                .filter((field) => field.trim())
+                .map((field) => {
+                  const checked = question.atLeastOne?.[0]?.includes(field) ?? false;
+                  return (
+                    <Pressable
+                      key={field}
+                      onPress={() => onChange(toggleAtLeastOne(form, question.n, field))}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked }}
+                      accessibilityLabel={fe.atLeastOneLabel(field)}
+                      style={styles.switchRow}>
+                      <SymbolView
+                        name={
+                          checked
+                            ? { ios: 'checkmark.square.fill', android: 'check_box' }
+                            : { ios: 'square', android: 'check_box_outline_blank' }
+                        }
+                        size={22}
+                        tintColor={checked ? theme.primary : theme.textSecondary}
+                      />
+                      <ThemedText style={styles.flex}>{field}</ThemedText>
+                    </Pressable>
+                  );
+                })}
             </>
           )}
 
@@ -476,15 +658,13 @@ function QuestionEditor({
                 <Action label={fe.addAttachmentAfter} onPress={() => onAddAfter('attachment')} />
               </>
             )}
-            <Action label={fe.delete} onPress={remove} danger />
+            <Action label={fe.deleteQuestion} onPress={remove} danger />
           </View>
         </View>
       )}
     </View>
   );
 }
-
-/** Un complément qui s'affiche toujours avec sa question. */
 
 function Action({
   label,
@@ -520,12 +700,15 @@ function Field({
   placeholder,
   accessibilityLabel,
   multiline,
+  large,
 }: {
   value: string;
   onCommit: (text: string) => void;
   placeholder?: string;
   accessibilityLabel: string;
   multiline?: boolean;
+  /** La question elle-même : en plus gros. */
+  large?: boolean;
 }) {
   const theme = useTheme();
   const [text, setText] = useState(value);
@@ -549,6 +732,7 @@ function Field({
       style={[
         styles.input,
         multiline && styles.multiline,
+        large && styles.large,
         { color: theme.text, backgroundColor: theme.background, borderColor: theme.fieldBorder },
       ]}
     />
@@ -582,6 +766,70 @@ const styles = StyleSheet.create({
   form: { gap: Spacing.two, padding: Spacing.three, paddingTop: Spacing.one },
   input: { minHeight: 50, borderRadius: Radius.medium, borderWidth: 1, paddingHorizontal: Spacing.three, fontSize: 16 },
   multiline: { minHeight: 88, paddingVertical: Spacing.two, textAlignVertical: 'top' },
+  large: { fontSize: 19, fontWeight: 600, backgroundColor: 'transparent' },
+  stepHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.two },
+  progress: { height: 8, borderRadius: 4, overflow: 'hidden' },
+  progressFill: { height: 8, borderRadius: 4 },
+  step: { gap: Spacing.two + Spacing.half, marginTop: Spacing.two },
+  howTitle: { fontSize: 22, lineHeight: 28, fontWeight: 800, marginTop: Spacing.two },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  tile: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    minHeight: 100,
+    gap: Spacing.two,
+    padding: Spacing.three,
+    borderRadius: Radius.large,
+  },
+  tileLabel: { fontSize: 16, lineHeight: 21, fontWeight: 700 },
+  box: { gap: Spacing.two, padding: Spacing.three, borderRadius: Radius.large },
+  yesNo: { flexDirection: 'row', gap: Spacing.two },
+  yesNoButton: {
+    flex: 1,
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
+  },
+  moreRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 56,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: Spacing.two,
+  },
+  navBar: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.three,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  navPrevious: {
+    minHeight: 52,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+    borderRadius: Radius.medium,
+    borderWidth: 1.5,
+  },
+  backdrop: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'rgba(5, 10, 18, 0.45)' },
+  sheet: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    maxHeight: '85%',
+    borderTopLeftRadius: Radius.sheet,
+    borderTopRightRadius: Radius.sheet,
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.three - Spacing.half,
+    gap: Spacing.two,
+  },
+  grabber: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center' },
+  sheetTitle: { fontSize: 21, lineHeight: 28, fontWeight: 800 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   option: {
     minHeight: 40,

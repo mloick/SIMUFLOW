@@ -318,13 +318,16 @@ export const enScreens: ScreenMessages = {
     },
   },
 
-
   delays: {
     sla: 'Customer SLA',
     ola: 'Step OLA',
     budget: (days: string) => `Time allowed: ${days}`,
     time: (days: number, hours: number, minutes: number) =>
-      days > 0 ? `${days} d ${hours} h` : hours > 0 ? `${hours} h ${String(minutes).padStart(2, '0')}` : `${minutes} min`,
+      days > 0
+        ? `${days} d ${hours} h`
+        : hours > 0
+          ? `${hours} h ${String(minutes).padStart(2, '0')}`
+          : `${minutes} min`,
     left: 'left',
     lateBy: 'late',
     levels: { ok: 'On time', warning: 'Almost breached', late: 'Breached' },
@@ -334,7 +337,8 @@ export const enScreens: ScreenMessages = {
     reportTitle: 'Time report',
     slaMet: 'SLA met',
     slaMissed: 'SLA breached',
-    slaMetText: (used: string, budget: string, margin: string) => `${used} for an SLA of ${budget}: ${margin} to spare.`,
+    slaMetText: (used: string, budget: string, margin: string) =>
+      `${used} for an SLA of ${budget}: ${margin} to spare.`,
     slaMissedText: (used: string, budget: string, late: string) => `${used} for an SLA of ${budget}: ${late} late.`,
     olaCount: (met: number, total: number) => `OLAs met: ${met} of ${total}`,
     olaLate: (steps: string) => `Breached: ${steps}`,
@@ -453,15 +457,15 @@ export const enScreens: ScreenMessages = {
     endReached: 'End reached',
     deadEnd: 'Dead end',
     noExit: (title: string) => `“${title}” has no exit.`,
-    parallelTitle: (count: number) =>
-      count >= 2 ? `${count} branches at the same time` : 'One branch left to finish',
+    parallelTitle: (count: number) => (count >= 2 ? `${count} branches at the same time` : 'One branch left to finish'),
     parallelHint: 'Move each branch forward in any order you like.',
     branchLabel: (n: number, title: string, actor: string) => `Branch ${n}: ${title}${actor ? `, ${actor}` : ''}`,
     branchNext: 'Finish this step',
     branchDone: (title: string) => `Branch reached its end: ${title}`,
     waitingFor: (join: string, list: string) => `“${join}” is still waiting for: ${list}`,
     blocked: 'Blocked',
-    blockedText: (join: string, list: string) => `“${join}” is still waiting for ${list}, which can no longer get there.`,
+    blockedText: (join: string, list: string) =>
+      `“${join}” is still waiting for ${list}, which can no longer get there.`,
     stepBack: 'Go back',
     restart: 'Start again step by step',
     noPath: 'No path goes from the start to an end.',
@@ -512,6 +516,10 @@ export const enScreens: ScreenMessages = {
     point: ['issue', 'issues'],
     noIssue: 'no issues',
     tapStep: 'Tap a step to edit it.',
+    viewTimeline: 'Timeline',
+    viewDiagram: 'Diagram',
+    tapDiagram: 'Tap a step on the diagram to select it. Drag to move, pinch to zoom.',
+    diagramLabel: (name: string): string => `Diagram of ${name}. The timeline gives the same steps, one by one.`,
     startNote: 'this is the start',
     endNote: 'this is the end',
     sameTime: 'at the same time',
@@ -1042,7 +1050,13 @@ export const enScreens: ScreenMessages = {
       delay: 'the duration',
       next: 'the next step',
     },
-    roles: { start: 'a start', task: 'a task', decision: 'a decision', parallel: 'a parallel split or join', end: 'an end' },
+    roles: {
+      start: 'a start',
+      task: 'a task',
+      decision: 'a decision',
+      parallel: 'a parallel split or join',
+      end: 'an end',
+    },
     actor: (from: string, to: string) => `Actor “${from}” read as “${to}”`,
     column: (header: string, column: string) => `Column “${header}” read as ${column}`,
     shape: (shape: string, role: string) => `Shape ${shape} read as ${role}`,
@@ -1180,7 +1194,29 @@ export const enScreens: ScreenMessages = {
     attachment: 'Attachment',
     save: 'Save',
     intro: (questions: string) =>
-      `${questions}. Tap a question to edit, move or delete it. The original template is not changed.`,
+      `${questions}, one at a time. The original template is not changed.`,
+    stepOf: (i: number, n: number): string => `Question ${i} of ${n}`,
+    allQuestions: 'All questions',
+    askLabel: 'The question asked to the requester',
+    howTitle: 'How should they answer?',
+    ways: {
+      text: 'By writing',
+      select: 'By picking from a list',
+      yesno: 'By yes or no',
+      attachment: 'By attaching a file',
+    } as Record<string, string>,
+    otherWays: 'Other ways: date, email, text to read…',
+    requiredQuestion: 'Is an answer required?',
+    requiredYes: 'Yes, answer required',
+    requiredNo: 'No, answer optional',
+    yes: 'Yes',
+    no: 'No',
+    moreOptions: 'More options',
+    moreHint: 'Help, when to show it, extras, order, deletion',
+    previous: 'Previous',
+    next: 'Next question',
+    addQuestion: 'Add a question',
+    deleteQuestion: 'Delete this question',
     addAtEnd: 'Add a question at the end',
     untitled: 'Untitled question',
     dependants: (n: number, questions: string) =>
@@ -1203,7 +1239,8 @@ export const enScreens: ScreenMessages = {
     type: 'Type',
     required: 'Answer required',
     multiple: 'Several choices possible',
-    infoHint: 'The requester reads this text without filling anything in. Write it in the label: the first line is the title, links (https://…) open with a tap.',
+    infoHint:
+      'The requester reads this text without filling anything in. Write it in the label: the first line is the title, links (https://…) open with a tap.',
     oneBox: 'Only one box can be ticked.',
     manyBoxes: 'Several boxes can be ticked.',
     split: 'One attachment per document',
@@ -1343,7 +1380,8 @@ export const enScreens: ScreenMessages = {
     viewLinkBroken: 'This link cannot be displayed. Ask whoever sent it to you for a new link.',
     noViewLinkTable: 'The server does not have view links yet: the SQL script must be applied.',
     stepGone: 'This step is no longer in the process: reload the page.',
-    notYourPart: 'This step is not part of your part: explain an issue with another actor’s step in the comment on your own step.',
+    notYourPart:
+      'This step is not part of your part: explain an issue with another actor’s step in the comment on your own step.',
     processOwner: 'The process owner',
     otherAccount: 'another account',
     usernameTaken: 'This username is already taken: choose another one.',

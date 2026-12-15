@@ -309,8 +309,7 @@ export const frScreens = {
         `Deux branches portent le même libellé « ${label} ».`,
       'ambiguous-exits': (): string => 'Plusieurs sorties sans libellé : choix ou étapes en parallèle ? À préciser.',
       'dangling-link': (): string => 'Lien relié à une étape qui n’existe pas.',
-      'parallel-no-branch': (): string =>
-        'Étape « En parallèle » qui ne lance ni ne réunit plusieurs branches.',
+      'parallel-no-branch': (): string => 'Étape « En parallèle » qui ne lance ni ne réunit plusieurs branches.',
       'join-without-split': (count?: number): string =>
         `Jonction qui attend ${count} branches, mais aucune étape « En parallèle » ne les lance : elle attendrait sans fin.`,
     },
@@ -336,14 +335,17 @@ export const frScreens = {
     },
   },
 
-
   /** Mode Délais (SLA / OLA) : chronos, bilan, éditeur, simulation, détail. */
   delays: {
     sla: 'SLA client',
     ola: 'OLA de l’étape',
     budget: (days: string): string => `Délai : ${days}`,
     time: (days: number, hours: number, minutes: number): string =>
-      days > 0 ? `${days} j ${hours} h` : hours > 0 ? `${hours} h ${String(minutes).padStart(2, '0')}` : `${minutes} min`,
+      days > 0
+        ? `${days} j ${hours} h`
+        : hours > 0
+          ? `${hours} h ${String(minutes).padStart(2, '0')}`
+          : `${minutes} min`,
     left: 'restants',
     lateBy: 'de retard',
     levels: { ok: 'Dans les temps', warning: 'Bientôt dépassé', late: 'Dépassé' },
@@ -422,7 +424,8 @@ export const frScreens = {
       lateTitle: (title: string): string => `En retard : ${title}`,
       lateBody: (label: string, time: string): string => `${label} · l’étape devait être terminée à ${time}.`,
       slaSoonTitle: (label: string): string => `SLA bientôt dépassé : ${label}`,
-      slaSoonBody: (date: string): string => `Les trois quarts du délai promis au client sont passés. Échéance : ${date}.`,
+      slaSoonBody: (date: string): string =>
+        `Les trois quarts du délai promis au client sont passés. Échéance : ${date}.`,
       slaLateTitle: (label: string): string => `SLA dépassé : ${label}`,
       slaLateBody: (date: string): string => `Le délai promis au client est passé (${date}).`,
     },
@@ -540,6 +543,10 @@ export const frScreens = {
     noIssue: 'aucune anomalie',
     tapStep: 'Touchez une étape pour la modifier.',
     /** La frise et la barre d'actions (maquette B + C). */
+    viewTimeline: 'Frise',
+    viewDiagram: 'Schéma',
+    tapDiagram: 'Touchez une étape du schéma pour la choisir. Glissez pour vous déplacer, pincez pour zoomer.',
+    diagramLabel: (name: string): string => `Schéma de ${name}. La frise donne les mêmes étapes, une par une.`,
     startNote: 'c’est le début',
     endNote: 'c’est la fin',
     sameTime: 'en même temps',
@@ -854,7 +861,8 @@ export const frScreens = {
       create: 'Créer un lien',
       expiresOn: (date: Date): string =>
         `Valable jusqu’au ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`,
-      expiredOn: (date: Date): string => `Expiré le ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`,
+      expiredOn: (date: Date): string =>
+        `Expiré le ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`,
       extend: 'Prolonger',
       extendLabel: (actor: string): string => `Prolonger de 30 jours le lien de ${actor}`,
       extended: (actor: string): string => `Lien de « ${actor} » prolongé de 30 jours.`,
@@ -1078,7 +1086,13 @@ export const frScreens = {
       step: 'flèche',
     } as Record<string, string>,
     columns: { number: 'le numéro', step: 'l’étape', actor: 'l’acteur', delay: 'le délai', next: 'la suite' },
-    roles: { start: 'un départ', task: 'une tâche', decision: 'une décision', parallel: 'un passage en parallèle', end: 'une fin' },
+    roles: {
+      start: 'un départ',
+      task: 'une tâche',
+      decision: 'une décision',
+      parallel: 'un passage en parallèle',
+      end: 'une fin',
+    },
     actor: (from: string, to: string): string => `Acteur « ${from} » lu comme « ${to} »`,
     column: (header: string, column: string): string => `Colonne « ${header} » lue comme ${column}`,
     shape: (shape: string, role: string): string => `Forme ${shape} lue comme ${role}`,
@@ -1218,7 +1232,30 @@ export const frScreens = {
     attachment: 'Pièce jointe',
     save: 'Enregistrer',
     intro: (questions: string): string =>
-      `${questions}. Touchez une question pour la modifier, la déplacer ou la supprimer. Le template d’origine n’est pas modifié.`,
+      `${questions}, une à la fois. Le template d’origine n’est pas modifié.`,
+    /** L'éditeur pas à pas (maquette A). */
+    stepOf: (i: number, n: number): string => `Question ${i} sur ${n}`,
+    allQuestions: 'Toutes les questions',
+    askLabel: 'La question posée au demandeur',
+    howTitle: 'Comment doit-il répondre ?',
+    ways: {
+      text: 'En écrivant',
+      select: 'En choisissant dans une liste',
+      yesno: 'Par oui ou non',
+      attachment: 'En joignant un fichier',
+    } as Record<string, string>,
+    otherWays: 'Autres façons : date, e-mail, texte à lire…',
+    requiredQuestion: 'Est-ce obligatoire de répondre ?',
+    requiredYes: 'Oui, réponse obligatoire',
+    requiredNo: 'Non, réponse facultative',
+    yes: 'Oui',
+    no: 'Non',
+    moreOptions: 'Plus d’options',
+    moreHint: 'Aide, quand la montrer, compléments, ordre, suppression',
+    previous: 'Précédente',
+    next: 'Question suivante',
+    addQuestion: 'Ajouter une question',
+    deleteQuestion: 'Supprimer cette question',
     addAtEnd: 'Ajouter une question à la fin',
     untitled: 'Question sans titre',
     dependants: (n: number, questions: string): string =>
@@ -1241,7 +1278,8 @@ export const frScreens = {
     type: 'Type',
     required: 'Réponse obligatoire',
     multiple: 'Plusieurs choix possibles',
-    infoHint: 'Le demandeur lit ce texte sans rien remplir. Écrivez-le dans l’intitulé : la première ligne sert de titre, les liens (https://…) s’ouvrent d’un toucher.',
+    infoHint:
+      'Le demandeur lit ce texte sans rien remplir. Écrivez-le dans l’intitulé : la première ligne sert de titre, les liens (https://…) s’ouvrent d’un toucher.',
     oneBox: 'Une seule case peut être cochée.',
     manyBoxes: 'On peut cocher plusieurs cases.',
     split: 'Une pièce jointe par document',
@@ -1384,7 +1422,8 @@ export const frScreens = {
     viewLinkBroken: 'Ce lien ne peut pas s’afficher. Demandez un nouveau lien à qui vous l’a envoyé.',
     noViewLinkTable: 'Le serveur n’a pas encore les liens de consultation : le script SQL est à appliquer.',
     stepGone: 'Cette étape n’est plus dans le process : rechargez la page.',
-    notYourPart: 'Cette étape ne fait pas partie de votre partie : un souci sur une étape d’un autre acteur s’explique dans le commentaire de votre propre étape.',
+    notYourPart:
+      'Cette étape ne fait pas partie de votre partie : un souci sur une étape d’un autre acteur s’explique dans le commentaire de votre propre étape.',
     processOwner: 'Le responsable du process',
     otherAccount: 'un autre compte',
     usernameTaken: 'Cet identifiant est déjà pris : choisissez-en un autre.',

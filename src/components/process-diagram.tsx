@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  usePanGesture,
+  usePinchGesture,
+  useSimultaneousGestures,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -92,6 +98,8 @@ export function ProcessDiagram({
   onToggleFullscreen,
   bottomInset = 0,
   topInset = 0,
+  onPressStep,
+  selectedId,
 }: {
   layout: DiagramLayout;
   progress?: DiagramProgress;
@@ -106,6 +114,10 @@ export function ProcessDiagram({
   bottomInset?: number;
   /** Place prise en haut (barre d'état) en plein écran. */
   topInset?: number;
+  /** Éditeur : toucher une étape du schéma la choisit (le tap ne gêne ni le glisser ni le pincer). */
+  onPressStep?: (stepId: string) => void;
+  /** Éditeur : l'étape choisie, entourée d'un halo. */
+  selectedId?: string;
 }) {
   const theme = useTheme();
   const t = useT();
@@ -259,7 +271,22 @@ export function ProcessDiagram({
     },
     onDeactivate: commit,
   });
-  const gesture = useSimultaneousGestures(pan, pinch);
+  // Toucher : l'étape sous le doigt, en coordonnées du schéma.
+  const pickAt = (lx: number, ly: number) => {
+    if (!onPressStep) return;
+    const hit = [...layout.nodes.values()].find(
+      (node) => lx >= node.x && lx <= node.x + node.width && ly >= node.y && ly <= node.y + node.height,
+    );
+    if (hit) onPressStep(hit.id);
+  };
+  const tap = useTapGesture({
+    enabled: !!onPressStep,
+    onActivate: (event) => {
+      'worklet';
+      runOnJS(pickAt)((event.x - x.get()) / scale.get(), (event.y - y.get()) / scale.get());
+    },
+  });
+  const gesture = useSimultaneousGestures(pan, pinch, tap);
 
   const contentStyle = useAnimatedStyle(
     () => ({
@@ -463,6 +490,9 @@ export function ProcessDiagram({
                 [...layout.nodes.values()]
                   .filter((node) => isCurrent(node.id) && (progress.visitedSteps.has(node.id) || ghosts.has(node.id)))
                   .map((node) => <Halo key={`halo-${node.id}`} node={node} renderScale={renderScale} />)}
+              {selectedId && layout.nodes.get(selectedId) && (
+                <Halo key={`choisie-${selectedId}`} node={layout.nodes.get(selectedId)!} renderScale={renderScale} />
+              )}
             </Animated.View>
           </View>
         </GestureDetector>

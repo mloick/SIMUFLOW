@@ -428,6 +428,7 @@ const G=[
   intro:'Touchez « Modifier » sur la fiche. Le nombre de points à corriger se met à jour pendant que vous travaillez.',
   steps:[
    {t:'Toucher une étape',d:'Les étapes s’affichent de haut en bas. Touchez-en une : une barre apparaît en bas avec « Renommer », « Qui ? », « Après » et « Plus d’infos ».',img:'editeur'},
+   {t:'Voir le schéma',d:'En haut, « Schéma » montre le process dessiné, comme sur la fiche. Touchez une étape du schéma : la même barre apparaît. Glissez pour vous déplacer, pincez pour zoomer ; « Frise » revient à la liste.',img:'editeur-schema'},
    {t:'Tout régler dans « Plus d’infos »',d:'Le panneau pose des questions simples : ce qu’on fait, quel genre d’étape, qui s’en occupe, combien de jours, et ensuite ? Ajoutez un cas à une décision, reliez à une autre étape, ou supprimez l’étape. Touchez « C’est bon ».',img:'editeur-panneau'},
    {t:'Des tâches en même temps',d:'Quand une étape a plusieurs suites, choisissez « C’est un choix » ou « Ça se fait en même temps ». L’app ajoute alors l’étape qui attend toutes les branches.',img:'editeur-parallele'}
   ],tip:'L’app apprend de vos corrections : un acteur renommé partout devient une règle, refaite seule aux imports suivants. Les règles se trouvent dans Profil, avec « Oublier ».'},
@@ -524,9 +525,9 @@ const G=[
  {id:'corriger-formulaire',ch:'confort',title:'Corriger un formulaire importé',short:'Faire apparaître une question selon une réponse, ajouter un texte avec un lien.',
   intro:'Un template est souvent rempli à la main : des conditions manquent ou sont fausses. Tout se corrige dans l’app, sans toucher au fichier.',
   steps:[
-   {t:'Ouvrir l’éditeur',d:'Sur le formulaire, touchez « Modifier le formulaire », puis « Modifier » sur la ligne d’une question pour l’ouvrir.',img:'editeur-formulaire'},
-   {t:'Faire apparaître une question selon une réponse',d:'Ouvrez la question qui doit apparaître, pas celle qui décide. Sous « S’affiche », choisissez la question dont elle dépend, puis la réponse qui la fait apparaître. « Retirer » enlève une condition mal lue.',img:'editeur-formulaire'},
-   {t:'Ajouter un texte d’information',d:'Touchez « Ajouter une question après » sous un justificatif, puis le type « Texte d’information ». La première ligne de l’intitulé sert de titre ; un lien https:// s’ouvre d’un toucher. Il reprend les conditions de la question d’avant et n’attend aucune réponse.',img:'texte-information'},
+   {t:'Ouvrir l’éditeur',d:'Sur le formulaire, touchez « Modifier le formulaire ». Les questions viennent une à la fois : la question posée, comment répondre (quatre grandes tuiles, les autres sous « Autres façons »), obligatoire ou non. « Question suivante » et « Précédente » pour avancer ; « Toutes les questions » pour aller directement à l’une d’elles.',img:'editeur-formulaire'},
+   {t:'Faire apparaître une question selon une réponse',d:'Allez à la question qui doit apparaître, pas celle qui décide, et touchez « Plus d’options ». Sous « S’affiche », choisissez la question dont elle dépend, puis la réponse qui la fait apparaître. « Retirer » enlève une condition mal lue.',img:'editeur-formulaire'},
+   {t:'Ajouter un texte d’information',d:'Sur un justificatif, touchez « Plus d’options », puis « Ajouter une question après » ; sur la nouvelle question, choisissez « Texte d’information » sous « Autres façons ». La première ligne de l’intitulé sert de titre ; un lien https:// s’ouvre d’un toucher. Il reprend les conditions de la question d’avant et n’attend aucune réponse.',img:'texte-information'},
    {t:'Enregistrer',d:'Touchez « Enregistrer », puis remplissez le formulaire pour vérifier que chaque question apparaît au bon choix.',img:'texte-information'}
   ],tip:'Deux conditions sur une même question doivent être vraies toutes les deux. Vos corrections restent dans le formulaire gardé ; un nouvel import du même fichier repart du template.'},
  {id:'reglages',ch:'confort',title:'Régler l’app à votre goût',short:'Couleurs, mode sombre, langue, rappels, Siri.',

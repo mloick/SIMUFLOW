@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
+import { ProcessDiagram } from '@/components/process-diagram';
 import { StateMessage } from '@/components/state-message';
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
@@ -28,6 +29,7 @@ import {
   type StepKind,
 } from '@/domain';
 import { useTheme } from '@/hooks/use-theme';
+import { layoutProcess } from '@/simulation/layout';
 import { confirmAction } from '@/utils/confirm';
 import { useT } from '@/i18n';
 
@@ -75,6 +77,8 @@ function Editor({ original }: { original: Process }) {
   // L'étape choisie dans la frise (barre d'actions en bas), et le panneau « Plus d'infos » ouvert ou non.
   const [selected, setSelected] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // « Frise » (la liste de haut en bas) ou « Schéma » (le dessin du process, où l'on touche une étape).
+  const [view, setView] = useState<'frise' | 'schema'>('frise');
   // Les boutons de l'en-tête peuvent garder une ancienne version de la fonction :
   // ils lisent le brouillon ici.
   const latest = useRef(draft);
@@ -87,6 +91,12 @@ function Editor({ original }: { original: Process }) {
   const toFix = summary.errorCount + summary.warningCount;
   const selectedIndex = draft.steps.findIndex((step) => step.id === selected);
   const selectedStep = selectedIndex >= 0 ? draft.steps[selectedIndex] : undefined;
+  const layout = useMemo(() => layoutProcess(draft), [draft]);
+  // Schéma de l'éditeur : toutes les flèches en trait plein neutre, sans couleurs de familles.
+  const neutral = useMemo(
+    () => ({ strokes: new Map(layout.edges.map((edge) => [edge.id, [{ color: theme.textSecondary, bold: false }]])) }),
+    [layout, theme.textSecondary],
+  );
 
   const save = () => {
     if (latest.current !== original) {
@@ -157,11 +167,40 @@ function Editor({ original }: { original: Process }) {
           · {toFix > 0 ? t.editor.toFix(t.format.count(toFix, t.editor.point)) : t.editor.noIssue}
         </ThemedText>
 
+        <View style={[styles.segmented, { backgroundColor: theme.field }]} accessibilityRole="tablist">
+          {(['frise', 'schema'] as const).map((item) => {
+            const active = view === item;
+            return (
+              <Pressable
+                key={item}
+                onPress={() => setView(item)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[styles.segment, active && { backgroundColor: theme.surface }]}>
+                <ThemedText type="smallBold" style={{ color: active ? theme.text : theme.textSecondary }}>
+                  {item === 'frise' ? e.viewTimeline : e.viewDiagram}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <ThemedText type="small" themeColor="textSecondary">
-          {e.tapStep}
+          {view === 'frise' ? e.tapStep : e.tapDiagram}
         </ThemedText>
 
-        <View style={styles.timeline}>
+        {view === 'schema' && (
+          <ProcessDiagram
+            layout={layout}
+            overview={neutral}
+            height={460}
+            onPressStep={(stepId) => setSelected((current) => (current === stepId ? null : stepId))}
+            selectedId={selected ?? undefined}
+            accessibilityLabel={e.diagramLabel(draft.name)}
+          />
+        )}
+
+        <View style={[styles.timeline, view === 'schema' && styles.hidden]}>
           {draft.steps.map((step, index) => (
             <TimelineStep
               key={step.id}
@@ -707,6 +746,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   timeline: { marginTop: Spacing.two },
+  hidden: { display: 'none' },
+  segmented: { flexDirection: 'row', borderRadius: Radius.medium, padding: Spacing.half, marginTop: Spacing.two },
+  segment: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.medium - 2 },
   timelineRow: { flexDirection: 'row', gap: Spacing.three },
   rail: { width: 34, alignItems: 'center' },
   dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
