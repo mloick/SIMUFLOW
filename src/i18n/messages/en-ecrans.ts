@@ -1139,6 +1139,13 @@ export const enScreens: ScreenMessages = {
     task: (n: string, text: string | null) => `Task ${n}: ${text ?? 'untitled'}`,
     toCheck: 'Points to check in the template',
     question: (question: string) => `Question to ask: ${question}`,
+    builderTitle: 'Build it in a ticketing tool',
+    builderSheet: 'Catalog Builder sheet',
+    builderHint:
+      'A sheet to follow to rebuild this form in the ServiceNow Catalog Builder, screen by screen, with its English labels. The sheet itself is written in French.',
+    builderExport: 'Export the sheet',
+    builderExportHint: 'Prepares a Markdown file and opens sharing',
+    builderError: 'The sheet could not be created.',
     linked: 'Linked workflow',
     workflow: 'Workflow',
     formOnly: 'Form only',

@@ -10,6 +10,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import FormScreen from '@/app/formulaire';
 import { getSentAnswers, showForm } from '@/data/form-store';
 import { getProcess } from '@/data/process-store';
+import { shareTextFile } from '@/utils/share-file';
 import { readFormTemplate, readTableFile, workbookToSituations } from '@/import/tableau';
 
 import { lireExemple } from '../../../jest/lire-exemple';
@@ -18,6 +19,7 @@ jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }
 // La suite du formulaire écrit dans les process et les suivis : en mémoire pour le test.
 jest.mock('@/data/saved-file', () => ({ readSaved: () => null, writeSaved: () => {} }));
 jest.mock('@/data/tracking-store', () => ({ saveTracking: jest.fn() }));
+jest.mock('@/utils/share-file', () => ({ shareTextFile: jest.fn(async () => {}) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const template = readFormTemplate(readTableFile('template-formulaire.xlsx', lireExemple('template-formulaire.xlsx')))!;
@@ -78,5 +80,16 @@ describe('FormScreen', () => {
     await fireEvent.press(screen.getByText('Envoyer la demande'));
     expect(screen.getByText(/la simulation s’arrête ici/)).toBeOnTheScreen();
     expect(screen.queryByText('Simuler le parcours')).toBeNull();
+  });
+
+  it('exporte la fiche Catalog Builder du formulaire affiché', async () => {
+    showForm(template);
+    await render(<FormScreen />);
+    expect(screen.getByText('Fiche Catalog Builder')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Exporter la fiche'));
+    const [fileName, content, mimeType] = jest.mocked(shareTextFile).mock.calls[0];
+    expect(fileName).toBe('fiche-catalog-builder-demande-sur-un-dossier.md');
+    expect(mimeType).toBe('text/markdown');
+    expect(content).toContain('# Fiche Catalog Builder : Demande sur un dossier');
   });
 });

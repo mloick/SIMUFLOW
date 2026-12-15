@@ -530,6 +530,13 @@ const G=[
    {t:'Ajouter un texte d’information',d:'Sur un justificatif, touchez « Plus d’options », puis « Ajouter une question après » ; sur la nouvelle question, choisissez « Texte d’information » sous « Autres façons ». La première ligne de l’intitulé sert de titre ; un lien https:// s’ouvre d’un toucher. Il reprend les conditions de la question d’avant et n’attend aucune réponse.',img:'texte-information'},
    {t:'Enregistrer',d:'Touchez « Enregistrer », puis remplissez le formulaire pour vérifier que chaque question apparaît au bon choix.',img:'texte-information'}
   ],tip:'Deux conditions sur une même question doivent être vraies toutes les deux. Vos corrections restent dans le formulaire gardé ; un nouvel import du même fichier repart du template.'},
+ {id:'fiche-catalog-builder',ch:'confort',title:'Construire un formulaire dans un outil de tickets',short:'Exporter une fiche à suivre pour le reconstruire dans le Catalog Builder de ServiceNow.',
+  intro:'Le Catalog Builder de ServiceNow n’a pas d’import : on y construit le formulaire à la main. La fiche suit ses écrans dans l’ordre, avec leurs libellés anglais, pour recopier chaque valeur sans réfléchir.',
+  steps:[
+   {t:'Exporter la fiche',d:'Sur le formulaire, sous le workflow lié, touchez « Exporter la fiche ». Un fichier Markdown part avec la feuille de partage (sur le web, il se télécharge). Il reprend le formulaire tel qu’il est dans l’app, corrections comprises.',img:'fiche-catalog-builder'},
+   {t:'Suivre les écrans du Builder',d:'Une partie par écran : update set à créer, modèle, Details, Location, une fiche par question (type, label, nom, obligatoire, aide, exemple, choix), une UI policy par groupe de conditions, Settings et Access.',img:'fiche-catalog-builder'},
+   {t:'Contrôler avant de soumettre',d:'En bas, le nombre de questions et de UI policies attendu, puis les points à vérifier : un type de question pas encore relevé, un catalogue ou un public manquant.',img:'fiche-catalog-builder'}
+  ],tip:'Remplissez les onglets Location et Access du template : sans catalogue, le formulaire publié est introuvable. La fiche est rédigée en français.'},
  {id:'reglages',ch:'confort',title:'Régler l’app à votre goût',short:'Couleurs, mode sombre, langue, rappels, Siri.',
   intro:'Le troisième onglet, Réglages. Chaque réglage a son bouton « ? » qui l’explique.',
   steps:[

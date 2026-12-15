@@ -290,3 +290,16 @@ export function formToBuilderSheet(form: FormTemplate, options: BuilderSheetOpti
   line();
   return out.join('\n');
 }
+
+/** Nom du fichier de la fiche : « Demande de matériel » → « fiche-catalog-builder-demande-de-materiel.md ». */
+export function builderSheetFileName(form: FormTemplate): string {
+  const base = (form.name ?? '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50)
+    .replace(/-+$/, '');
+  return `fiche-catalog-builder${base ? `-${base}` : ''}.md`;
+}

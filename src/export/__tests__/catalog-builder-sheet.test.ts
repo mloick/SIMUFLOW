@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { builderTemplate, formToBuilderSheet, uiPolicies, variableName } from '@/export/catalog-builder-sheet';
+import { builderSheetFileName, builderTemplate, formToBuilderSheet, uiPolicies, variableName } from '@/export/catalog-builder-sheet';
 import { readFormTemplate, readTableFile, type FormQuestion, type FormTemplate } from '@/import/tableau';
 
 import { lireExemple } from '../../../jest/lire-exemple';
@@ -177,5 +177,10 @@ describe('builderTemplate et variableName', () => {
     expect(variableName("Pièce d'identité")).toBe('piece_d_identite');
     expect(variableName('???')).toBe('question');
     expect(variableName('MOTIF 2 : Quel est le lien avec l’ancien contact ?')).toBe('motif_2_quel_est_le_lien_avec_l_ancien');
+  });
+
+  it('tire le nom du fichier du nom du formulaire', () => {
+    expect(builderSheetFileName(form([]))).toBe('fiche-catalog-builder-demande-de-materiel.md');
+    expect(builderSheetFileName(form([], { name: null }))).toBe('fiche-catalog-builder.md');
   });
 });
