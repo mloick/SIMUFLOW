@@ -704,7 +704,8 @@ export function readFormTemplate(workbook: Workbook): FormTemplate | null {
   const basic = basicSheet
     ? readValues(basicSheet, [
         ['name', /nom du formulaire|^nom\b|item name|^name/],
-        ['description', /^description/],
+        // « Short Description » : la description courte des templates anglais.
+        ['description', /^(short )?description/],
         ['details', /item details|details du formulaire/],
         ['ticket', /^ticket/],
         ['keywords', /mots?.cles?|keyword/],

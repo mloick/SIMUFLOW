@@ -331,6 +331,23 @@ describe('onglets Location et Access', () => {
     expect(template.notAvailableFor).toEqual(['Groupe 3']);
   });
 
+  it('lit la description courte « Short Description » des templates anglais', () => {
+    const template = readFormTemplate(
+      workbook(
+        sheet('1 - Basic info', [
+          ['', 'Instructions', 'Your Value'],
+          ['Item Name', '', 'Formulaire A'],
+          ['Short Description', 'Appears on the item tile while searching items', 'Courte'],
+          ['Item Details (optional)', '', ''],
+        ]),
+        sheet('3 - Questions', [['', 'Question 1'], ['Question', 'Nom'], ['Type of Question', 'Single line text']]),
+      ),
+    )!;
+    expect(template.name).toBe('Formulaire A');
+    expect(template.description).toBe('Courte');
+    expect(template.details).toBeNull();
+  });
+
   it('laisse ces listes vides sans les onglets', () => {
     const template = readFormTemplate(workbook(sheet('3 - Questions', [['', 'Question 1'], ['Nom de la question', 'Nom'], ['Format', 'Texte']])))!;
     expect([template.details, template.catalogs, template.availableFor]).toEqual([null, [], []]);
