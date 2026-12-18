@@ -29,6 +29,7 @@ export const frScreens = {
     question: w('question', 'questions'),
     member: w('membre', 'membres'),
     situation: w('situation', 'situations'),
+    task: w('task', 'tasks'),
     link: w('lien', 'liens'),
     sheet: w('onglet', 'onglets'),
     row: w('ligne', 'lignes'),

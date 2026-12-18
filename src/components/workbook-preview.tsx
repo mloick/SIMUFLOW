@@ -46,6 +46,7 @@ export function WorkbookPreview({
   form,
   onShowForm,
   linkedSituations = 0,
+  linkedTasks = 0,
 }: {
   report: WorkbookReport;
   warnings: string[];
@@ -58,6 +59,8 @@ export function WorkbookPreview({
   onShowForm?: () => void;
   /** Situations du même classeur, liées d'office au formulaire. */
   linkedSituations?: number;
+  /** Tasks de l'onglet « Fulfillment flow », liées d'office au formulaire quand il n'y a pas de situations. */
+  linkedTasks?: number;
 }) {
   const theme = useTheme();
   const t = useT();
@@ -65,6 +68,7 @@ export function WorkbookPreview({
   const { count } = t.format;
   const partialForm = report.sheets.some((sheet) => sheet.kind === 'formulaire');
   const situations = report.sheets.some((sheet) => sheet.kind === 'sla-ola');
+  const linked = linkedSituations > 0 || linkedTasks > 0;
   return (
     <View style={styles.section}>
       <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
@@ -85,13 +89,17 @@ export function WorkbookPreview({
           </View>
           <View style={styles.flex}>
             <ThemedText type="smallBold" style={styles.title}>
-              {linkedSituations > 0 ? b.fillThenFollow : b.showForm}
+              {linked ? b.fillThenFollow : b.showForm}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary">
               {[
                 form.name,
                 count(form.questions.length, t.words.question),
-                linkedSituations > 0 ? b.linkedTo(count(linkedSituations, t.words.situation)) : b.formOnly,
+                linkedSituations > 0
+                  ? b.linkedTo(count(linkedSituations, t.words.situation))
+                  : linkedTasks > 0
+                    ? b.linkedTo(count(linkedTasks, t.words.task))
+                    : b.formOnly,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -164,7 +172,7 @@ export function WorkbookPreview({
         <SymbolView name={{ ios: 'info.circle', android: 'info' }} size={20} tintColor={theme.link} />
         <ThemedText type="small" style={styles.flex}>
           {form
-            ? formNotice(t, importable, linkedSituations > 0)
+            ? formNotice(t, importable, linked)
             : importNotice(t, importable, partialForm, situations)}
         </ThemedText>
       </View>

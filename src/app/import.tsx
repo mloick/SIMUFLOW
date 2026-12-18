@@ -16,7 +16,7 @@ import { SituationList } from '@/components/situation-list';
 import { TextSource } from '@/components/text-source';
 import { WorkbookPreview } from '@/components/workbook-preview';
 import { fontFaceFor, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { readFormBundle } from '@/data/form-chain';
+import { readFormBundle, sameWorkbookWorkflow } from '@/data/form-chain';
 import { showForm } from '@/data/form-store';
 import { addImportedProcess } from '@/data/process-store';
 import { addReadingRules, applyReadingRules, getLearnedHeaders } from '@/data/rules-store';
@@ -286,15 +286,12 @@ export default function ImportScreen() {
     if (correct) router.push({ pathname: '/process/modifier/[id]', params: { id: chosen.id } });
   };
 
-  /** Formulaire et workflow dans le même classeur : ils sont liés d'office. */
+  /** Formulaire et workflow (situations ou Fulfillment flow) dans le même classeur : ils sont liés d'office. */
   const openTableForm = () => {
     if (!table?.form) return;
     showForm(table.form, {
       source: table.fileName,
-      workflow:
-        table.situations.length > 0
-          ? { kind: 'situations', source: table.fileName, situations: table.situations }
-          : null,
+      workflow: sameWorkbookWorkflow(table.form, table.fileName, table.situations),
     });
     router.push('/formulaire');
   };
@@ -413,6 +410,7 @@ export default function ImportScreen() {
             onChooseColumns={setChoosing}
             form={table.form}
             linkedSituations={table.situations.length}
+            linkedTasks={table.situations.length === 0 ? (table.form?.tasks.length ?? 0) : 0}
             onShowForm={openTableForm}
           />
         )}

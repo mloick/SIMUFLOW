@@ -27,9 +27,17 @@ describe('readFormBundle', () => {
     expect(bundle.workflow?.kind).toBe('situations');
   });
 
-  it('garde un formulaire seul sans workflow', async () => {
+  it('fait des tasks du « Fulfillment flow » le workflow d’un template seul', async () => {
     const bundle = await readFormBundle([file('template-formulaire.xlsx')]);
-    expect(bundle.workflow).toBeNull();
+    expect(bundle.workflow?.kind).toBe('process');
+    if (bundle.workflow?.kind !== 'process') return;
+    expect(bundle.workflow.process.steps.map((step) => step.title)).toEqual([
+      'Remplir et envoyer le formulaire',
+      'Ticket créé et attribué',
+      'Task 1 : Fournir le document',
+      'Task 2 : Fournir le document',
+      'Ticket clôturé',
+    ]);
   });
 
   it('accepte un schéma draw.io comme workflow', async () => {
