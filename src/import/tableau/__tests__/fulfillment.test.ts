@@ -1,3 +1,5 @@
+import { describe, expect, it } from '@jest/globals';
+
 import { fulfillmentProcess } from '../modeles/fulfillment';
 import type { FormTemplate } from '../modeles/formulaire';
 
