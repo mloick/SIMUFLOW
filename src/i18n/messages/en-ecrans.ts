@@ -27,6 +27,7 @@ export const enScreens: ScreenMessages = {
     question: w('question', 'questions'),
     member: w('member', 'members'),
     situation: w('situation', 'situations'),
+    task: w('task', 'tasks'),
     link: w('link', 'links'),
     sheet: w('sheet', 'sheets'),
     row: w('row', 'rows'),

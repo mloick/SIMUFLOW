@@ -11,6 +11,7 @@ import { ImportError, importProcessFile } from '@/import';
 import {
   describeWorkbook,
   findFormLink,
+  fulfillmentProcess,
   readFormTemplate,
   readTableFile,
   situationToProcess,
@@ -18,6 +19,7 @@ import {
   workbookToSituations,
   type AnswerLine,
   type FormTemplate,
+  type Situation,
 } from '@/import/tableau';
 import { completeStep, startTracking } from '@/tracking/tracking';
 import { readPickedBytes, readPickedFile } from '@/utils/read-file';
@@ -77,6 +79,16 @@ export async function readWorkflowFile(asset: DocumentPickerAsset): Promise<Link
 
 const TABLE_NAME = /\.(xlsx|xlsm|xls|csv)$/i;
 
+/**
+ * Le workflow écrit dans le classeur du formulaire : ses situations SLA / OLA,
+ * sinon les tasks de son onglet « Fulfillment flow », sinon aucun.
+ */
+export function sameWorkbookWorkflow(form: FormTemplate, source: string, situations: Situation[]): LinkedWorkflow | null {
+  if (situations.length > 0) return { kind: 'situations', source, situations };
+  const process = fulfillmentProcess(form, `flow-${Date.now()}`);
+  return process ? { kind: 'process', source, process } : null;
+}
+
 export type FormBundle = { form: FormTemplate; source: string; workflow: LinkedWorkflow | null };
 
 /**
@@ -97,7 +109,7 @@ export async function readFormBundle(assets: DocumentPickerAsset[]): Promise<For
       const form = kind === 'formulaire' || kind === 'formulaire-workflow' ? readFormTemplate(workbook) : null;
       if (form) {
         const { situations } = workbookToSituations(workbook);
-        found = { form, asset, workflow: situations.length > 0 ? { kind: 'situations', source: asset.name, situations } : null };
+        found = { form, asset, workflow: sameWorkbookWorkflow(form, asset.name, situations) };
         continue;
       }
     }
