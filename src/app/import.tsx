@@ -31,6 +31,7 @@ import {
 } from '@/import';
 import {
   describeWorkbook,
+  fulfillmentProcess,
   readFormTemplate,
   readTableFile,
   sheetGrid,
@@ -77,6 +78,8 @@ type PickedTable = {
   situations: Situation[];
   /** Lignes de situation pas encore décrites (ni SLA ni étape). */
   skipped: number;
+  /** Le workflow du template (situations, sinon Fulfillment flow), à importer seul, sans le formulaire. */
+  workflowOnly: ImportResult | null;
 };
 
 /**
@@ -208,7 +211,9 @@ export default function ImportScreen() {
       const { situations, skipped } = workbookToSituations(workbook);
       const form =
         report.kind === 'formulaire' || report.kind === 'formulaire-workflow' ? readFormTemplate(workbook) : null;
-      setTable({
+      const importId = newImportId();
+      const workflowOnly = form ? templateWorkflow(form, situations, importId) : null;
+      const picked: PickedTable = {
         fileName: asset.name,
         workbook,
         report,
@@ -216,10 +221,17 @@ export default function ImportScreen() {
         form,
         situations,
         skipped,
-      });
+        workflowOnly,
+      };
+      setTable(picked);
+      // Un template sans question : il ne reste que son workflow, à importer comme un process.
+      if (form && form.questions.length === 0 && workflowOnly) {
+        chooseWorkflowOnly(picked);
+        setError(null);
+        return;
+      }
       // Les onglets « process » deviennent des process à importer, comme les pages d'un draw.io,
       // puis chaque situation d'un workflow avec SLA et OLA.
-      const importId = newImportId();
       const read = workbookToProcesses(workbook, importId, learned);
       // Un formulaire se remplit d'abord : ses situations mènent à leur process après l'envoi.
       if (form) read.processes = [];
@@ -237,6 +249,21 @@ export default function ImportScreen() {
       setTable(null);
       setError(cause instanceof ImportError ? cause.message : getT().importer.fileUnreadable);
     }
+  };
+
+  /** Le workflow du template seul, sans son formulaire : il s'importe comme un process. */
+  const chooseWorkflowOnly = (from: PickedTable | null = table) => {
+    if (!from?.workflowOnly) return;
+    const { result, applied } = applyReadingRules(from.workflowOnly);
+    setPicked({
+      fileName: from.fileName,
+      result,
+      applied,
+      ...(from.situations.length > 0 ? { situationsFrom: 0 } : {}),
+    });
+    setPage(0);
+    setName(result.processes[0].name);
+    setNameMissing(false);
   };
 
   /** Colonnes choisies à la main : l'onglet devient un process, et l'app retient les titres. */
@@ -589,9 +616,27 @@ export default function ImportScreen() {
             </ThemedText>
           </Pressable>
         )}
+        {table?.form && table.workflowOnly && table.form.questions.length > 0 && (
+          <Pressable
+            onPress={() => (chosen ? setPicked(null) : chooseWorkflowOnly())}
+            accessibilityRole="button"
+            accessibilityHint={chosen ? undefined : t.importer.workflowOnlyHint}
+            style={styles.secondary}>
+            <ThemedText type="link" style={{ color: theme.link }}>
+              {chosen ? t.importer.backToForm : t.importer.workflowOnly}
+            </ThemedText>
+          </Pressable>
+        )}
       </View>
     </View>
   );
+}
+
+/** Le workflow d'un template, seul : ses situations, sinon son Fulfillment flow. `null` s'il n'en a pas. */
+function templateWorkflow(form: FormTemplate, situations: Situation[], importId: string): ImportResult | null {
+  if (situations.length > 0) return situationsToProcesses(situations, `${importId}-situation`);
+  const flow = fulfillmentProcess(form, `${importId}-flow`);
+  return flow ? { processes: [flow], warnings: [] } : null;
 }
 
 /** Les 8 sources, dans l'ordre des tuiles. */

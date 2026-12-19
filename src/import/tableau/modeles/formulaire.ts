@@ -34,6 +34,7 @@
  * Fonctions pures, testées dans __tests__/formulaire.test.ts.
  */
 
+import { durationOf } from '../../text';
 import { bareSheetName } from '../detect';
 import { filledRows } from '../grid';
 import type { Sheet, Workbook } from '../types';
@@ -109,7 +110,15 @@ export type FormQuestion = {
   partOf?: number;
 };
 
-export type FormTask = { n: number; description: string | null; group: string | null; sequence: string | null };
+export type FormTask = {
+  n: number;
+  description: string | null;
+  group: string | null;
+  /** Ordre de la task : « 1 », « 2 », « 3a » et « 3b » (en parallèle)… */
+  sequence: string | null;
+  /** Délai de la task (OLA), en jours ouvrés : ligne « OLA (jours) » du Fulfillment flow. */
+  ola?: number | null;
+};
 
 export type FormWarning = SituationWarning & { sheet: string };
 
@@ -120,6 +129,8 @@ export type FormTemplate = {
   keywords: string[];
   questions: FormQuestion[];
   tasks: FormTask[];
+  /** SLA du workflow, en jours ouvrés : ligne « SLA (jours) » du Fulfillment flow. */
+  sla?: number | null;
   /** Groupe propriétaire du ticket. */
   assignmentGroup: string | null;
   /** Résumé du ticket créé, avec ses {réponses}. */
@@ -134,6 +145,13 @@ export type FormTemplate = {
   notAvailableFor?: string[];
   warnings: FormWarning[];
 };
+
+/** Un délai en jours ouvrés : « 3 », « 2,5 », « 3 JO », « 5 jours ». `null` si la case n'en dit pas. */
+function daysOf(text: string | undefined): number | null {
+  if (!text) return null;
+  const value = durationOf(text) ?? Number(text.trim().replace(',', '.'));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
 
 /** Une liste écrite dans une case : séparée par des virgules, des points-virgules ou des retours à la ligne. */
 const listOf = (text: string | undefined) =>
@@ -682,7 +700,10 @@ function expandDocuments(
 // ---------------------------------------------------------------------------
 // Classeur
 
-const TASK_PROPERTIES: ['group' | 'sequence' | 'description', RegExp][] = [
+const TASK_PROPERTIES: ['group' | 'sequence' | 'description' | 'sla' | 'ola', RegExp][] = [
+  // « SLA (jours) », « OLA (jours) », « Délai (jours) » : lignes facultatives, ajoutées au template.
+  ['sla', /^sla\b/],
+  ['ola', /^(ola|delai|duree|duration)\b/],
   ['group', /group/],
   ['sequence', /sequence|ordre/],
   ['description', /description|titre|^tasks?$|^tache/],
@@ -743,12 +764,22 @@ export function readFormTemplate(workbook: Workbook): FormTemplate | null {
   const tasks: FormTask[] = flowSheet
     ? readRecords(flowSheet, /^(task|tache) ?\d+$/, TASK_PROPERTIES, 'description')
         .filter((record) => record.values.description || record.values.group)
-        .map((record, index) => ({
-          n: index + 1,
-          description: record.values.description ?? null,
-          group: record.values.group ?? null,
-          sequence: record.values.sequence ?? null,
-        }))
+        .map((record, index) => {
+          const ola = daysOf(record.values.ola);
+          return {
+            n: index + 1,
+            description: record.values.description ?? null,
+            group: record.values.group ?? null,
+            sequence: record.values.sequence ?? null,
+            ...(ola !== null ? { ola } : {}),
+          };
+        })
+    : [];
+  // Le SLA s'écrit une fois, sous une task ; s'il y en a plusieurs, le plus long compte.
+  const slas = flowSheet
+    ? readRecords(flowSheet, /^(task|tache) ?\d+$/, TASK_PROPERTIES, 'description')
+        .map((record) => daysOf(record.values.sla))
+        .filter((days): days is number => days !== null)
     : [];
 
   const assignmentSheet = findSheet(workbook, ['assignment summary', 'assignment']);
@@ -766,6 +797,7 @@ export function readFormTemplate(workbook: Workbook): FormTemplate | null {
     keywords: listOf(basic.keywords),
     questions,
     tasks,
+    ...(slas.length > 0 ? { sla: Math.max(...slas) } : {}),
     assignmentGroup: assignment.group ?? null,
     summary: assignment.summary ?? null,
     details: basic.details ?? null,
