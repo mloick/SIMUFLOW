@@ -374,3 +374,11 @@ to{clip-path:inset(0 0 0 0)}
 @keyframes miniflow{to{stroke-dashoffset:-24}}
 .sfw .mini-flow{animation:miniflow 1.2s linear infinite}
 .sfw.calme .mini-flow{animation:none}
+.sfw .account-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1180px){.sfw .account-grid{grid-template-columns:300px minmax(0,1fr)}}
+.sfw .avatar-3d{width:104px;height:104px;border-radius:34px;background:linear-gradient(135deg,#0080c8,#005f96);color:#fff;display:flex;align-items:center;justify-content:center;font:400 34px PlusJakartaSans_800ExtraBold,var(--f);box-shadow:0 30px 50px -20px rgba(0,95,150,.8);transform:perspective(500px) rotateX(10deg)}
+.sfw .stat-card{background:rgba(255,255,255,.7);padding:12px;gap:0}
+.sfw.dark .stat-card{background:rgba(255,255,255,.08)}
+.sfw .row-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.sfw .danger-card{background:rgba(253,238,223,.6)}
+.sfw.dark .danger-card{background:rgba(154,69,16,.18)}
