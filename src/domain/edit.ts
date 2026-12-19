@@ -260,23 +260,47 @@ export function retargetLink(process: Process, linkId: string, toId: string): Pr
 }
 
 /**
- * Ajoute une décision Oui / Non juste après une étape : l'étape mène à la
- * question ; « Non » reprend l'ancienne suite, « Oui » mène à une nouvelle
- * étape (à renommer). Ex. : « Analyser → Résoudre » devient « Analyser →
- * Escalader ? → Non : Résoudre / Oui : nouvelle étape ». Renvoie le process
- * et l'identifiant de la question.
+ * Fait de l'étape elle-même une décision Oui / Non. Sa suite actuelle devient
+ * « Oui » ; « Non » mène à `noTarget` (une étape existante) ou, sans cible, à
+ * une nouvelle étape qui porte `noStep`. Une étape qui avait déjà plusieurs
+ * suites garde ses branches et devient seulement une décision.
  */
-export function addYesNoDecision(
+export function makeYesNo(
   process: Process,
-  afterId: string,
-  names: { question: string; yes: string; no: string; yesStep: string },
-): { process: Process; stepId: string } {
-  const { process: added, stepId } = addStepAfter(process, afterId, names.question);
-  let next = updateStep(added, stepId, { kind: 'decision' });
-  const exit = next.links.find((link) => link.from === stepId);
-  if (exit) next = renameLink(next, exit.id, names.no);
-  next = addBranch(next, stepId, names.yes);
-  const yes = next.links[next.links.length - 1];
-  next = updateStep(next, yes.to, { title: names.yesStep });
-  return { process: next, stepId };
+  stepId: string,
+  names: { yes: string; no: string; noStep: string },
+  noTarget?: string,
+): Process {
+  let next = updateStep(process, stepId, { kind: 'decision' });
+  const exits = next.links.filter((link) => link.from === stepId);
+  if (exits.length > 1) return makeDecision(process, stepId);
+  if (exits.length === 1 && !exits[0].label?.trim()) next = renameLink(next, exits[0].id, names.yes);
+  const target = noTarget && next.steps.some((step) => step.id === noTarget) ? noTarget : undefined;
+  next = addBranch(next, stepId, names.no, target);
+  if (!target) {
+    const added = next.links[next.links.length - 1];
+    next = updateStep(next, added.to, { title: names.noStep });
+  }
+  return next;
+}
+
+/**
+ * Fait d'une décision une étape simple : elle garde sa première suite, sans
+ * nom de branche ; les autres branches sont retirées (les étapes restent).
+ */
+export function makeSimpleStep(process: Process, stepId: string): Process {
+  const next = updateStep(process, stepId, { kind: 'task' });
+  const [first, ...others] = next.links.filter((link) => link.from === stepId);
+  const removed = new Set(others.map((link) => link.id));
+  return {
+    ...next,
+    links: next.links
+      .filter((link) => !removed.has(link.id))
+      .map((link) => {
+        if (link.id !== first?.id) return link;
+        const plain = { ...link };
+        delete plain.label;
+        return plain;
+      }),
+  };
 }

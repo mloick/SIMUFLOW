@@ -8,7 +8,8 @@ import {
   addBranch,
   addParallelBranch,
   addStepAfter,
-  addYesNoDecision,
+  makeSimpleStep,
+  makeYesNo,
   makeDecision,
   makeParallel,
   removeLink,
@@ -198,15 +199,45 @@ describe('tâches en parallèle dans l’éditeur', () => {
     expect(retargetLink(process, 'l3', 'zz')).toBe(process);
   });
 
-  it('ajoute une décision Oui / Non après une étape : Non garde la suite, Oui mène à une nouvelle étape', () => {
-    const line: Process = { ...process, steps: process.steps.slice(0, 3), links: [process.links[0], process.links[1]] };
-    const names = { question: 'Escalader ?', yes: 'Oui', no: 'Non', yesStep: 'Escalader au N3' };
-    const { process: next, stepId } = addYesNoDecision(line, 'a', names);
-    expect(next.steps.find((step) => step.id === stepId)).toMatchObject({ kind: 'decision', title: 'Escalader ?' });
-    const exits = next.links.filter((link) => link.from === stepId);
-    expect(exits.find((link) => link.label === 'Non')?.to).toBe('b');
-    const yes = exits.find((link) => link.label === 'Oui')!;
-    expect(next.steps.find((step) => step.id === yes.to)?.title).toBe('Escalader au N3');
-    expect(next.links.find((link) => link.from === 'a')?.to).toBe(stepId);
+  it('fait de l’étape elle-même une décision Oui / Non, vers une étape existante ou une nouvelle', () => {
+    const line: Process = {
+      ...process,
+      steps: [...process.steps.slice(0, 2), { id: 'x', kind: 'task', title: 'Résoudre' }, process.steps[2]],
+      links: [process.links[0], { id: 'l2', from: 'b', to: 'x' }, { id: 'l4', from: 'x', to: 'c' }],
+    };
+    const names = { yes: 'Oui', no: 'Non', noStep: 'À faire si non' };
+    const linked = makeYesNo(line, 'b', names, 'c');
+    expect(linked.steps.find((step) => step.id === 'b')?.kind).toBe('decision');
+    const exits = linked.links.filter((link) => link.from === 'b');
+    expect(exits.map((link) => [link.label, link.to])).toEqual([
+      ['Oui', 'x'],
+      ['Non', 'c'],
+    ]);
+    expect(linked.steps).toHaveLength(4);
+    const created = makeYesNo(line, 'b', names);
+    const no = created.links.find((link) => link.from === 'b' && link.label === 'Non')!;
+    expect(created.steps.find((step) => step.id === no.to)?.title).toBe('À faire si non');
+  });
+
+  it('refait d’une décision une étape simple, avec sa première suite', () => {
+    const next = makeSimpleStep(process, 'b');
+    expect(next.steps[1].kind).toBe('task');
+    expect(next.links.filter((link) => link.from === 'b')).toEqual([{ id: 'l2', from: 'b', to: 'c' }]);
+  });
+
+  it('supprime l’étape 3 de 1 → 2 → 3 → 4 : 2 mène à 4', () => {
+    const chain: Process = {
+      id: 'c',
+      name: 'Chaîne',
+      steps: ['1', '2', '3', '4'].map((id) => ({ id, kind: 'task' as const, title: `Étape ${id}` })),
+      links: [
+        { id: 'a', from: '1', to: '2' },
+        { id: 'b', from: '2', to: '3' },
+        { id: 'c', from: '3', to: '4' },
+      ],
+    };
+    const next = removeStep(chain, '3');
+    expect(next.steps.map((step) => step.id)).toEqual(['1', '2', '4']);
+    expect(next.links.find((link) => link.from === '2')?.to).toBe('4');
   });
 });
