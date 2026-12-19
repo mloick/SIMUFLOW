@@ -387,7 +387,7 @@ const G=[
   steps:[
    {t:'Ouvrir la version web',d:'Allez sur mloick.github.io/SIMUFLOW/app. Tout y est, sauf les rappels d’échéance.',img:'connexion'},
    {t:'L’ajouter à l’écran d’accueil',d:'La présentation montre les gestes pour iPhone, Android ou ordinateur : l’app s’ouvre ensuite comme une vraie application.',img:'installer'},
-   {t:'Se connecter, ou continuer sans compte',d:'Sans compte, tout reste sur le téléphone. Avec un compte, vos process vous suivent sur tous vos appareils et vous pouvez travailler en équipe. Sur ordinateur, le formulaire de connexion est à droite du chemin en S du logo.',img:'connexion'},
+   {t:'Se connecter, ou continuer sans compte',d:'Sans compte, tout reste sur le téléphone. Avec un compte, vos process vous suivent sur tous vos appareils et vous pouvez travailler en équipe. Sur ordinateur, une carte à droite du chemin en S du logo propose « Se connecter » ou « Créer un compte », avec « Mot de passe oublié » et « Continuer sans compte ».',img:'connexion-web'},
    {t:'Sur ordinateur, le menu est à gauche',d:'Sur un grand écran, le logo SimuFlow vous ramène au tableau de bord. « Nouveau » propose d’importer un fichier, de scanner une photo, de partir de zéro ou de créer un projet. Dessous, sept rubriques : Tableau de bord, Process, Projets, Formulaires, Importer, Scanner et Réglages. En bas, votre compte. En haut, la recherche, le bouton « Animations réduites », la cloche des alertes du partage et « Déposer un fichier ». Le tableau de bord montre la partie qu’on vous demande de valider, vos chiffres, la demande à reprendre, un projet et vos process récents. Le menu reste affiché sur tous les écrans. Sur un petit écran, les onglets restent en bas, comme sur le téléphone.',img:'menu-web'},
    {t:'Sur ordinateur, tout trouver avec Ctrl K',d:'Appuyez sur Ctrl K (⌘ K sur Mac), ou cliquez sur « Rechercher ou lancer une action » en haut. Tapez quelques lettres : la palette propose les actions, vos process et vos projets. Flèches pour choisir, Entrée pour ouvrir. Un point orange sur la cloche signale des alertes du partage non lues : cliquez pour les voir.',img:'palette-web'}
   ],tip:'Le mot de passe demande au moins 8 caractères, avec une minuscule, une majuscule, un chiffre et un symbole. L’app dit ce qui manque.'},
@@ -655,7 +655,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }

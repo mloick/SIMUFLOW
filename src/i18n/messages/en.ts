@@ -118,6 +118,15 @@ export const en: Messages = {
   webSignIn: {
     title: 'Simulate your processes before you launch them.',
     text: 'Model them, replay every case, then have each part validated by its actor. For the whole project team, whatever the sector.',
+    welcome: 'Welcome back',
+    createTitle: 'Create and activate your account',
+    email: 'Email',
+    password: 'Password',
+    passwordCreate: 'Password (8 characters minimum)',
+    forgot: 'Forgot password',
+    createNote: 'Without an account, your processes stay on this device. With an account, they follow you everywhere and you can work as a team.',
+    live: 'Live simulation · Handling an incident',
+    chips: ['Incident reported', 'Qualify · Support L1', 'Resolved?', 'Validate · 2 BD', 'Closed'],
   },
 
   webDrop: {
