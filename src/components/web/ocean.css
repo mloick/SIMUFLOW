@@ -382,3 +382,12 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .row-between{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .sfw .danger-card{background:rgba(253,238,223,.6)}
 .sfw.dark .danger-card{background:rgba(154,69,16,.18)}
+.sfw .form-edit-grid{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media (max-width:1240px){.sfw .form-edit-grid{grid-template-columns:220px minmax(0,1fr) 320px}}
+.sfw .chip-btn{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(11,37,64,.14);background:rgba(255,255,255,.7);color:var(--ink);font:400 13px PlusJakartaSans_600SemiBold,var(--f);cursor:pointer;transition:background .2s,color .2s}
+.sfw .chip-btn:hover{background:#fff}
+.sfw .chip-btn.on{background:#0077bb;border-color:#0077bb;color:#fff}
+.sfw .danger-text{color:var(--warn)}
+.sfw .btn:disabled{opacity:.45;cursor:default}
+.sfw.dark .chip-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.sfw.dark .chip-btn.on{background:#3aa0e0;border-color:#3aa0e0;color:#04121f}

@@ -15,7 +15,16 @@ import { visibleQuestions, type FormAnswer, type FormAnswers, type FormTemplate 
  * les questions conditionnelles, comme au remplissage. Rien n'est enregistré.
  * La question ouverte dans l'éditeur est entourée.
  */
-export function FormLivePreview({ form, currentN }: { form: FormTemplate; currentN: number | undefined }) {
+export function FormLivePreview({
+  form,
+  currentN,
+  bare = false,
+}: {
+  form: FormTemplate;
+  currentN: number | undefined;
+  /** Sans le titre ni l'aide : la version web Océan les affiche déjà autour. */
+  bare?: boolean;
+}) {
   const theme = useTheme();
   const t = useT();
   const w = t.webFormEditor;
@@ -33,26 +42,30 @@ export function FormLivePreview({ form, currentN }: { form: FormTemplate; curren
 
   return (
     <View style={styles.screen} role="region" aria-label={w.preview}>
-      <View style={styles.head}>
-        <View style={styles.flex}>
-          <ThemedText type="smallBold" accessibilityRole="header">
-            {w.preview}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
-            {w.shown(shown.length, form.questions.length)}
-          </ThemedText>
-        </View>
-        {hasAnswers && (
-          <Pressable onPress={() => setAnswers({})} accessibilityRole="button" hitSlop={8}>
-            <ThemedText type="smallBold" style={{ color: theme.link }}>
-              {w.reset}
+      {!bare && (
+        <View style={styles.head}>
+          <View style={styles.flex}>
+            <ThemedText type="smallBold" accessibilityRole="header">
+              {w.preview}
             </ThemedText>
-          </Pressable>
-        )}
-      </View>
-      <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
-        {w.hint}
-      </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
+              {w.shown(shown.length, form.questions.length)}
+            </ThemedText>
+          </View>
+          {hasAnswers && (
+            <Pressable onPress={() => setAnswers({})} accessibilityRole="button" hitSlop={8}>
+              <ThemedText type="smallBold" style={{ color: theme.link }}>
+                {w.reset}
+              </ThemedText>
+            </Pressable>
+          )}
+        </View>
+      )}
+      {!bare && (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+          {w.hint}
+        </ThemedText>
+      )}
       <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <ThemedText type="smallBold" style={styles.name}>
