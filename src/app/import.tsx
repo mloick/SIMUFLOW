@@ -17,6 +17,7 @@ import { TextSource } from '@/components/text-source';
 import { WorkbookPreview } from '@/components/workbook-preview';
 import { fontFaceFor, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { readFormBundle, sameWorkbookWorkflow } from '@/data/form-chain';
+import { kindOfDroppedFile, useDroppedFiles } from '@/data/dropped-files';
 import { showForm } from '@/data/form-store';
 import { addImportedProcess } from '@/data/process-store';
 import { addReadingRules, applyReadingRules, getLearnedHeaders } from '@/data/rules-store';
@@ -143,12 +144,17 @@ export default function ImportScreen() {
       multiple: nextKind === 'formulaire' || nextKind === 'tableau',
     });
     if (selection.canceled) return;
+    await openAssets(nextKind, selection.assets);
+  };
+
+  /** Lit les fichiers choisis (ou déposés sur la fenêtre, dans le navigateur) pour la source donnée. */
+  const openAssets = async (nextKind: FileKind, assets: DocumentPicker.DocumentPickerAsset[]) => {
     // Deux fichiers choisis ensemble : un formulaire et son workflow.
-    if (nextKind === 'formulaire' || selection.assets.length > 1) {
-      await openFormBundle(selection.assets);
+    if (nextKind === 'formulaire' || assets.length > 1) {
+      await openFormBundle(assets);
       return;
     }
-    const asset = selection.assets[0];
+    const asset = assets[0];
     if (nextKind === 'tableau') {
       await pickTable(asset);
       return;
@@ -199,6 +205,25 @@ export default function ImportScreen() {
       setError(cause instanceof ImportError ? cause.message : getT().importer.textUnreadable);
     }
   };
+
+  // Version web : un fichier déposé sur la fenêtre s'ouvre ici, avec la source qui le lit.
+  useDroppedFiles(async (assets) => {
+    const dropped = assets.length > 1 ? 'formulaire' : kindOfDroppedFile(assets[0].name);
+    if (!dropped) {
+      setPicked(null);
+      setTable(null);
+      setError(getT().importer.fileUnreadable);
+      return;
+    }
+    setKind(dropped);
+    if (dropped !== 'texte') return openAssets(dropped, assets);
+    setChoosing(null);
+    try {
+      readText(await readPickedFile(assets[0]), assets[0].name);
+    } catch {
+      setError(getT().importer.textUnreadable);
+    }
+  });
 
   const pickTable = async (asset: DocumentPicker.DocumentPickerAsset) => {
     setPicked(null);

@@ -388,14 +388,16 @@ const G=[
    {t:'Open the web version',d:'Go to mloick.github.io/SIMUFLOW/app. Everything is there, except deadline reminders.',img:'connexion'},
    {t:'Add it to the home screen',d:'The introduction shows the gestures for iPhone, Android or computer: the app then opens like a real application.',img:'installer'},
    {t:'Sign in, or continue without an account',d:'Without an account, everything stays on the phone. With an account, your processes follow you on all your devices and you can work as a team.',img:'connexion'},
-   {t:'On a computer, the menu is on the left',d:'On a large screen, the SimuFlow logo takes you back to your processes, “New” adds a process, and the Processes, Projects, Scanner and Settings tabs are below. The menu stays on screen when you open a process, a simulation or a project. To the right of the list, the dashboard shows your key figures, the request to resume, alerts and your projects. On a small screen, they stay at the bottom, like on the phone.',img:'menu-web'}
+   {t:'On a computer, the menu is on the left',d:'On a large screen, the SimuFlow logo takes you back to your processes, “New” adds a process, and the Processes, Projects, Scanner and Settings tabs are below. The menu stays on screen when you open a process, a simulation or a project. To the right of the list, the dashboard shows your key figures, the request to resume, alerts and your projects. On a small screen, they stay at the bottom, like on the phone.',img:'menu-web'},
+   {t:'On a computer, find everything with Ctrl K',d:'Press Ctrl K (⌘ K on a Mac), or click “Search” in the menu. Type a few letters: the palette suggests actions, your processes and your projects. Arrows to choose, Enter to open. The Alerts entry of the menu shows the number of unread alerts.',img:'palette-web'}
   ],tip:'The password needs at least 8 characters, with a lowercase letter, an uppercase letter, a digit and a symbol. The app tells you what is missing.'},
  {id:'importer-fichier',ch:'ajouter',title:'Import a diagram',short:'A draw.io, BPMN, Visio or JSON file becomes a process ready to replay.',
   intro:'Your diagram does not need a particular style: the app follows the arrows.',
   steps:[
    {t:'Tap “New”',d:'The button is at the bottom of the Processes screen.',img:'accueil'},
    {t:'Choose the source',d:'Eight tiles: draw.io, BPMN, Visio, Spreadsheet (Excel or CSV), form, scanner, text, JSON. Each one explains what it expects.',img:'sources'},
-   {t:'Check the preview, then import',d:'The app shows what it has read: steps, actors, problems. Tap “Import”, or “Import and fix” to open the editor straight away.',img:'apercu'}
+   {t:'Check the preview, then import',d:'The app shows what it has read: steps, actors, problems. Tap “Import”, or “Import and fix” to open the editor straight away.',img:'apercu'},
+   {t:'On a computer, drop the file',d:'Drag the file from your computer and let go anywhere on the SimuFlow window: the import opens with the right source and its preview. Two files dropped together are read as a form and its workflow.',img:'depot-web'}
   ],tip:'A step with several named arrows leaving it is a decision, even when drawn as a rectangle. Actors come from the swimlanes, a colour legend or the text of the steps. A small “SLA 6 BD” badge gives the process SLA; an “OLA 2: 3 BD” badge gives its time to task 2 (or to the nearest step).'},
  {id:'importer-texte',ch:'ajouter',title:'Write a process as text',short:'No diagram? One line per step is enough.',
   intro:'Choose the “Text” tile, paste your process, then “Read the text”.',
@@ -650,7 +652,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }
