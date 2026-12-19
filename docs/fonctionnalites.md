@@ -45,7 +45,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 
 ## Formulaires, compte et réglages
 
-- **Formulaires de demande** : voir, remplir, relier à leur workflow (un draw.io de plusieurs pages ouvre la page qui correspond à la réponse), switch Formulaire / Workflow pour simuler le workflow seul · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#formulaire)
+- **Formulaires de demande** : voir, remplir, relier à leur workflow (un draw.io de plusieurs pages ouvre la page qui correspond à la réponse), switch Formulaire / Workflow pour simuler le workflow seul, import du formulaire seul, workflow lié à changer ou délier · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#formulaire)
 - **Corriger un formulaire importé** : une question à la fois, conditions d'affichage, texte d'information avec lien · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger-formulaire)
 - **Fiche Catalog Builder** d'un formulaire, pour le reconstruire pas à pas dans un outil de tickets (ServiceNow) · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#fiche-catalog-builder)
 - **Compte et synchronisation**, hors connexion compris · Disponible · [FAQ](https://mloick.github.io/SIMUFLOW/manuel/#faq)

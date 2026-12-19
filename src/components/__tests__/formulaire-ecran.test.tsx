@@ -106,6 +106,22 @@ describe('FormScreen', () => {
     expect(content).toContain('# Fiche Catalog Builder : Demande sur un dossier');
   });
 
+  it('un seul bouton « Modifier » propose de changer de workflow ou de le délier', async () => {
+    const linked = readTableFile('formulaire-et-workflow.xlsx', lireExemple('formulaire-et-workflow.xlsx'));
+    const form = readFormTemplate(linked)!;
+    const { situations } = workbookToSituations(linked);
+    showForm(form, { source: 'f.xlsx', workflow: { kind: 'situations', source: 'f.xlsx', situations } });
+    await render(<FormScreen />);
+    await fireEvent.press(screen.getByLabelText('Plus'));
+    expect(screen.queryByText('Délier')).toBeNull();
+    await fireEvent.press(screen.getAllByLabelText('Modifier le workflow lié : en changer ou le délier')[0]);
+    expect(screen.getByText('Changer de workflow')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Délier'));
+    expect(screen.getAllByText('Aucun workflow').length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText('Lier un workflow').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Délier')).toBeNull();
+  });
+
   it('range le workflow, l’anonymisation et « Garder » dans la feuille « Plus »', async () => {
     showForm({ ...template, questions: template.questions.slice(1, 3) });
     await render(<FormScreen />);

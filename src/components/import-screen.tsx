@@ -349,6 +349,12 @@ export default function ImportScreen() {
     });
     router.push('/formulaire');
   };
+  /** Le même classeur, mais sans lier son workflow : le formulaire seul. */
+  const openFormOnly = () => {
+    if (!table?.form) return;
+    showForm(table.form, { source: table.fileName, workflow: null });
+    router.push('/formulaire');
+  };
 
   const pageCount = picked?.result.processes.length ?? 0;
   /** Les situations viennent après les process des onglets « process ». */
@@ -640,6 +646,17 @@ export default function ImportScreen() {
             style={styles.secondary}>
             <ThemedText type="link" style={{ color: theme.link }}>
               {t.importer.importAndFix}
+            </ThemedText>
+          </Pressable>
+        )}
+        {table?.form && table.workflowOnly && !chosen && (
+          <Pressable
+            onPress={openFormOnly}
+            accessibilityRole="button"
+            accessibilityHint={t.importer.formOnlyHint}
+            style={styles.secondary}>
+            <ThemedText type="link" style={{ color: theme.link }}>
+              {t.importer.formOnly}
             </ThemedText>
           </Pressable>
         )}

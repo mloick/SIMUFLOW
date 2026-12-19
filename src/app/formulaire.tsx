@@ -1,4 +1,3 @@
-import * as DocumentPicker from 'expo-document-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
@@ -8,6 +7,7 @@ import { AnonymizeOption } from '@/components/anonymize-option';
 import { Badge, type BadgeTone } from '@/components/badge';
 import { FormField } from '@/components/form-field';
 import { FormMoreSheet, MoreRow } from '@/components/form-more-sheet';
+import { pickWorkflowFor } from '@/components/pick-workflow';
 import { PrimaryButton } from '@/components/primary-button';
 import { situationMeta } from '@/components/situation-list';
 import { StateMessage } from '@/components/state-message';
@@ -15,7 +15,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { processForForm, readWorkflowFile, startFormTracking, syncShownWorkflowEdits } from '@/data/form-chain';
+import { processForForm, startFormTracking, syncShownWorkflowEdits } from '@/data/form-chain';
 import {
   anonymizeShown,
   keepSentAnswers,
@@ -73,6 +73,8 @@ export default function FormScreen() {
   const workflow = shown?.workflow ?? null;
   const [savedId, setSavedId] = useState<string | null>(shown?.savedId ?? null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  /** « Modifier » du workflow lié : ouvre Changer de workflow / Délier. */
+  const [workflowMenu, setWorkflowMenu] = useState(false);
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [attempted, setAttempted] = useState(false);
   const [sent, setSent] = useState(false);
@@ -123,13 +125,9 @@ export default function FormScreen() {
 
   /** Lier un workflow : un classeur SLA / OLA dont les situations sont des choix du formulaire, ou un process. */
   const pickWorkflow = async () => {
-    const selection = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
-    if (selection.canceled) return;
     try {
-      const next = await readWorkflowFile(selection.assets[0]);
-      if (next.kind === 'situations' && !findFormLink(form, next.situations)) {
-        throw new ImportError(f.noLink);
-      }
+      const next = await pickWorkflowFor(form, f.noLink);
+      if (!next) return;
       setShownWorkflow(next);
       setLinkError(null);
     } catch (cause) {
@@ -440,22 +438,28 @@ export default function FormScreen() {
           detail={workflowDetail}
           right={
             <Pressable
-              onPress={() => afterSheet(pickWorkflow)}
+              onPress={() => (workflow ? setWorkflowMenu(!workflowMenu) : afterSheet(pickWorkflow))}
               accessibilityRole="button"
-              accessibilityLabel={workflow ? f.changeWorkflow : f.linkWorkflow}
+              accessibilityLabel={workflow ? f.editWorkflow : f.linkWorkflow}
+              accessibilityState={workflow ? { expanded: workflowMenu } : undefined}
               hitSlop={8}
               style={styles.linkButton}>
               <ThemedText type="smallBold" style={{ color: theme.link }}>
-                {workflow ? f.moreChange : f.moreLink}
+                {workflow ? f.moreEdit : f.moreLink}
               </ThemedText>
             </Pressable>
           }>
-          {workflow && (
-            <Pressable onPress={unlink} accessibilityRole="button" hitSlop={8} style={styles.sheetLink}>
-              <ThemedText type="small" style={{ color: theme.danger }}>
-                {f.unlink}
-              </ThemedText>
-            </Pressable>
+          {workflow && workflowMenu && (
+            <WorkflowChoices
+              onChange={() => {
+                setWorkflowMenu(false);
+                afterSheet(pickWorkflow);
+              }}
+              onUnlink={() => {
+                setWorkflowMenu(false);
+                unlink();
+              }}
+            />
           )}
         </MoreRow>
         {form.warnings.length > 0 && (
@@ -633,6 +637,7 @@ function WorkflowCard({
   const f = t.form;
   const { count } = t.format;
   const link = workflow?.kind === 'situations' ? findFormLink(form, workflow.situations) : null;
+  const [menu, setMenu] = useState(false);
   return (
     <View style={styles.section}>
       <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
@@ -668,19 +673,30 @@ function WorkflowCard({
           </ThemedText>
         )}
         <View style={styles.links}>
-          <Pressable onPress={onPick} accessibilityRole="button" hitSlop={8} style={styles.linkButton}>
+          <Pressable
+            onPress={() => (workflow ? setMenu(!menu) : onPick())}
+            accessibilityRole="button"
+            accessibilityLabel={workflow ? f.editWorkflow : undefined}
+            accessibilityState={workflow ? { expanded: menu } : undefined}
+            hitSlop={8}
+            style={styles.linkButton}>
             <ThemedText type="link" style={{ color: theme.link }}>
-              {workflow ? f.changeWorkflow : f.linkWorkflow}
+              {workflow ? f.moreEdit : f.linkWorkflow}
             </ThemedText>
           </Pressable>
-          {workflow && (
-            <Pressable onPress={onUnlink} accessibilityRole="button" hitSlop={8} style={styles.linkButton}>
-              <ThemedText type="link" style={{ color: theme.danger }}>
-                {f.unlink}
-              </ThemedText>
-            </Pressable>
-          )}
         </View>
+        {workflow && menu && (
+          <WorkflowChoices
+            onChange={() => {
+              setMenu(false);
+              onPick();
+            }}
+            onUnlink={() => {
+              setMenu(false);
+              onUnlink();
+            }}
+          />
+        )}
         <View style={[styles.keep, { borderTopColor: theme.border }]}>
           {saved ? (
             <ThemedText type="small" themeColor="textSecondary">
@@ -700,6 +716,26 @@ function WorkflowCard({
 }
 
 /** Un des trois boutons sous le titre : icône au-dessus, libellé court en dessous. */
+/** Les deux choix du bouton « Modifier » d'un workflow lié : en changer, ou le délier. */
+function WorkflowChoices({ onChange, onUnlink }: { onChange: () => void; onUnlink: () => void }) {
+  const theme = useTheme();
+  const f = useT().form;
+  return (
+    <View style={styles.links}>
+      <Pressable onPress={onChange} accessibilityRole="button" hitSlop={8} style={styles.linkButton}>
+        <ThemedText type="link" style={{ color: theme.link }}>
+          {f.changeWorkflow}
+        </ThemedText>
+      </Pressable>
+      <Pressable onPress={onUnlink} accessibilityRole="button" hitSlop={8} style={styles.linkButton}>
+        <ThemedText type="link" style={{ color: theme.danger }}>
+          {f.unlink}
+        </ThemedText>
+      </Pressable>
+    </View>
+  );
+}
+
 function ToolButton({
   label,
   hint,
@@ -774,7 +810,11 @@ function WorkflowParts({ workflow, run }: { workflow: LinkedWorkflow; run: (inde
                 {part.detail}
               </ThemedText>
             </View>
-            <SymbolView name={{ ios: 'play.circle.fill', android: 'play_circle' }} size={28} tintColor={theme.primary} />
+            <SymbolView
+              name={{ ios: 'play.circle.fill', android: 'play_circle' }}
+              size={28}
+              tintColor={theme.primary}
+            />
           </Pressable>
         ))}
       </View>
@@ -816,11 +856,23 @@ function NextStep({
   // Schéma de plusieurs pages : la réponse, ou le nom du formulaire, choisit la page.
   const page =
     workflow.kind === 'process' && workflow.pages
-      ? chosenPage(form, workflow.pages.map((one) => pageLabel(one.name)), answers)
+      ? chosenPage(
+          form,
+          workflow.pages.map((one) => pageLabel(one.name)),
+          answers,
+        )
       : null;
   const index = chosen?.kind === 'situation' ? chosen.index : (page?.index ?? null);
-  const situation = chosen?.kind === 'situation' && workflow.kind === 'situations' ? workflow.situations[chosen.index] : null;
-  const followed = workflow.kind === 'process' ? (page ? (page.index !== null ? workflow.pages?.[page.index] : null) : workflow.process) : null;
+  const situation =
+    chosen?.kind === 'situation' && workflow.kind === 'situations' ? workflow.situations[chosen.index] : null;
+  const followed =
+    workflow.kind === 'process'
+      ? page
+        ? page.index !== null
+          ? workflow.pages?.[page.index]
+          : null
+        : workflow.process
+      : null;
   const ready = situation !== null || (followed ?? null) !== null;
 
   const simulate = () => {
@@ -874,7 +926,9 @@ function NextStep({
             )}
           </>
         )}
-        {page?.by === 'unmatched' && <ThemedText style={{ color: theme.warning }}>{f.pageUnmatched(page.option)}</ThemedText>}
+        {page?.by === 'unmatched' && (
+          <ThemedText style={{ color: theme.warning }}>{f.pageUnmatched(page.option)}</ThemedText>
+        )}
         {page?.by === 'unanswered' && <ThemedText style={{ color: theme.warning }}>{f.pageUnanswered}</ThemedText>}
         {ready && (
           <View style={styles.actions}>
