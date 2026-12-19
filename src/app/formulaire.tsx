@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +15,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { processForForm, readWorkflowFile, startFormTracking } from '@/data/form-chain';
+import { processForForm, readWorkflowFile, startFormTracking, syncShownWorkflowEdits } from '@/data/form-chain';
 import {
   anonymizeShown,
   keepSentAnswers,
@@ -65,6 +65,8 @@ export default function FormScreen() {
   const positions = useRef(new Map<number, number>());
   const cardTop = useRef(0);
   const shown = useShownForm();
+  // Retour de la simulation : le workflow reprend les corrections faites dans l'éditeur.
+  useFocusEffect(syncShownWorkflowEdits);
   const form = shown?.form ?? null;
   const workflow = shown?.workflow ?? null;
   const [savedId, setSavedId] = useState<string | null>(shown?.savedId ?? null);

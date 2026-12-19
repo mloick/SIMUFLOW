@@ -37,7 +37,16 @@ const REPLAY_INTERVAL_MS = 450;
  * Plein écran : le schéma prend l'écran et la carte flotte. Téléphone tourné :
  * schéma à gauche, carte à droite.
  */
-export function Simulator({ process, exportable = true }: { process: Process; exportable?: boolean }) {
+export function Simulator({
+  process,
+  exportable = true,
+  editable = false,
+}: {
+  process: Process;
+  exportable?: boolean;
+  /** Process importé : « Modifier le workflow » ouvre l'éditeur, et la simulation reprend au retour. */
+  editable?: boolean;
+}) {
   const theme = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -49,6 +58,16 @@ export function Simulator({ process, exportable = true }: { process: Process; ex
   // Cas simple et cas complexe : le chemin est rejoué étape par étape, pour
   // voir le schéma se construire.
   const [replayTarget, setReplayTarget] = useState<PathStep[] | null>(null);
+  // Process corrigé dans l'éditeur pendant la simulation : on reprend au même endroit, sur la
+  // nouvelle version. Un cas simple ou complexe rejoué repart en pas à pas, depuis le départ.
+  const [stateSim, setStateSim] = useState(sim);
+  if (stateSim !== sim) {
+    const stepByStep = mode === 'pas-a-pas' || mode === 'tous';
+    setStateSim(sim);
+    setReplayTarget(null);
+    setState(stepByStep ? sim.resume(state) : sim.start());
+    if (!stepByStep) setMode('pas-a-pas');
+  }
   const windowSize = useWindowDimensions();
   const largeText = useLargeText();
   // Les noms des familles sont dans la langue de l'app : recalculés quand elle change.
@@ -413,16 +432,33 @@ export function Simulator({ process, exportable = true }: { process: Process; ex
         headerShadowVisible: false,
         headerStyle: { backgroundColor: theme.background },
         // Sur la page d'un lien de consultation, le process n'est pas dans la liste : pas d'export.
-        headerRight: !exportable ? undefined : () => (
-          <Pressable
-            onPress={() => router.push({ pathname: '/export/[id]', params: { id: process.id } })}
-            accessibilityRole="button"
-            accessibilityLabel={t.simulation.export}
-            hitSlop={8}
-            style={[styles.headerButton, { backgroundColor: theme.surface }]}>
-            <SymbolView name={{ ios: 'square.and.arrow.down', android: 'download' }} size={20} tintColor={theme.text} />
-          </Pressable>
-        ),
+        headerRight:
+          !exportable && !editable
+            ? undefined
+            : () => (
+                <View style={styles.headerButtons}>
+                  {editable && (
+                    <Pressable
+                      onPress={() => router.push({ pathname: '/process/modifier/[id]', params: { id: process.id } })}
+                      accessibilityRole="button"
+                      accessibilityLabel={t.simulation.edit}
+                      hitSlop={8}
+                      style={[styles.headerButton, { backgroundColor: theme.surface }]}>
+                      <SymbolView name={{ ios: 'pencil', android: 'edit' }} size={20} tintColor={theme.text} />
+                    </Pressable>
+                  )}
+                  {exportable && (
+                    <Pressable
+                      onPress={() => router.push({ pathname: '/export/[id]', params: { id: process.id } })}
+                      accessibilityRole="button"
+                      accessibilityLabel={t.simulation.export}
+                      hitSlop={8}
+                      style={[styles.headerButton, { backgroundColor: theme.surface }]}>
+                      <SymbolView name={{ ios: 'square.and.arrow.down', android: 'download' }} size={20} tintColor={theme.text} />
+                    </Pressable>
+                  )}
+                </View>
+              ),
       }}
     />
   );
@@ -685,6 +721,7 @@ const styles = StyleSheet.create({
   headerTitle: { alignItems: 'center', maxWidth: 220 },
   headerName: { fontSize: 16, lineHeight: 20, fontWeight: 800 },
   headerButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  headerButtons: { flexDirection: 'row', gap: Spacing.two },
   modes: {
     flexDirection: 'row',
     gap: Spacing.one,

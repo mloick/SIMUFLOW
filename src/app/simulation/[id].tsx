@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Simulator } from '@/components/simulator';
 import { StateMessage } from '@/components/state-message';
-import { getProcess } from '@/data/process-store';
+import { getProcess, isImported, useImportedProcesses } from '@/data/process-store';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
@@ -15,10 +15,13 @@ import { useT } from '@/i18n';
  * côte. « Simple » et « Complexe » rejouent le chemin le plus court et le plus
  * long ; « Tous » montre tous les chemins, une couleur par famille.
  * Plein écran : le schéma prend l'écran et la carte flotte. Téléphone tourné :
- * schéma à gauche, carte à droite.
+ * schéma à gauche, carte à droite. Un process importé (dont le workflow d'un
+ * formulaire) se corrige sans quitter la simulation : « Modifier le workflow ».
  */
 export default function SimulationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  // Relu à chaque correction faite dans l'éditeur (« Modifier le workflow »).
+  useImportedProcesses();
   const process = getProcess(id);
   const theme = useTheme();
   const t = useT();
@@ -37,7 +40,7 @@ export default function SimulationScreen() {
     );
   }
 
-  return <Simulator process={process} />;
+  return <Simulator process={process} editable={isImported(process.id)} />;
 }
 
 const styles = StyleSheet.create({

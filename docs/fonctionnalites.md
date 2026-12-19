@@ -24,6 +24,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 ## Simuler et partager le schéma
 
 - **Simulation pas à pas**, simple ou complexe, avec les tâches en parallèle · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#simuler)
+- **Corriger le workflow pendant la simulation**, et reprendre à la même étape · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#simuler)
 - **Voir tous les cas**, avec le chemin critique · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#tous)
 - **Exporter** en PDF, draw.io, BPMN 2.0 ou JSON, et **anonymiser** · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#exporter)
 

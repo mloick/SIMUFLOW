@@ -64,6 +64,12 @@ export type Simulation = {
   back: (state: SimulationState) => SimulationState;
   /** Rejoue un chemin déjà calculé (cas simple, cas complexe). */
   replay: (steps: PathStep[]) => SimulationState;
+  /**
+   * Reprend, sur ce process, un état venu d'une autre version du même process
+   * (corrigé dans l'éditeur pendant la simulation) : mêmes choix, tant que les
+   * étapes et les liens existent encore ; sinon, depuis le départ.
+   */
+  resume: (state: SimulationState) => SimulationState;
   /** Branches qui peuvent encore avancer, chacune avec ses sorties. */
   activeBranches: (state: SimulationState) => { branch: Branch; step: Step; choices: Link[] }[];
   /** Liens d'une jonction par lesquels aucune branche n'est encore arrivée (« En attente de… »). */
@@ -178,6 +184,10 @@ export function createSimulation(process: Process): Simulation {
         steps[0]?.stepId,
         steps.slice(1).flatMap((item) => (item.linkId ? [item.linkId] : [])),
       ),
+    resume: (state) => {
+      const first = firstOf(state);
+      return first && graph.steps.has(first) ? run(first, state.moves) : run(graph.starts[0]?.id, []);
+    },
     activeBranches,
     waitingFor: (state, joinId) => {
       const arrived = new Set(state.waiting.filter((branch) => branch.stepId === joinId).map((branch) => branch.linkId));
