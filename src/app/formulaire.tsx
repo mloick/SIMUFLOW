@@ -35,8 +35,10 @@ import { ImportError } from '@/import';
 import {
   answerSummary,
   checkAnswers,
+  chosenPage,
   chosenSituation,
   findFormLink,
+  pageLabel,
   situationName,
   visibleQuestions,
   type AnswerLine,
@@ -173,15 +175,19 @@ export default function FormScreen() {
   const workflowChip =
     workflow?.kind === 'situations'
       ? f.workflowChip(count(workflow.situations.length, t.words.situation))
-      : workflow
-        ? f.processChip
-        : f.noWorkflowChip;
+      : workflow?.pages
+        ? f.workflowChip(count(workflow.pages.length, t.words.page))
+        : workflow
+          ? f.processChip
+          : f.noWorkflowChip;
   const workflowDetail =
     workflow?.kind === 'situations'
       ? `${workflow.source || f.workflow} · ${count(workflow.situations.length, t.words.situation)}`
-      : workflow
-        ? workflow.process.name
-        : f.moreNoWorkflowText;
+      : workflow?.pages
+        ? `${workflow.source || f.workflow} · ${count(workflow.pages.length, t.words.page)}`
+        : workflow
+          ? workflow.process.name
+          : f.moreNoWorkflowText;
   /** Anonymiser : les groupes deviennent Service A, B…, partout, workflow compris. */
   const toggleAnonymous = () => anonymizeShown(shown?.anonymous ? null : parseHiddenWords(hiddenWords));
   const changeHiddenWords = (value: string) => {
@@ -620,9 +626,11 @@ function WorkflowCard({
                 link?.question.label.split('\n')[0] ?? '?',
                 count(link?.linked ?? 0, f.linkedChoice),
               )
-            : workflow
-              ? f.processLink(workflow.process.name)
-              : f.noWorkflow}
+            : workflow?.pages
+              ? f.pagesLink(count(workflow.pages.length, t.words.page))
+              : workflow
+                ? f.processLink(workflow.process.name)
+                : f.noWorkflow}
         </ThemedText>
         {error && (
           <ThemedText type="small" style={{ color: theme.danger }} accessibilityLiveRegion="polite">
@@ -701,7 +709,7 @@ function NextStep({
   workflow: LinkedWorkflow | null;
   lines: AnswerLine[];
   answers: FormAnswers;
-  /** Crée (une fois) le process qui suit, pour la situation `index` ou le process lié. */
+  /** Crée (une fois) le process qui suit, pour la situation ou la page `index`, ou le process lié. */
   run: (index: number | null) => Process | null;
 }) {
   const theme = useTheme();
@@ -720,9 +728,15 @@ function NextStep({
   }
 
   const chosen = workflow.kind === 'situations' ? chosenSituation(form, workflow.situations, answers) : null;
-  const index = chosen?.kind === 'situation' ? chosen.index : null;
-  const situation = index !== null && workflow.kind === 'situations' ? workflow.situations[index] : null;
-  const ready = workflow.kind === 'process' || situation !== null;
+  // Schéma de plusieurs pages : la réponse, ou le nom du formulaire, choisit la page.
+  const page =
+    workflow.kind === 'process' && workflow.pages
+      ? chosenPage(form, workflow.pages.map((one) => pageLabel(one.name)), answers)
+      : null;
+  const index = chosen?.kind === 'situation' ? chosen.index : (page?.index ?? null);
+  const situation = chosen?.kind === 'situation' && workflow.kind === 'situations' ? workflow.situations[chosen.index] : null;
+  const followed = workflow.kind === 'process' ? (page ? (page.index !== null ? workflow.pages?.[page.index] : null) : workflow.process) : null;
+  const ready = situation !== null || (followed ?? null) !== null;
 
   const simulate = () => {
     const process = run(index);
@@ -762,14 +776,21 @@ function NextStep({
         )}
         {chosen?.kind === 'unanswered' && <ThemedText style={{ color: theme.warning }}>{f.unanswered}</ThemedText>}
         {chosen?.kind === 'no-link' && <ThemedText style={{ color: theme.warning }}>{f.noMatch}</ThemedText>}
-        {workflow.kind === 'process' && (
+        {followed && (
           <>
             <ThemedText type="small" themeColor="textSecondary">
-              {f.linkedProcess}
+              {page?.by === 'answer' ? f.pageChosen(page.option) : page?.by === 'name' ? f.pageByName : f.linkedProcess}
             </ThemedText>
-            <ThemedText type="subtitle">{workflow.process.name}</ThemedText>
+            <ThemedText type="subtitle">{followed.name}</ThemedText>
+            {page?.by === 'first' && (
+              <ThemedText type="small" style={{ color: theme.warning }}>
+                {f.pageFirst}
+              </ThemedText>
+            )}
           </>
         )}
+        {page?.by === 'unmatched' && <ThemedText style={{ color: theme.warning }}>{f.pageUnmatched(page.option)}</ThemedText>}
+        {page?.by === 'unanswered' && <ThemedText style={{ color: theme.warning }}>{f.pageUnanswered}</ThemedText>}
         {ready && (
           <View style={styles.actions}>
             <PrimaryButton label={f.simulate} onPress={simulate} />

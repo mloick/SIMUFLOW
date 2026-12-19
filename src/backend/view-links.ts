@@ -58,7 +58,8 @@ function processCopy(process: Process): Process {
 }
 
 function workflowCopy(workflow: LinkedWorkflow): LinkedWorkflow {
-  return workflow.kind === 'process' ? { ...workflow, process: processCopy(workflow.process) } : workflow;
+  if (workflow.kind !== 'process') return workflow;
+  return { ...workflow, process: processCopy(workflow.process), ...(workflow.pages ? { pages: workflow.pages.map(processCopy) } : {}) };
 }
 
 /**

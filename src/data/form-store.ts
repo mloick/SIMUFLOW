@@ -23,7 +23,14 @@ import { readSaved, writeSaved } from './saved-file';
 /** Le workflow lié à un formulaire, avec le nom du fichier d'où il vient. */
 export type LinkedWorkflow =
   | { kind: 'situations'; source: string; situations: Situation[] }
-  | { kind: 'process'; source: string; process: Process };
+  | {
+      kind: 'process';
+      source: string;
+      /** Le process suivi : la première page s'il y en a plusieurs. */
+      process: Process;
+      /** Schéma de plusieurs pages (un process par page, la première est `process`) : le formulaire choisit la page. */
+      pages?: Process[];
+    };
 
 export type SavedForm = {
   id: string;

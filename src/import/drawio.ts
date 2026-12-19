@@ -207,6 +207,73 @@ function readCells(model: Element): Cell[] {
   return cells;
 }
 
+/** Pastille de SLA : « SLA 5 JO », « SLA : 3 jours ». Un texte court, qui commence par SLA. */
+const BADGE_SLA = /^\s*SLA\b[^\d\n]{0,12}(\d+(?:[.,]\d+)?)\s*(?:JO|jours?(?: ouvr[ée]s?)?|j|BD|days?)(?![A-Za-zÀ-ÿ])/i;
+/** Pastille d'OLA : « OLA 1 · 3 JO », « OLA2 3 JO », « OLA : 5 jours ». */
+const BADGE_OLA = /^\s*OLA\s*\d*\b[^\d\n]{0,12}(\d+(?:[.,]\d+)?)\s*(?:JO|jours?(?: ouvr[ée]s?)?|j|BD|days?)(?![A-Za-zÀ-ÿ])/i;
+const BADGE_MAX_LENGTH = 80;
+
+/**
+ * Délais écrits sur des pastilles posées à côté du schéma, sans flèche :
+ * « SLA 5 JO » donne le SLA du process (le plus long s'il y en a plusieurs) ;
+ * « OLA 1 · 3 JO » donne son délai à l'étape la plus proche qui n'en a pas
+ * encore (pour « OLA 2 », la première étape de la task 2). Un OLA déjà écrit
+ * dans une étape (« Réponse dans l'OLA 1 (3 JO) ? ») ou une étape voisine
+ * n'est pas compté deux fois.
+ */
+function readDelayBadges(
+  badges: Cell[],
+  steps: Step[],
+  links: Link[],
+  center: (cell: Cell) => Point,
+): { sla: { days: number; values: number[] } | null; olas: number } {
+  const value = (match: RegExpMatchArray) => Number(match[1].replace(',', '.'));
+  const slaValues = new Set<number>();
+  let olas = 0;
+  for (const badge of badges) {
+    const text = badge.text.trim();
+    if (!text || text.length > BADGE_MAX_LENGTH) continue;
+    const sla = text.match(BADGE_SLA);
+    if (sla) {
+      slaValues.add(value(sla));
+      continue;
+    }
+    const ola = text.match(BADGE_OLA);
+    if (!ola) continue;
+    const days = value(ola);
+    const { x, y } = center(badge);
+    // « OLA 2 » va d'abord à une étape de la task 2 (« INC TASK 2 — … ») ; sinon, à la plus proche.
+    const number = text.match(/^\s*OLA\s*(\d+)\b/i)?.[1];
+    const ofTask = number ? new RegExp(`\\btask\\s*${number}\\b`, 'i') : null;
+    // Déjà écrit dans une étape (« Réponse dans l'OLA 1 (5 JO) ? ») : déjà compté.
+    const written = number ? new RegExp(`\\bOLA\\s*${number}\\b`, 'i') : null;
+    if (written && steps.some((step) => step.duration !== undefined && written.test(step.title))) continue;
+    const candidates = steps.filter(
+      (step) => (step.kind === 'task' || step.kind === 'decision') && step.layout && (!ofTask || ofTask.test(step.title)),
+    );
+    // Plusieurs étapes de la task N : la première dans l'ordre de lecture, celle qui la crée.
+    let target: Step | undefined = ofTask ? candidates.find((step) => step.duration === undefined) : undefined;
+    let best = Infinity;
+    for (const step of target || candidates.length > 0 ? [] : steps) {
+      if ((step.kind !== 'task' && step.kind !== 'decision') || !step.layout) continue;
+      const dx = step.layout.x + step.layout.width / 2 - x;
+      const dy = step.layout.y + step.layout.height / 2 - y;
+      const distance = dx * dx + dy * dy;
+      if (distance < best) [best, target] = [distance, step];
+    }
+    if (!target || target.duration !== undefined) continue;
+    // L'étape juste avant ou juste après porte déjà ce délai : déjà compté.
+    const neighbours = links
+      .filter((link) => link.from === target!.id || link.to === target!.id)
+      .map((link) => steps.find((step) => step.id === (link.from === target!.id ? link.to : link.from)));
+    if (neighbours.some((step) => step?.duration === days)) continue;
+    target.duration = days;
+    olas++;
+  }
+  const values = [...slaValues].sort((a, b) => a - b);
+  return { sla: values.length > 0 ? { days: values[values.length - 1], values } : null, olas };
+}
+
 function buildPage(model: Element, pageName: string, id: string, name: string, warnings: string[]): Process | null {
   const cells = readCells(model);
   const byId = new Map(cells.map((cell) => [cell.id, cell]));
@@ -401,10 +468,18 @@ function buildPage(model: Element, pageName: string, id: string, name: string, w
     for (const step of steps) if (step.kind === 'task' && degree(step)[1] === 0 && degree(step)[0] > 0) step.kind = 'end';
   }
 
+  // Pastilles « SLA 5 JO » et « OLA 1 · 3 JO » posées à côté du schéma, sans flèche.
+  const badges = shapes.filter((cell) => !linked.has(cell.id) && !lanes.includes(cell));
+  const { sla, olas } = readDelayBadges(badges, steps, links, center);
+  if (olas) warnings.push(`${pageName} : ${olas} délai(s) OLA lu(s) sur des pastilles, rattaché(s) à l’étape la plus proche.`);
+  if (sla && sla.values.length > 1) {
+    warnings.push(`${pageName} : plusieurs SLA (${sla.values.join(', ')} JO) ; le plus long (${sla.days} JO) est gardé pour tout le process.`);
+  }
+  const others = ignored - badges.filter((cell) => nodeIds.has(cell.id) && (BADGE_SLA.test(cell.text) || BADGE_OLA.test(cell.text))).length;
   if (fixedCount) warnings.push(`${pageName} : ${fixedCount} flèche(s) rattachée(s) à l’étape la plus proche, à relier dans draw.io.`);
-  if (ignored) warnings.push(`${pageName} : ${ignored} forme(s) sans flèche ignorée(s) (légende, titre…).`);
+  if (others > 0) warnings.push(`${pageName} : ${others} forme(s) sans flèche ignorée(s) (légende, titre…).`);
 
-  return { id, name, source: 'drawio', steps, links };
+  return { id, name, source: 'drawio', steps, links, ...(sla ? { sla: sla.days } : {}) };
 }
 
 /**

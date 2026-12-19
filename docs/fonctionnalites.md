@@ -10,7 +10,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 
 ## Ajouter un process
 
-- **Importer un schéma** draw.io, BPMN, Visio ou JSON · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#importer-fichier)
+- **Importer un schéma** draw.io (avec ses pastilles SLA / OLA), BPMN, Visio ou JSON · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#importer-fichier)
 - **Écrire un process en texte**, une ligne par étape · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#importer-texte)
 - **Importer un tableau Excel ou CSV**, y compris un workflow avec SLA et OLA · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#importer-excel)
 - **Photographier un tableau** (Scanner), lu sur le téléphone, sans Internet · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#scanner)
@@ -45,7 +45,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 
 ## Formulaires, compte et réglages
 
-- **Formulaires de demande** : voir, remplir, relier à leur workflow · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#formulaire)
+- **Formulaires de demande** : voir, remplir, relier à leur workflow (un draw.io de plusieurs pages ouvre la page qui correspond à la réponse) · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#formulaire)
 - **Corriger un formulaire importé** : une question à la fois, conditions d'affichage, texte d'information avec lien · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger-formulaire)
 - **Fiche Catalog Builder** d'un formulaire, pour le reconstruire pas à pas dans un outil de tickets (ServiceNow) · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#fiche-catalog-builder)
 - **Compte et synchronisation**, hors connexion compris · Disponible · [FAQ](https://mloick.github.io/SIMUFLOW/manuel/#faq)

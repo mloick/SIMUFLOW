@@ -19,7 +19,9 @@ import { getT, useT } from '@/i18n';
 import {
   answerSummary,
   checkAnswers,
+  chosenPage,
   chosenSituation,
+  pageLabel,
   situationName,
   situationToProcess,
   visibleQuestions,
@@ -370,7 +372,11 @@ function FormStage({
 /** Le workflow qui suit le formulaire rempli : le process lié, ou la situation choisie par les réponses. */
 function nextProcess(form: FormTemplate, workflow: LinkedWorkflow | null, answers: FormAnswers): Process | null {
   if (!workflow) return null;
-  if (workflow.kind === 'process') return workflow.process;
+  if (workflow.kind === 'process') {
+    if (!workflow.pages) return workflow.process;
+    const page = chosenPage(form, workflow.pages.map((one) => pageLabel(one.name)), answers);
+    return page.index !== null ? (workflow.pages[page.index] ?? null) : null;
+  }
   const chosen = chosenSituation(form, workflow.situations, answers);
   if (chosen.kind !== 'situation') return null;
   return situationToProcess(workflow.situations[chosen.index], `lien-situation-${chosen.index + 1}`);
