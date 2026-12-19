@@ -88,21 +88,55 @@ export const frScreens = {
 
   /** Tableau de bord de la version web, à droite de la liste sur grand écran. */
   webDashboard: {
-    title: 'Tableau de bord',
-    region: 'Tableau de bord',
+    hello: (name: string): string => (name ? `Bonjour ${name}` : 'Bonjour'),
+    waiting: (n: number): string =>
+      n === 0
+        ? 'Rien ne vous attend · tout est à jour'
+        : `${n} action${n > 1 ? 's vous attendent' : ' vous attend'} · tout le reste est à jour`,
+    toValidate: 'À valider pour vous',
+    yourPart: (process: string, actor: string | null): string =>
+      actor ? `${process} · votre partie : ${actor}` : `${process} · tout le process`,
+    partSteps: (titles: string[], owner: string, when: string): string =>
+      `${titles.length} étape${titles.length > 1 ? 's' : ''} : ${titles.join(', ')}. Partagé par ${owner}, ${when}.`,
+    validate: 'Valider ma partie',
+    reread: 'Relire le process',
+    askFix: 'Demander une correction',
+    nothingTitle: 'Rien à valider pour l’instant',
+    nothingText: 'Quand un collègue vous confiera une partie d’un process, elle arrivera ici, prête à valider.',
+    importProcess: 'Importer un process',
+    seeProjects: 'Voir les projets',
     processes: 'process',
-    toFix: 'à corriger',
-    shared: 'partagés avec vous',
-    tracked: 'demandes en cours',
-    alerts: (n: number): string => (n > 1 ? `${n} nouvelles alertes du partage` : 'Une nouvelle alerte du partage'),
-    alertsHint: 'Ouvre les alertes du partage',
-    projects: 'Vos projets',
-    allProjects: 'Tous les projets',
-    noProject: 'Aucun projet pour l’instant. Un projet regroupe les process d’un chantier et son équipe.',
+    projects: 'projets',
+    toFix: (n: number): string => (n > 1 ? 'points à corriger' : 'point à corriger'),
+    forms: 'formulaires',
+    resume: 'Reprendre le suivi',
+    resumeButton: 'Reprendre',
+    slaLeft: (days: number): string =>
+      days <= 0 ? 'SLA dépassé' : `SLA : il reste ${days} jour${days > 1 ? 's' : ''} ouvré${days > 1 ? 's' : ''}`,
+    noResume: 'Aucune demande suivie en cours',
+    noResumeText: 'Lancez une simulation « en vrai » depuis un process : vous la reprendrez d’ici.',
+    project: (name: string): string => `Projet ${name}`,
+    validatedOf: (done: number, total: number): string => `${done} sur ${total} validé${done > 1 ? 's' : ''}`,
+    status: {
+      a_revoir: 'Correction demandée',
+      en_relecture: 'À relire',
+      pas_partage: 'Pas encore partagé',
+      valide: 'Validé',
+    },
+    actorsDone: (done: number, total: number): string => `Validé par ${done} acteur${done > 1 ? 's' : ''} sur ${total}`,
+    loading: 'Lecture des validations…',
+    layersHint: 'Survolez : les process du projet se séparent en couches. Cliquez pour ouvrir le projet.',
+    noProjectTitle: 'Vos projets',
+    noProject: 'Un projet regroupe les process d’un chantier et son équipe : chacun valide sa partie.',
     newProject: 'Nouveau projet',
-    projectCount: (n: number): string => (n > 1 ? `${n} process` : n === 1 ? '1 process' : 'aucun process'),
-    chef: 'Chef',
-    collaborator: 'Collaborateur',
+    recent: 'Vos process récents',
+    seeAll: 'Tout voir',
+    simulate: 'Simuler',
+    share: 'Partager',
+    meta: (source: string, steps: number, actors: number): string =>
+      `${source ? `${source} · ` : ''}${steps} étape${steps > 1 ? 's' : ''} · ${actors} acteur${actors > 1 ? 's' : ''}`,
+    noIssue: 'Aucune anomalie',
+    issues: (n: number): string => `${n} point${n > 1 ? 's' : ''} à corriger`,
   },
 
   webFormEditor: {

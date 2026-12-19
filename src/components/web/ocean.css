@@ -327,3 +327,16 @@ to{clip-path:inset(0 0 0 0)}
 .sfw.dark .n{background:#0f2c42}
 .sfw.dark .fsel{background:rgba(16,30,46,.9)}
 .sfw.dark .tilt:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 36px 60px -30px rgba(0,0,0,.8)}
+/* Tableau de bord */
+.sfw .dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.sfw .card.deep{background:linear-gradient(135deg,#0b2540,#123f66);color:#fff;overflow:hidden;padding:24px}
+.sfw .num{font:400 32px PlusJakartaSans_800ExtraBold,var(--f)}
+.sfw .ring-text{font:400 18px PlusJakartaSans_800ExtraBold,var(--f);fill:var(--ink)}
+.sfw .layer{border:1px solid #fff;box-shadow:0 16px 30px -18px rgba(11,37,64,.5);color:var(--ink);font-family:PlusJakartaSans_400Regular,var(--f)}
+.sfw .layer-top{background:linear-gradient(135deg,#0077bb,#004f7e);color:#fff;border:0;box-shadow:0 30px 50px -20px rgba(0,79,126,.8);font-family:PlusJakartaSans_400Regular,var(--f)}
+.sfw .ib.play{width:40px;height:40px;background:linear-gradient(135deg,#0077bb,#005f96);color:#fff;border:0}
+.sfw .ib.small{width:40px;height:40px}
+.sfw .plain{border:0;background:none;padding:0;text-align:left;cursor:pointer;font-family:PlusJakartaSans_400Regular,var(--f);color:var(--ink)}
+.sfw.dark .layer{background:rgba(22,40,60,.95)!important;border-color:rgba(255,255,255,.08)}
+.sfw.dark .card.deep{background:linear-gradient(135deg,#0d2a47,#12385c)}
+@media (max-width:1180px){.sfw .dash-grid{grid-template-columns:minmax(0,1fr)}}
