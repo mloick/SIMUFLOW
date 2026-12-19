@@ -8,6 +8,7 @@ import { ActionSheet, type SheetAction } from '@/components/action-sheet';
 import { Badge } from '@/components/badge';
 import { PrimaryButton } from '@/components/primary-button';
 import { ProcessCard } from '@/components/process-card';
+import { ProjectColumns, useProjectContentStyle } from '@/components/project-columns';
 import { StateMessage } from '@/components/state-message';
 import { SymbolView } from '@/components/symbol';
 import { TeamPanel } from '@/components/team-panel';
@@ -59,6 +60,7 @@ function ProjectDetail({ view }: { view: ProjectView }) {
   const theme = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
+  const contentStyle = useProjectContentStyle();
   const [menuOpen, setMenuOpen] = useState(false);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const imported = useImportedProcesses();
@@ -145,7 +147,7 @@ function ProjectDetail({ view }: { view: ProjectView }) {
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.five }]}>
+        contentContainerStyle={[styles.content, contentStyle, { paddingBottom: insets.bottom + Spacing.five }]}>
         <View style={styles.titleBlock}>
           <View style={styles.pill}>
             <Badge
@@ -188,20 +190,25 @@ function ProjectDetail({ view }: { view: ProjectView }) {
           </View>
         )}
 
-        <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header" style={styles.section}>
-          {t.projects.processes(items.length)}
-        </ThemedText>
-        {items.length === 0 && (
-          <View style={[styles.empty, { borderColor: theme.fieldBorder }]}>
-            <ThemedText themeColor="textSecondary">{t.projects.empty}</ThemedText>
-          </View>
-        )}
-        {items.map(({ process, summary, sharedBy }) => (
-          <ProcessCard key={process.id} process={process} summary={summary} sharedBy={sharedBy} />
-        ))}
-        <PrimaryButton label={t.projects.add} onPress={openAdd} variant="secondary" />
-
-        <TeamPanel projectId={project.id} role={role} />
+        <ProjectColumns
+          main={
+            <>
+              <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header" style={styles.section}>
+                {t.projects.processes(items.length)}
+              </ThemedText>
+              {items.length === 0 && (
+                <View style={[styles.empty, { borderColor: theme.fieldBorder }]}>
+                  <ThemedText themeColor="textSecondary">{t.projects.empty}</ThemedText>
+                </View>
+              )}
+              {items.map(({ process, summary, sharedBy }) => (
+                <ProcessCard key={process.id} process={process} summary={summary} sharedBy={sharedBy} />
+              ))}
+              <PrimaryButton label={t.projects.add} onPress={openAdd} variant="secondary" />
+            </>
+          }
+          side={<TeamPanel projectId={project.id} role={role} />}
+        />
       </ScrollView>
       <ActionSheet visible={menuOpen} title={t.projects.menu} actions={menu} onClose={() => setMenuOpen(false)} />
     </View>

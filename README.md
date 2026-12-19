@@ -72,7 +72,7 @@ SimuFlow is a development build, not Expo Go, because it includes a local native
 | Web version, locally | `npm run web` |
 | Web version, export | `npm run export:web` (published to GitHub Pages on every merge to `main`) |
 
-Installing an EAS build on an iPhone requires a paid Apple Developer account; with a free account, use the Xcode build above. The web version can be added to a phone's home screen like an app; everything works there except reminders. On a large screen (900 px wide or more), the web version shows a side menu (clickable logo, **New** button, tabs) that stays on every screen of a process or project, and from 1180 px a dashboard next to the process list (key figures, request to resume, sharing alerts, projects); on a narrow screen it keeps the tab bar at the bottom, like on the phone. The phone app is not changed by this.
+Installing an EAS build on an iPhone requires a paid Apple Developer account; with a free account, use the Xcode build above. The web version can be added to a phone's home screen like an app; everything works there except reminders. On a large screen (900 px wide or more), the web version shows a side menu (clickable logo, **New** button, tabs) that stays on every screen of a process or project, projects shown as cards (with the team to the right inside a project), and from 1180 px a dashboard next to the process list (key figures, request to resume, sharing alerts, projects); on a narrow screen it keeps the tab bar at the bottom, like on the phone. The phone app is not changed by this.
 
 **Checks**
 

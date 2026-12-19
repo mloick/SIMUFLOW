@@ -460,7 +460,8 @@ const G=[
    {t:'Create the project',d:'Projects tab, “New project”: a name and, if you like, a description.',img:'projets'},
    {t:'Add processes',d:'“Add processes” shows your processes to tick. A process is in only one project at a time.',img:'projet'},
    {t:'Invite the team',d:'In the Team section, invite your colleagues by their username or e-mail. You need to be signed in.',img:'equipe'},
-   {t:'Manage the roles',d:'Tap a collaborator to make them project manager or remove them from the project.',img:'chef'}
+   {t:'Manage the roles',d:'Tap a collaborator to make them project manager or remove them from the project.',img:'chef'},
+   {t:'On a computer',d:'On a large screen, your projects are shown as cards: when you hover with the mouse, the processes of a project spread out in layers. Inside a project, the team is to the right of the list of processes.',img:'projets-web'}
   ],tip:'The role depends on the project: you can manage one project and be a collaborator on another.'},
  {id:'partager',ch:'equipe',title:'Have each part validated',short:'Entrust each actor of the diagram to the right person.',
   intro:'On the detail screen of one of your processes, tap “Invite”, the filled button under the title.',
@@ -648,7 +649,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }

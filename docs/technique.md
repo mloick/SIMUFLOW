@@ -536,7 +536,7 @@ Expo Router associe chaque fichier de `src/app/` à un écran.
 | `(tabs)/_layout.tsx` | | Barre d'onglets native : Process, Scanner, Projets, Réglages |
 | `(tabs)/index.tsx` | `/` | Accueil : liste des process (écran dans `components/process-list-screen.tsx` ; sur le web, `index.web.tsx` y ajoute le tableau de bord) |
 | `(tabs)/scanner.tsx` | `/scanner` | Scanner de tableau |
-| `(tabs)/projets.tsx` | `/projets` | Projets : ceux que je pilote, puis ceux où je suis collaborateur |
+| `(tabs)/projets.tsx` | `/projets` | Projets : ceux que je pilote, puis ceux où je suis collaborateur (écran dans `components/projects-tab-screen.tsx` ; sur le web, `projets.web.tsx` le remplace par une grille de cartes sur grand écran) |
 | `(tabs)/reglages.tsx` | `/reglages` | Réglages : carte du profil, apparence, langue, notifications, exemples, à propos |
 | `profil.tsx` | `/profil` | Profil (ouvert depuis les Réglages) : bannière, chiffres, synchronisation, formulaires gardés, règles apprises, déconnexion, suppression du compte |
 | `process/[id].tsx` | `/process/:id` | Détail d'un process |
@@ -605,7 +605,15 @@ Les routes sont typées (`typedRoutes`) : un lien vers un écran qui n'existe pa
 
 **Tableau de bord web** (refonte web, étape 2, `(tabs)/index.web.tsx`, `src/components/web-dashboard.tsx`). L'écran de la liste vit dans `src/components/process-list-screen.tsx` ; `(tabs)/index.tsx` le réexporte tel quel (le téléphone affiche exactement le même écran). Dans le navigateur, `index.web.tsx` met à partir de 1180 points de large (`SIDE_BY_SIDE_MIN`) la liste à gauche et `WebDashboard` à droite (360 points, `DASHBOARD_WIDTH`) ; en dessous, la liste seule. Le panneau lit les mêmes données que la liste, sans rien écrire : quatre chiffres clés (vos process et ceux partagés avec vous, sans les exemples ; ceux à corriger, en orange s'il y en a, en vert sinon ; partagés avec vous ; demandes suivies en cours), une ligne « N nouvelles alertes du partage » (`useShareAlerts`, ouvre `/alertes`), la carte « Reprendre » (`ResumeCard`, même règle que la liste), puis « Vos projets » : les trois premiers de `useAllProjects` avec leur nombre de process et votre rôle, « Tous les projets » vers l'onglet, ou « Nouveau projet » s'il n'y en a pas. Les tuiles arrivent l'une après l'autre (`FadeInDown`, rien avec « Réduire les animations ») et les lignes se soulèvent au survol. Textes : `t.webDashboard`. Test : `src/components/__tests__/tableau-de-bord-web.test.tsx`.
 
-![Tableau de bord de la version web](captures/etape-w2-tableau-de-bord-web.png) Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
+![Tableau de bord de la version web](captures/etape-w2-tableau-de-bord-web.png)
+
+**Projets web** (refonte web, étape 4, `(tabs)/projets.web.tsx`, `src/components/web-projects.tsx`, `src/components/project-columns.web.tsx`). L'écran de l'onglet vit dans `src/components/projects-tab-screen.tsx` ; `(tabs)/projets.tsx` le réexporte tel quel. Dans le navigateur, à partir de `WIDE_SCREEN_MIN`, `WebProjects` affiche les projets en grille de cartes (300 points au moins par carte), avec les mêmes filtres Tous / Je pilote / Collaborateur, et « Nouveau projet » en haut à droite au lieu du bouton flottant. Chaque carte (`ProjectTile`) dessine les process du projet en couches empilées (`layerCount` : une par process, trois au plus, une pour un projet vide), inclinées en perspective ; au survol, les couches remontent et s'écartent (ressort Reanimated, direct avec « Réduire les animations »). L'écran d'un projet (`projet/[id].tsx`) passe ses process et son équipe à `ProjectColumns` : sur le téléphone, l'un sous l'autre comme avant (`project-columns.tsx` rend ses enfants tels quels) ; sur le web à partir de 1180 points (`TWO_COLUMNS_MIN`), les process à gauche et l'équipe (`TeamPanel`, 380 points) à droite, sur un contenu élargi à 1240 points (`useProjectContentStyle`). Test : `src/components/__tests__/projets-web.test.tsx`.
+
+![Projets de la version web](captures/etape-w4-projets-web.png)
+
+![Un projet sur la version web, l'équipe à droite](captures/etape-w4-projet-web.png)
+
+Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
 
 </details>
 

@@ -459,7 +459,8 @@ const G=[
    {t:'Créer le projet',d:'Onglet Projets, « Nouveau projet » : un nom et, si vous voulez, une description.',img:'projets'},
    {t:'Ajouter des process',d:'« Ajouter des process » affiche vos process à cocher. Un process est dans un seul projet à la fois.',img:'projet'},
    {t:'Inviter l’équipe',d:'Dans la section Équipe, invitez vos collègues par leur identifiant ou leur e-mail. Il faut être connecté.',img:'equipe'},
-   {t:'Gérer les rôles',d:'Touchez un collaborateur pour le nommer chef de projet ou le retirer du projet.',img:'chef'}
+   {t:'Gérer les rôles',d:'Touchez un collaborateur pour le nommer chef de projet ou le retirer du projet.',img:'chef'},
+   {t:'Sur ordinateur',d:'Sur un grand écran, vos projets s’affichent en cartes : au survol de la souris, les process d’un projet se séparent en couches. Dans un projet, l’équipe est à droite de la liste des process.',img:'projets-web'}
   ],tip:'Le rôle dépend du projet : on peut être chef d’un projet et collaborateur d’un autre.'},
  {id:'partager',ch:'equipe',title:'Faire valider chaque partie',short:'Confier chaque acteur du schéma à la bonne personne.',
   intro:'Sur la fiche d’un de vos process, touchez « Inviter », le bouton plein sous le titre.',
@@ -647,7 +648,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }
