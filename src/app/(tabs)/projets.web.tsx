@@ -8,5 +8,11 @@ import { useOceanFrame } from '@/components/web-shell';
  * de la maquette ; sinon, la liste du téléphone.
  */
 export default function ProjectsTabWeb() {
-  return useOceanFrame() ? <OceanProjects /> : <ProjectsTabScreen />;
+  return useOceanFrame() ? (
+    <div className="scrollv">
+      <OceanProjects />
+    </div>
+  ) : (
+    <ProjectsTabScreen />
+  );
 }

@@ -18,7 +18,9 @@ export default function ProjectWeb() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <OceanProject key={view.project.id} view={view} />
+      <div className="scrollv">
+        <OceanProject key={view.project.id} view={view} />
+      </div>
     </>
   );
 }
