@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { showSavedForm, useSavedForms, type LinkedWorkflow, type SavedForm } from '@/data/form-store';
+import { pickWorkflowFor } from '@/components/pick-workflow';
+import { linkWorkflow, showSavedForm, useSavedForms, type LinkedWorkflow, type SavedForm } from '@/data/form-store';
 import { getLocale, useT } from '@/i18n';
+import { ImportError } from '@/import';
 import { visibleQuestions, type FormQuestion } from '@/import/tableau';
 
 /**
@@ -103,6 +105,8 @@ function FormDetail({ saved }: { saved: SavedForm }) {
   const t = useT();
   const w = t.webForms;
   const [plus, setPlus] = useState(false);
+  const [workflowMenu, setWorkflowMenu] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const { form, workflow } = saved;
   const fields = visibleQuestions(form.questions, {}).filter((question) => !NOT_FIELDS.has(question.type));
   const rows = workflow ? workflowRows(workflow, w.days) : [];
@@ -121,6 +125,22 @@ function FormDetail({ saved }: { saved: SavedForm }) {
   const share = () => {
     showSavedForm(saved);
     router.push({ pathname: '/partager-lien', params: { source: 'form' } });
+  };
+  /** Lier ou changer le workflow : le fichier choisi devient le workflow lié de ce formulaire gardé. */
+  const changeWorkflow = async () => {
+    setWorkflowMenu(false);
+    try {
+      const next = await pickWorkflowFor(form, t.form.noLink);
+      if (!next) return;
+      linkWorkflow(saved.id, next);
+      setLinkError(null);
+    } catch (cause) {
+      setLinkError(cause instanceof ImportError ? cause.message : t.form.readError);
+    }
+  };
+  const unlink = () => {
+    setWorkflowMenu(false);
+    linkWorkflow(saved.id, null);
   };
   const fullPath = () => {
     showSavedForm(saved);
@@ -162,10 +182,30 @@ function FormDetail({ saved }: { saved: SavedForm }) {
                 zIndex: 5,
                 animation: 'enter .4s cubic-bezier(.2,.8,.2,1)',
               }}>
-              <button type="button" className="cr" style={{ width: '100%' }} onClick={() => go('/formulaire')}>
-                {w.moreLinked(workflowChip.replace(/^Workflow · /, ''))}
-                <span style={{ marginLeft: 'auto', color: 'var(--link)' }}>{w.change}</span>
+              <button
+                type="button"
+                className="cr"
+                style={{ width: '100%' }}
+                aria-expanded={workflow ? workflowMenu : undefined}
+                onClick={() => (workflow ? setWorkflowMenu(!workflowMenu) : changeWorkflow())}>
+                {workflow ? w.moreLinked(workflowChip.replace(/^Workflow · /, '')) : w.noWorkflow}
+                <span style={{ marginLeft: 'auto', color: 'var(--link)' }}>{workflow ? w.change : w.link}</span>
               </button>
+              {workflow && workflowMenu && (
+                <div style={{ display: 'flex', gap: 8, padding: '0 12px 8px', flexWrap: 'wrap' }}>
+                  <button type="button" className="chip-btn" onClick={changeWorkflow}>
+                    {w.changeWorkflow}
+                  </button>
+                  <button type="button" className="chip-btn danger-text" onClick={unlink}>
+                    {w.unlink}
+                  </button>
+                </div>
+              )}
+              {linkError && (
+                <p className="p" role="alert" style={{ padding: '0 12px 8px', color: 'var(--warn)' }}>
+                  {linkError}
+                </p>
+              )}
               <button type="button" className="cr" style={{ width: '100%' }} onClick={() => go('/formulaire')}>
                 {w.moreChecks}
                 {form.warnings.length > 0 && (
