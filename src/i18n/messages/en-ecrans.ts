@@ -224,6 +224,35 @@ export const enScreens: ScreenMessages = {
     noMembers: 'Share the project’s processes: the matrix fills in as validations come.',
   },
 
+  webImport: {
+    kicker: 'draw.io, BPMN, Visio, Excel, CSV, JSON, text',
+    title: 'Add a process',
+    drop: 'Drop a file here, or anywhere in the window',
+    browse: 'or click to browse your computer',
+    scan: ['Scan a photo', 'A paper table becomes a process'],
+    form: ['Form and its workflow', 'An Excel workbook'],
+    text: ['Paste a text', 'One step per line'],
+    all: ['All sources', 'Choose the format, see the examples'],
+  },
+  webScanner: {
+    kicker: 'Scanner',
+    title: 'Reading the table',
+    empty: 'Choose a photo of a process table: one row per step, one column per piece of information (step, actor, time).',
+    pick: 'Choose a photo',
+    other: 'Choose another photo',
+    found: (n: number): string => `Recognised · ${n} step${n > 1 ? 's' : ''}`,
+    actors: (names: string[]): string => `${names.length} actor${names.length > 1 ? 's' : ''}: ${names.join(', ')}`,
+    create: 'Create the process',
+    createFix: 'Create and correct',
+    hint: 'On a computer: drop a photo taken with your phone, or choose it from your files.',
+    sample: [
+      ['Step', 'Who', 'Next'],
+      ['Receive the parcel', 'Dock', 'Check'],
+      ['Check', 'Quality', 'Store'],
+      ['Store', 'Warehouse', 'End'],
+    ],
+  },
+
   webFormEditor: {
     questions: 'Questions',
     preview: 'Live preview',

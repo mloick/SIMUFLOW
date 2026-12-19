@@ -397,7 +397,7 @@ const G=[
    {t:'Toucher « Nouveau »',d:'Le bouton se trouve en bas de l’écran Process.',img:'accueil'},
    {t:'Choisir la source',d:'Huit tuiles : draw.io, BPMN, Visio, Excel ou CSV, formulaire, scanner, texte, JSON. Chacune explique ce qu’elle attend.',img:'sources'},
    {t:'Vérifier l’aperçu, puis importer',d:'L’app montre ce qu’elle a lu : étapes, acteurs, problèmes. Touchez « Importer », ou « Importer et corriger » pour ouvrir l’éditeur tout de suite.',img:'apercu'},
-   {t:'Sur ordinateur, déposer le fichier',d:'Glissez le fichier depuis votre ordinateur et lâchez-le n’importe où sur la fenêtre de SimuFlow : l’import s’ouvre avec la bonne source et son aperçu. Deux fichiers lâchés ensemble sont lus comme un formulaire et son workflow.',img:'depot-web'}
+   {t:'Sur ordinateur, déposer le fichier',d:'Sur un grand écran, la rubrique « Importer » du menu montre une grande zone de dépôt : cliquez dessus pour choisir un fichier, ou glissez le fichier depuis votre ordinateur et lâchez-le n’importe où sur la fenêtre de SimuFlow. L’import s’ouvre avec la bonne source et son aperçu. Deux fichiers lâchés ensemble sont lus comme un formulaire et son workflow.',img:'depot-web'}
   ],tip:'Une étape d’où partent plusieurs flèches nommées est une décision, même dessinée en rectangle. Les acteurs viennent des couloirs, d’une légende de couleurs ou du texte des étapes. Une petite pastille « SLA 6 JO » donne le SLA du process ; une pastille « OLA 2 : 3 JO » donne son délai à la task 2 (ou à l’étape la plus proche).'},
  {id:'importer-texte',ch:'ajouter',title:'Écrire un process en texte',short:'Pas de schéma ? Une ligne par étape suffit.',
   intro:'Choisissez la tuile « Texte », collez votre process, puis « Lire le texte ».',
@@ -418,7 +418,8 @@ const G=[
   steps:[
    {t:'Cadrer le tableau',d:'Une ligne par étape, avec l’acteur et le délai. Le bouton « ? » donne les conseils pour bien cadrer.',img:'scan-cam'},
    {t:'Vérifier ce qui a été lu',d:'L’app recadre la feuille, ne garde que le tableau et affiche les colonnes reconnues.',img:'scan-ok'},
-   {t:'Créer le process',d:'Touchez « Créer le process », ou « Créer et corriger » pour reprendre une étape mal lue.',img:'scan-ok'}
+   {t:'Créer le process',d:'Touchez « Créer le process », ou « Créer et corriger » pour reprendre une étape mal lue.',img:'scan-ok'},
+   {t:'Sur ordinateur',d:'Sur un grand écran, la rubrique « Scanner » montre la photo à gauche et ce qui a été reconnu à droite : les étapes dans l’ordre et les acteurs. « Choisir une photo » prend une image de vos fichiers, par exemple une photo envoyée depuis votre téléphone.',img:'scanner-web'}
   ],tip:'Dans le navigateur, « Prendre ou choisir une photo » accepte aussi une capture d’écran.'},
  {id:'diagnostic',ch:'verifier',title:'Comprendre les problèmes signalés',short:'Impasse, branche sans nom, étape jamais atteinte : l’app les trouve.',
   intro:'La fiche d’un process donne ses chiffres clés et un diagnostic, les problèmes les plus graves en premier.',
@@ -653,7 +654,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }

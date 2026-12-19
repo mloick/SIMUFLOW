@@ -397,7 +397,7 @@ const G=[
    {t:'Tap “New”',d:'The button is at the bottom of the Processes screen.',img:'accueil'},
    {t:'Choose the source',d:'Eight tiles: draw.io, BPMN, Visio, Spreadsheet (Excel or CSV), form, scanner, text, JSON. Each one explains what it expects.',img:'sources'},
    {t:'Check the preview, then import',d:'The app shows what it has read: steps, actors, problems. Tap “Import”, or “Import and fix” to open the editor straight away.',img:'apercu'},
-   {t:'On a computer, drop the file',d:'Drag the file from your computer and let go anywhere on the SimuFlow window: the import opens with the right source and its preview. Two files dropped together are read as a form and its workflow.',img:'depot-web'}
+   {t:'On a computer, drop the file',d:'On a large screen, the “Import” section of the menu shows a large drop area: click it to choose a file, or drag the file from your computer and let go anywhere on the SimuFlow window. The import opens with the right source and its preview. Two files dropped together are read as a form and its workflow.',img:'depot-web'}
   ],tip:'A step with several named arrows leaving it is a decision, even when drawn as a rectangle. Actors come from the swimlanes, a colour legend or the text of the steps. A small “SLA 6 BD” badge gives the process SLA; an “OLA 2: 3 BD” badge gives its time to task 2 (or to the nearest step).'},
  {id:'importer-texte',ch:'ajouter',title:'Write a process as text',short:'No diagram? One line per step is enough.',
   intro:'Choose the “Text” tile, paste your process, then “Read the text”.',
@@ -419,7 +419,8 @@ const G=[
   steps:[
    {t:'Frame the table',d:'One line per step, with the actor and the time. The “?” button gives tips for framing it well.',img:'scan-cam'},
    {t:'Check what was read',d:'The app straightens the sheet, keeps only the table and shows the columns it recognised.',img:'scan-ok'},
-   {t:'Create the process',d:'Tap “Create the process”, or “Create and fix” to correct a step that was misread.',img:'scan-ok'}
+   {t:'Create the process',d:'Tap “Create the process”, or “Create and fix” to correct a step that was misread.',img:'scan-ok'},
+   {t:'On a computer',d:'On a large screen, the “Scanner” section shows the photo on the left and what was recognised on the right: the steps in order and the actors. “Choose a photo” takes an image from your files, for example a photo sent from your phone.',img:'scanner-web'}
   ],tip:'In the browser, “Take or choose a photo” also accepts a screenshot.'},
  {id:'diagnostic',ch:'verifier',title:'Understand the problems reported',short:'Dead end, unnamed branch, step never reached: the app finds them.',
   intro:'A process’s detail screen gives its key figures and a diagnostic, the most serious problems first.',
@@ -654,7 +655,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }

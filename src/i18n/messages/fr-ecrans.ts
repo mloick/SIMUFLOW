@@ -234,6 +234,35 @@ export const frScreens = {
     noMembers: 'Partagez les process du projet : la matrice se remplit au fil des validations.',
   },
 
+  webImport: {
+    kicker: 'draw.io, BPMN, Visio, Excel, CSV, JSON, texte',
+    title: 'Ajouter un process',
+    drop: 'Déposez un fichier ici, ou n’importe où dans la fenêtre',
+    browse: 'ou cliquez pour parcourir votre ordinateur',
+    scan: ['Scanner une photo', 'Un tableau papier devient un process'],
+    form: ['Formulaire et son workflow', 'Un classeur Excel'],
+    text: ['Coller un texte', 'Une étape par ligne'],
+    all: ['Toutes les sources', 'Choisir le format, voir les exemples'],
+  },
+  webScanner: {
+    kicker: 'Scanner',
+    title: 'Lecture du tableau',
+    empty: 'Choisissez la photo d’un tableau de process : une ligne par étape, une colonne par information (étape, acteur, délai).',
+    pick: 'Choisir une photo',
+    other: 'Choisir une autre photo',
+    found: (n: number): string => `Reconnu · ${n} étape${n > 1 ? 's' : ''}`,
+    actors: (names: string[]): string => `${names.length} acteur${names.length > 1 ? 's' : ''} : ${names.join(', ')}`,
+    create: 'Créer le process',
+    createFix: 'Créer et corriger',
+    hint: 'Sur ordinateur : déposez une photo prise avec le téléphone, ou choisissez-la dans vos fichiers.',
+    sample: [
+      ['Étape', 'Qui', 'Suite'],
+      ['Recevoir le colis', 'Quai', 'Contrôler'],
+      ['Contrôler', 'Qualité', 'Ranger'],
+      ['Ranger', 'Magasin', 'Fin'],
+    ],
+  },
+
   webFormEditor: {
     questions: 'Questions',
     preview: 'Aperçu en direct',
