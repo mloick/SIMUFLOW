@@ -391,3 +391,7 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .btn:disabled{opacity:.45;cursor:default}
 .sfw.dark .chip-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 .sfw.dark .chip-btn.on{background:#3aa0e0;border-color:#3aa0e0;color:#04121f}
+.sfw .pst-label{max-width:100%;padding:0 8px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfw .stn .nm{overflow-wrap:anywhere}
+.sfw .pst{min-width:0}
+.sfw{overflow:clip}

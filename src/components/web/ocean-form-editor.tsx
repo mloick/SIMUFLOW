@@ -114,6 +114,10 @@ export function OceanFormEditor({ shown }: { shown: ShownForm }) {
     if (latest.current !== original) editShownForm(cleanForm(latest.current));
     router.replace({ pathname: '/formulaire-modifier', params: { tous: '1' } });
   };
+  const fullPath = () => {
+    if (latest.current !== original) editShownForm(cleanForm(latest.current));
+    router.push('/parcours');
+  };
   const add = (after: number) => {
     const next = addQuestion(draft, after);
     setDraft(next.form);
@@ -223,6 +227,7 @@ export function OceanFormEditor({ shown }: { shown: ShownForm }) {
                 chooser={chooser}
                 labelOf={labelOf}
                 onOpen={(n) => setCurrentN(n)}
+                onFullPath={fullPath}
               />
             )}
             <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
@@ -628,12 +633,14 @@ function WorkflowTab({
   chooser,
   labelOf,
   onOpen,
+  onFullPath,
 }: {
   question: FormQuestion;
   workflow: LinkedWorkflow | null;
   chooser: ReturnType<typeof workflowChooser>;
   labelOf: (n: number) => string;
   onOpen: (n: number) => void;
+  onFullPath: () => void;
 }) {
   const t = useT();
   const w = t.webFormTabs;
@@ -681,6 +688,30 @@ function WorkflowTab({
           )}
         </>
       )}
+      <button
+        type="button"
+        className="card glass tilt"
+        onClick={onFullPath}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 14,
+          cursor: 'pointer',
+          fontFamily: 'var(--f)',
+          color: 'var(--ink)',
+        }}>
+        <span className="playb" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path d="M7 4l13 8-13 8z" fill="#fff" />
+          </svg>
+        </span>
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 2, textAlign: 'left' }}>
+          <span className="h3">{t.webParcours.see}</span>
+          <span className="p" style={{ fontSize: 13 }}>
+            {t.webParcours.seeHint}
+          </span>
+        </span>
+      </button>
     </div>
   );
 }

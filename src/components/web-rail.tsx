@@ -26,7 +26,7 @@ export const RAIL_SECTIONS = [
     ],
   },
   { id: 'projects', href: '/projets', prefixes: ['/projet'] },
-  { id: 'forms', href: '/formulaires', prefixes: ['/formulaire'] },
+  { id: 'forms', href: '/formulaires', prefixes: ['/formulaire', '/parcours'] },
   { id: 'import', href: '/import', prefixes: [] },
   { id: 'scanner', href: '/scanner', prefixes: [] },
   { id: 'settings', href: '/reglages', prefixes: ['/profil', '/mon-profil'] },
