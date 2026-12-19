@@ -359,3 +359,10 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .proj-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
 @media (max-width:1180px){.sfw .proj-grid{grid-template-columns:minmax(0,1fr)}}
 .sfw.dark .card[style*="#fff"]{background:rgba(255,255,255,.08)!important}
+.sfw .forms-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.sfw .forms-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.sfw .white-card{background:#fff}
+.sfw.dark .white-card{background:rgba(255,255,255,.08)}
+@media (max-width:1180px){.sfw .forms-two{grid-template-columns:minmax(0,1fr)}.sfw .forms-grid{grid-template-columns:280px minmax(0,1fr)}}
+.sfw .menu-solid{background:rgba(255,255,255,.97)}
+.sfw.dark .menu-solid{background:rgba(16,30,46,.97)}

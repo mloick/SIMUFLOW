@@ -528,7 +528,8 @@ const G=[
    {t:'Voir le formulaire',d:'Il s’affiche tel que le demandeur le verra, et se remplit pour de vrai : les questions conditionnelles apparaissent selon les réponses.',img:'formulaire'},
    {t:'Les outils du formulaire',d:'Sous le titre, des pastilles le résument : nombre de questions, workflow lié, points à vérifier en orange, « Simulation » (rien n’est envoyé). « Modifier » ouvre l’éditeur, « Partager » crée un lien. « Plus » range le reste : le workflow lié (« Lier », « Changer »), les points à vérifier dans le template, ce qui se passe après l’envoi (ticket et tasks), « Anonymiser le formulaire », la fiche Catalog Builder et « Garder ce formulaire ». Touchez une ligne pour la déplier.',img:'formulaire-plus'},
    {t:'Simuler le workflow seul',d:'Quand un workflow est lié, le switch « Formulaire / Workflow » sous le titre permet d’étudier l’un sans l’autre. « Workflow » liste ses parties (situations ou pages) : touchez-en une pour la simuler sans remplir le formulaire.',img:'formulaire-workflow'},
-   {t:'Envoyer pour vérifier',d:'L’envoi vérifie les réponses obligatoires et les formats, puis affiche le récapitulatif. Rien n’est envoyé.',img:'formulaire-recap'}
+   {t:'Envoyer pour vérifier',d:'L’envoi vérifie les réponses obligatoires et les formats, puis affiche le récapitulatif. Rien n’est envoyé.',img:'formulaire-recap'},
+   {t:'Sur ordinateur',d:'Sur un grand écran, la rubrique « Formulaires » du menu liste vos formulaires gardés à gauche. Cliquez sur l’un d’eux : à droite, son en-tête (Modifier, Partager, Plus), l’aperçu de ses premières questions et son workflow. « Voir le parcours complet » simule son workflow.',img:'formulaires-web'}
   ],tip:'Si le template remplit son onglet « Fulfillment flow », ses tasks deviennent tout de suite le workflow du formulaire : après l’envoi, la demande les suit dans l’ordre. Deux tasks de même séquence (« 3a » et « 3b ») ou marquées « en parallèle » avancent en même temps. Ajoutez une ligne « OLA (jours) » pour le délai de chaque task et une ligne « SLA (jours) » pour celui de tout le workflow. Pour importer seulement le workflow, sans le formulaire : « Tableau Excel ou CSV », puis « Importer seulement le workflow » (un template sans question s’importe ainsi d’office). Relié à un workflow à situations (« Plus », puis « Lier »), la réponse choisit la situation à simuler ou à suivre. Avec un draw.io de plusieurs pages, la réponse qui porte le nom d’une page ouvre cette page ; sinon, la page dont le nom figure dans celui du formulaire, sinon la première. « Demande prête » dit quelle page est suivie.'},
  {id:'corriger-formulaire',ch:'confort',title:'Corriger un formulaire importé',short:'Faire apparaître une question selon une réponse, ajouter un texte avec un lien.',
   intro:'Un template est souvent rempli à la main : des conditions manquent ou sont fausses. Tout se corrige dans l’app, sans toucher au fichier.',
@@ -652,7 +653,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }
