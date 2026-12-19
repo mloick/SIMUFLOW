@@ -313,6 +313,19 @@ export const enScreens: ScreenMessages = {
     more: 'Kept forms, reading rules and the rest',
   },
 
+  webView: {
+    badge: 'View without an account',
+    readOnly: 'read only',
+    form: (n: number): string => `Form · ${n} question${n > 1 ? 's' : ''}`,
+    situations: (n: number): string => `Its workflow · ${n} situation${n > 1 ? 's' : ''}`,
+    steps: (n: number): string => `Its workflow · ${n} step${n > 1 ? 's' : ''}`,
+    days: (n: number): string => `${n} working day${n > 1 ? 's' : ''}`,
+    simulate: 'Simulate this workflow',
+    simulateOne: 'Simulate',
+    afterSend: 'Send the form: the path your answers choose is simulated next.',
+    back: 'Back to the page',
+    simulation: 'Simulation',
+  },
   webParcours: {
     kicker: (form: string, workflow: string | null): string =>
       workflow ? `Form “${form}” · workflow “${workflow}”` : `Form “${form}”`,

@@ -495,7 +495,8 @@ const G=[
   intro:'Open the link you received. The page says who sent it, until when it is valid, and shows their note if they wrote one. A short guide explains what to do.',
   steps:[
    {t:'Try the form',d:'Fill it in as the person making the request would. “Send the request” checks your answers and shows the summary. Nothing is sent or saved.',img:'voir-formulaire'},
-   {t:'Follow the workflow',d:'The diagram shows the whole workflow. Tap “Next step”, or, at a decision, the choice to follow. If a form comes before the workflow, “See the workflow that follows” opens it after sending.',img:'voir-workflow'}
+   {t:'Follow the workflow',d:'The diagram shows the whole workflow. Tap “Next step”, or, at a decision, the choice to follow. If a form comes before the workflow, “See the workflow that follows” opens it after sending.',img:'voir-workflow'},
+   {t:'On a computer',d:'On a large screen, the page takes the Ocean style: at the top, who shared the link, read only, and until when. The form to try is on the left, its workflow on the right (the situations, with who handles them and the time, or the steps). After sending, “See the workflow that follows” simulates the path your answers chose, with the guide beside it.',img:'voir-web'}
   ],tip:'On a phone, the guide is folded above the diagram: “Show the guide” opens it. On a large screen, it stays alongside.'},
  {id:'suivi-validation',ch:'equipe',title:'Follow the validation',short:'Who has finished, who still has to review, which steps to fix.',
   intro:'As soon as a process is shared, its detail screen shows the “Validation follow-up” card.',
@@ -657,7 +658,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web','voir-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }

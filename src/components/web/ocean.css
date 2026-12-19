@@ -395,3 +395,4 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .stn .nm{overflow-wrap:anywhere}
 .sfw .pst{min-width:0}
 .sfw{overflow:clip}
+.sfw .view-page{position:relative;z-index:1;flex:1;height:100vh;overflow-y:auto;box-sizing:border-box;padding:28px 40px 40px;display:flex;flex-direction:column;gap:18px}

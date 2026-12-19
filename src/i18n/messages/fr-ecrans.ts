@@ -323,6 +323,19 @@ export const frScreens = {
     more: 'Formulaires gardés, règles de lecture et le reste',
   },
 
+  webView: {
+    badge: 'Consultation sans compte',
+    readOnly: 'lecture seule',
+    form: (n: number): string => `Formulaire · ${n} question${n > 1 ? 's' : ''}`,
+    situations: (n: number): string => `Son workflow · ${n} situation${n > 1 ? 's' : ''}`,
+    steps: (n: number): string => `Son workflow · ${n} étape${n > 1 ? 's' : ''}`,
+    days: (n: number): string => `${n} jour${n > 1 ? 's' : ''} ouvré${n > 1 ? 's' : ''}`,
+    simulate: 'Simuler ce workflow',
+    simulateOne: 'Simuler',
+    afterSend: 'Envoyez le formulaire : le chemin que choisissent vos réponses se simule ensuite.',
+    back: 'Retour à la page',
+    simulation: 'Simulation',
+  },
   webParcours: {
     kicker: (form: string, workflow: string | null): string =>
       workflow ? `Formulaire « ${form} » · workflow « ${workflow} »` : `Formulaire « ${form} »`,
