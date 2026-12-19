@@ -1,19 +1,71 @@
+import { router, usePathname } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
+import { RailBrand, RailIndicator, RailItem, RailNewButton, RailSpacer, WIDE_SCREEN_MIN } from '@/components/web-rail';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useT } from '@/i18n';
 
 /**
- * Onglets de la version web. Les onglets natifs (`NativeTabs`) deviennent dans
- * le navigateur une barre flottante en haut, qui recouvre le titre des écrans.
- * Ici, une barre en bas de l'écran, comme sur le téléphone, avec les mêmes
- * icônes (Material Symbols) et les mêmes couleurs.
+ * Onglets de la version web (ce fichier ne sert que dans le navigateur : l'app
+ * sur téléphone garde `_layout.tsx` et ses onglets natifs).
+ *
+ * - Grand écran (au moins `WIDE_SCREEN_MIN` points de large) : un menu latéral,
+ *   avec le logo cliquable, le bouton « Nouveau » et les onglets.
+ * - Petit écran (navigateur d'un téléphone) : la barre en bas, comme sur le
+ *   téléphone, avec les mêmes icônes (Material Symbols) et les mêmes couleurs.
  */
 export default function TabsLayout() {
+  const { width } = useWindowDimensions();
+  return width >= WIDE_SCREEN_MIN ? <RailTabs /> : <BottomTabs />;
+}
+
+/** L'ordre des onglets dans le menu latéral, pour placer l'indicateur. */
+const RAIL_ROUTES = ['/', '/projets', '/scanner', '/reglages'];
+
+/** Grand écran : le menu latéral à gauche, l'écran ouvert à droite. */
+function RailTabs() {
+  const theme = useTheme();
+  const t = useT();
+  const pathname = usePathname();
+  const [firstItemTop, setFirstItemTop] = useState(0);
+  return (
+    <Tabs style={styles.row}>
+      <TabList
+        accessibilityLabel={t.webRail.nav}
+        style={[styles.rail, { backgroundColor: theme.surface, borderRightColor: theme.border }]}>
+        <RailBrand label={t.webRail.home} onPress={() => router.navigate('/')} />
+        <RailNewButton label={t.webRail.new} hint={t.webRail.newHint} onPress={() => router.push('/import')} />
+        <RailIndicator index={RAIL_ROUTES.indexOf(pathname)} top={firstItemTop} />
+        <TabTrigger name="index" href="/" asChild>
+          <RailItem
+            icon="account_tree"
+            label={t.tabs.process}
+            onLayout={(event) => setFirstItemTop(event.nativeEvent.layout.y)}
+          />
+        </TabTrigger>
+        <TabTrigger name="projets" href="/projets" asChild>
+          <RailItem icon="folder" label={t.tabs.projects} />
+        </TabTrigger>
+        <TabTrigger name="scanner" href="/scanner" asChild>
+          <RailItem icon="document_scanner" label={t.tabs.scanner} />
+        </TabTrigger>
+        <TabTrigger name="reglages" href="/reglages" asChild>
+          <RailItem icon="tune" label={t.tabs.settings} />
+        </TabTrigger>
+        <RailSpacer />
+      </TabList>
+      <TabSlot style={styles.slot} />
+    </Tabs>
+  );
+}
+
+/** Petit écran : la barre d'onglets en bas. */
+function BottomTabs() {
   const theme = useTheme();
   const t = useT();
   return (
@@ -60,6 +112,18 @@ function TabButton({ icon, label, isFocused, ...props }: TabButtonProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  row: { flex: 1, flexDirection: 'row' },
+  rail: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
+    width: 248,
+    paddingTop: Spacing.four - 4,
+    paddingBottom: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    gap: 0,
+  },
   slot: { flex: 1, minHeight: 0 },
   bar: {
     flexDirection: 'row',

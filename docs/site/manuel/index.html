@@ -387,7 +387,8 @@ const G=[
   steps:[
    {t:'Ouvrir la version web',d:'Allez sur mloick.github.io/SIMUFLOW/app. Tout y est, sauf les rappels d’échéance.',img:'connexion'},
    {t:'L’ajouter à l’écran d’accueil',d:'La présentation montre les gestes pour iPhone, Android ou ordinateur : l’app s’ouvre ensuite comme une vraie application.',img:'installer'},
-   {t:'Se connecter, ou continuer sans compte',d:'Sans compte, tout reste sur le téléphone. Avec un compte, vos process vous suivent sur tous vos appareils et vous pouvez travailler en équipe.',img:'connexion'}
+   {t:'Se connecter, ou continuer sans compte',d:'Sans compte, tout reste sur le téléphone. Avec un compte, vos process vous suivent sur tous vos appareils et vous pouvez travailler en équipe.',img:'connexion'},
+   {t:'Sur ordinateur, le menu est à gauche',d:'Sur un grand écran, le logo SimuFlow vous ramène à vos process, « Nouveau » ajoute un process, et les onglets Process, Projets, Scanner et Réglages sont en dessous. Sur un petit écran, ils restent en bas, comme sur le téléphone.',img:'menu-web'}
   ],tip:'Le mot de passe demande au moins 8 caractères, avec une minuscule, une majuscule, un chiffre et un symbole. L’app dit ce qui manque.'},
  {id:'importer-fichier',ch:'ajouter',title:'Importer un schéma',short:'Un fichier draw.io, BPMN, Visio ou JSON devient un process prêt à rejouer.',
   intro:'Votre schéma n’a pas besoin d’un style particulier : l’app suit les flèches.',
@@ -646,7 +647,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }

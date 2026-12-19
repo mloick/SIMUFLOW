@@ -28,6 +28,14 @@ export const fr = {
 
   tabs: { process: 'Process', scanner: 'Scanner', projects: 'Projets', settings: 'Réglages' },
 
+  /** Menu latéral de la version web sur grand écran (`(tabs)/_layout.web.tsx`). */
+  webRail: {
+    nav: 'Navigation principale',
+    home: 'SimuFlow, retour à la liste des process',
+    new: 'Nouveau',
+    newHint: 'Importer un fichier, scanner ou partir de zéro',
+  },
+
   /** Titres des écrans, dans la barre du haut. */
   titles: {
     signIn: 'Connexion',
