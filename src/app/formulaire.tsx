@@ -82,6 +82,10 @@ export default function FormScreen() {
   const [unfolded, setUnfolded] = useState<'check' | 'after' | null>(null);
   const [builderError, setBuilderError] = useState<string | null>(null);
   const [hiddenWords, setHiddenWords] = useState(shown?.anonymous?.hidden.join(', ') ?? '');
+  /** Le switch : le formulaire à remplir, ou son workflow seul, à simuler sans le formulaire. */
+  const [view, setView] = useState<'form' | 'workflow'>(
+    shown?.workflow && shown.form.questions.length === 0 ? 'workflow' : 'form',
+  );
 
   // Formulaire modifié dans l'éditeur : les réponses repartent de zéro.
   const [formSeen, setFormSeen] = useState(form);
@@ -374,13 +378,37 @@ export default function FormScreen() {
         </View>
       </View>
 
+      {workflow && (
+        <View style={[styles.segmented, { backgroundColor: theme.field }]} accessibilityRole="tablist">
+          {(['form', 'workflow'] as const).map((item) => {
+            const active = (workflow ? view : 'form') === item;
+            return (
+              <Pressable
+                key={item}
+                onPress={() => setView(item)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[styles.segment, active && { backgroundColor: theme.surface }]}>
+                <ThemedText type="smallBold" style={{ color: active ? theme.text : theme.textSecondary }}>
+                  {item === 'form' ? f.viewForm : f.viewWorkflow}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+
       {(linkError || builderError) && (
         <ThemedText type="small" style={{ color: theme.danger }} accessibilityRole="alert">
           {linkError ?? builderError}
         </ThemedText>
       )}
 
-      {hidden > 0 && (
+      {workflow && view === 'workflow' && shown && (
+        <WorkflowParts workflow={workflow} run={(index) => processForForm({ ...shown, workflow }, index)} />
+      )}
+
+      {hidden > 0 && (!workflow || view === 'form') && (
         <View style={styles.hiddenLine}>
           <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
             {f.willAppear(hidden, count(hidden, t.words.question))}
@@ -522,6 +550,7 @@ export default function FormScreen() {
         </MoreRow>
       </FormMoreSheet>
 
+      {(!workflow || view === 'form') && (
       <View
         onLayout={(event) => (cardTop.current = event.nativeEvent.layout.y)}
         style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -576,6 +605,7 @@ export default function FormScreen() {
           </View>
         )}
       </View>
+      )}
     </ScrollView>
   );
 }
@@ -694,6 +724,61 @@ function ToolButton({
         {label}
       </ThemedText>
     </PressableScale>
+  );
+}
+
+/**
+ * Le workflow seul (switch « Workflow ») : chaque situation ou page se simule
+ * tout de suite, sans remplir le formulaire.
+ */
+function WorkflowParts({ workflow, run }: { workflow: LinkedWorkflow; run: (index: number | null) => Process | null }) {
+  const theme = useTheme();
+  const t = useT();
+  const f = t.form;
+  const parts: { index: number | null; title: string; detail: string }[] =
+    workflow.kind === 'situations'
+      ? workflow.situations.map((situation, index) => ({
+          index,
+          title: situationName(situation),
+          detail: situationMeta(situation, t),
+        }))
+      : (workflow.pages ?? [workflow.process]).map((page, index) => ({
+          index: workflow.pages ? index : null,
+          title: workflow.pages ? pageLabel(page.name) : page.name,
+          detail: t.format.count(page.steps.filter((step) => step.kind === 'task').length, t.words.step),
+        }));
+  const simulate = (index: number | null) => {
+    const process = run(index);
+    if (process) router.push({ pathname: '/simulation/[id]', params: { id: process.id } });
+  };
+  return (
+    <View style={styles.section}>
+      <ThemedText type="small" themeColor="textSecondary">
+        {f.workflowOnlyIntro}
+      </ThemedText>
+      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        {parts.map((part, position) => (
+          <Pressable
+            key={`${part.index}-${part.title}`}
+            onPress={() => simulate(part.index)}
+            accessibilityRole="button"
+            accessibilityLabel={f.simulatePart(part.title)}
+            style={[
+              styles.line,
+              styles.partRow,
+              position > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+            ]}>
+            <View style={styles.flex}>
+              <ThemedText type="smallBold">{part.title}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary">
+                {part.detail}
+              </ThemedText>
+            </View>
+            <SymbolView name={{ ios: 'play.circle.fill', android: 'play_circle' }} size={28} tintColor={theme.primary} />
+          </Pressable>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -863,4 +948,7 @@ const styles = StyleSheet.create({
   warning: { gap: Spacing.one, padding: Spacing.three, borderRadius: Radius.medium },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   italic: { fontStyle: 'italic' },
+  segmented: { flexDirection: 'row', borderRadius: Radius.medium, padding: Spacing.half },
+  segment: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.small },
+  partRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
 });

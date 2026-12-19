@@ -353,3 +353,30 @@ describe('onglets Location et Access', () => {
     expect([template.details, template.catalogs, template.availableFor]).toEqual([null, [], []]);
   });
 });
+
+describe('Fulfillment flow : lignes SLA et OLA', () => {
+  it('lit l’OLA de chaque task et le SLA du workflow', () => {
+    const template = readFormTemplate(
+      workbook(
+        sheet('Questions', [
+          ['', 'Question 1'],
+          ['Intitulé', 'Nom'],
+          ['Format', 'Texte'],
+        ]),
+        sheet('5 - Fulfillment flow', [
+          ['', 'Instructions', 'Task 1', 'Task 2'],
+          ['Task Short Description', 'Titre', 'Triage', 'Livraison'],
+          ['Assignment Group', 'Groupe', 'Groupe A', 'Groupe B'],
+          ['Sequence', 'Ordre', '1', '2'],
+          ['OLA (jours)', 'Délai de la task', '1', '2,5 JO'],
+          ['SLA (jours)', 'Délai promis', '6', ''],
+        ]),
+      ),
+    )!;
+    expect(template.tasks.map(({ n, ola }) => [n, ola])).toEqual([
+      [1, 1],
+      [2, 2.5],
+    ]);
+    expect(template.sla).toBe(6);
+  });
+});
