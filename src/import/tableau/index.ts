@@ -87,6 +87,7 @@ export {
   chosenPage,
   chosenSituation,
   findFormLink,
+  findLabelLink,
   pageLabel,
   situationOfOption,
   type ChosenPage,
