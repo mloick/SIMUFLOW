@@ -37,12 +37,13 @@ export const RAIL_SECTIONS = [
   { href: '/projets', prefixes: ['/projet'] },
   { href: '/scanner', prefixes: [] },
   { href: '/reglages', prefixes: ['/profil', '/mon-profil'] },
+  { href: '/alertes', prefixes: [] },
 ] as const;
 
 /**
  * L'entrée du menu à allumer pour un chemin : l'onglet lui-même, ou l'écran
  * ouvert depuis lui (un process ouvre « Process », un projet « Projets »…).
- * -1 quand aucune ne correspond (les alertes, par exemple).
+ * -1 quand aucune ne correspond.
  */
 export function railIndexFor(pathname: string): number {
   return RAIL_SECTIONS.findIndex(
@@ -119,14 +120,17 @@ type RailItemProps = Omit<PressableProps, 'children' | 'style' | 'ref'> & {
   label: string;
   /** Donné par `TabTrigger` d'Expo Router : l'onglet ouvert. */
   isFocused?: boolean;
+  /** Pastille avec un nombre (les alertes non lues), cachée à 0. */
+  badge?: number;
 };
 
 /** Une entrée du menu : icône et libellé. L'onglet ouvert est en couleur, sur l'indicateur. */
-export function RailItem({ icon, label, isFocused, ...props }: RailItemProps) {
+export function RailItem({ icon, label, isFocused, badge, ...props }: RailItemProps) {
   const theme = useTheme();
   const color = isFocused ? theme.link : theme.textSecondary;
   return (
     <Pressable
+      accessibilityLabel={badge ? `${label}, ${badge}` : undefined}
       {...props}
       accessibilityRole="tab"
       accessibilityState={{ selected: !!isFocused }}
@@ -139,6 +143,49 @@ export function RailItem({ icon, label, isFocused, ...props }: RailItemProps) {
       <ThemedText type="smallBold" style={{ color: isFocused ? theme.text : theme.textSecondary }}>
         {label}
       </ThemedText>
+      {!!badge && (
+        <View style={[styles.badge, { backgroundColor: theme.danger }]}>
+          <ThemedText type="smallBold" style={[styles.badgeText, { color: theme.background }]}>
+            {badge > 99 ? '99+' : badge}
+          </ThemedText>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** « Rechercher », avec le raccourci clavier : ouvre la palette de commandes. */
+export function RailSearchButton({
+  label,
+  shortcut,
+  onPress,
+}: {
+  label: string;
+  shortcut: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={shortcut}
+      style={(state) => [
+        styles.search,
+        { backgroundColor: theme.background, borderColor: theme.border },
+        (state as WebPressState).hovered && { borderColor: theme.fieldBorder },
+        state.pressed && styles.pressed,
+      ]}>
+      <SymbolView name={{ ios: 'magnifyingglass', android: 'search' }} size={18} tintColor={theme.textSecondary} />
+      <ThemedText type="small" themeColor="textSecondary" style={styles.searchLabel}>
+        {label}
+      </ThemedText>
+      <View style={[styles.kbd, { borderColor: theme.border, backgroundColor: theme.surface }]}>
+        <ThemedText type="smallBold" themeColor="textSecondary" style={styles.kbdText}>
+          {shortcut}
+        </ThemedText>
+      </View>
     </Pressable>
   );
 }
@@ -211,6 +258,29 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     zIndex: 1,
   },
+  badge: {
+    marginLeft: 'auto',
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 6,
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 12, lineHeight: 16, textAlign: 'center' },
+  search: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    height: 40,
+    paddingLeft: Spacing.three - 2,
+    paddingRight: Spacing.one + 2,
+    marginBottom: Spacing.three,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  searchLabel: { flex: 1 },
+  kbd: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
+  kbdText: { fontSize: 11, lineHeight: 16 },
   indicator: {
     position: 'absolute',
     left: 0,

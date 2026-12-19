@@ -29,6 +29,32 @@ export const en: Messages = {
     home: 'SimuFlow, back to the process list',
     new: 'New',
     newHint: 'Import a file, scan or start from scratch',
+    search: 'Search',
+    shortcut: 'Ctrl K',
+    alerts: 'Alerts',
+  },
+
+  webPalette: {
+    title: 'Search or run an action',
+    placeholder: 'A process, a project, an action…',
+    actions: 'Actions',
+    processes: 'Processes',
+    projects: 'Projects',
+    empty: 'No results',
+    hint: '↑ ↓ to choose, Enter to open, Esc to close',
+    close: 'Close',
+    newProcess: 'Import a process',
+    newProject: 'New project',
+    scanner: 'Scan a table',
+    projectsTab: 'See the projects',
+    alerts: 'See the alerts',
+    settings: 'Open the settings',
+    profile: 'My profile',
+  },
+
+  webDrop: {
+    title: 'Drop the file to import it',
+    hint: 'draw.io, BPMN, Visio, Excel, CSV, JSON or text. Two files: a form and its workflow.',
   },
 
   titles: {

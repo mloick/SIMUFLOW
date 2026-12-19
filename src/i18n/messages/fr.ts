@@ -34,6 +34,34 @@ export const fr = {
     home: 'SimuFlow, retour à la liste des process',
     new: 'Nouveau',
     newHint: 'Importer un fichier, scanner ou partir de zéro',
+    search: 'Rechercher',
+    shortcut: 'Ctrl K',
+    alerts: 'Alertes',
+  },
+
+  /** Palette de commandes de la version web (Ctrl K ou ⌘ K). */
+  webPalette: {
+    title: 'Rechercher ou lancer une action',
+    placeholder: 'Un process, un projet, une action…',
+    actions: 'Actions',
+    processes: 'Process',
+    projects: 'Projets',
+    empty: 'Aucun résultat',
+    hint: '↑ ↓ pour choisir, Entrée pour ouvrir, Échap pour fermer',
+    close: 'Fermer',
+    newProcess: 'Importer un process',
+    newProject: 'Nouveau projet',
+    scanner: 'Scanner un tableau',
+    projectsTab: 'Voir les projets',
+    alerts: 'Voir les alertes',
+    settings: 'Ouvrir les réglages',
+    profile: 'Mon profil',
+  },
+
+  /** Dépôt d'un fichier sur la fenêtre, version web. */
+  webDrop: {
+    title: 'Déposez le fichier pour l’importer',
+    hint: 'draw.io, BPMN, Visio, Excel, CSV, JSON ou texte. Deux fichiers : un formulaire et son workflow.',
   },
 
   /** Titres des écrans, dans la barre du haut. */

@@ -617,6 +617,12 @@ Les routes sont typées (`typedRoutes`) : un lien vers un écran qui n'existe pa
 
 ![Éditeur de formulaire de la version web](captures/etape-w5-editeur-formulaire-web.png)
 
+**Ctrl K, dépôt de fichier, alertes** (refonte web, étape 6, `src/components/command-palette.tsx`, `src/data/dropped-files.ts`, `web-shell.web.tsx`). Sur les écrans de l'app (pas sur les liens de consultation ni la connexion), `WebShell` écoute Ctrl K (⌘ K sur Mac) et ouvre `CommandPalette` ; le menu a aussi un bouton « Rechercher » (`RailSearchButton`) avec le raccourci. La palette (une `Modal`) liste les actions (importer, nouveau projet, scanner, projets, alertes, réglages, profil), les process (les miens, les exemples et ceux partagés avec moi, avec le nom de qui les a partagés) et les projets ; `paletteResults` garde les entrées qui contiennent tous les mots tapés, sans majuscules ni accents (`normalize`), six au plus par groupe. Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer. Glisser un fichier sur la fenêtre affiche un voile (`DropOverlay`) ; au dépôt, les fichiers (deux au plus) passent par `dropFiles` sous la forme du sélecteur de fichiers (`assetFromFile`), et l'écran d'import s'ouvre s'il ne l'est pas. `import.tsx` les reçoit avec `useDroppedFiles` et choisit la source d'après l'extension (`kindOfDroppedFile` ; deux fichiers = un formulaire et son workflow), puis les lit comme un fichier choisi (`openAssets`, partagé avec `pick`). Sur le téléphone, rien ne dépose de fichier : la liste reste vide et l'import ne change pas. Le menu a une cinquième entrée, Alertes (`/alertes`), avec le nombre d'alertes du partage non lues (`useShareAlerts`). Textes : `t.webRail`, `t.webPalette`, `t.webDrop`. Test : `src/components/__tests__/palette-web.test.tsx`.
+
+![Palette de commandes de la version web](captures/etape-w6-palette-web.png)
+
+![Dépôt d'un fichier sur la fenêtre](captures/etape-w6-depot-fichier-web.png)
+
 Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
 
 </details>
