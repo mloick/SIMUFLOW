@@ -12,6 +12,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SplashOverlay } from '@/components/splash-overlay';
+import { WebShell } from '@/components/web-shell';
 import { FontFaces, type ThemeColors } from '@/constants/theme';
 import { useCloudSync } from '@/data/cloud-sync';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -75,44 +76,49 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <ThemeProvider value={navigationTheme(scheme, colors)}>
         <SplashOverlay />
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="connexion"
-            options={{ title: t.titles.signIn, headerShown: false, presentation: 'fullScreenModal' }}
-          />
-          <Stack.Screen name="profil" options={{ title: t.titles.profile }} />
-          <Stack.Screen name="mon-profil" options={{ title: t.titles.myProfile, presentation: 'modal' }} />
-          <Stack.Screen
-            name="bienvenue"
-            options={{
-              headerShown: false,
-              presentation: 'fullScreenModal',
-              gestureEnabled: false,
-            }}
-          />
-          <Stack.Screen name="nouveau-mot-de-passe" options={{ title: t.titles.newPassword }} />
-          <Stack.Screen name="process/[id]" options={{ title: t.titles.process }} />
-          <Stack.Screen name="process/modifier/[id]" options={{ title: t.titles.edit }} />
-          <Stack.Screen name="simulation/[id]" options={{ title: t.titles.simulation }} />
-          <Stack.Screen name="suivi/[id]" options={{ title: t.titles.tracking }} />
-          <Stack.Screen name="import" options={{ title: t.titles.import, presentation: 'modal' }} />
-          <Stack.Screen name="formulaire" options={{ title: t.titles.form, presentation: 'modal' }} />
-          <Stack.Screen name="formulaire-modifier" options={{ title: t.titles.editForm, presentation: 'modal' }} />
-          <Stack.Screen name="export/[id]" options={{ title: t.titles.export, presentation: 'modal' }} />
-          <Stack.Screen name="partage/[id]" options={{ title: t.titles.share, presentation: 'modal' }} />
-          <Stack.Screen name="ma-partie/[id]" options={{ title: t.titles.myPart }} />
-          <Stack.Screen name="validation/[id]" options={{ title: t.titles.validation }} />
-          <Stack.Screen name="alertes" options={{ title: t.titles.alerts }} />
-          <Stack.Screen name="projet/[id]" options={{ title: t.titles.project }} />
-          <Stack.Screen name="projet/tableau/[id]" options={{ title: t.titles.dashboard }} />
-          <Stack.Screen name="projet/nouveau" options={{ title: t.titles.newProject, presentation: 'modal' }} />
-          <Stack.Screen name="projet/ajouter/[id]" options={{ title: t.titles.addToProject, presentation: 'modal' }} />
-          <Stack.Screen name="projet/ranger/[id]" options={{ title: t.titles.pickProject, presentation: 'modal' }} />
-          <Stack.Screen name="lien/[token]" options={{ title: t.titles.link }} />
-          <Stack.Screen name="voir/[token]" options={{ title: t.titles.view }} />
-          <Stack.Screen name="partager-lien" options={{ title: t.titles.shareLink, presentation: 'modal' }} />
-        </Stack>
+        <WebShell>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="connexion"
+              options={{ title: t.titles.signIn, headerShown: false, presentation: 'fullScreenModal' }}
+            />
+            <Stack.Screen name="profil" options={{ title: t.titles.profile }} />
+            <Stack.Screen name="mon-profil" options={{ title: t.titles.myProfile, presentation: 'modal' }} />
+            <Stack.Screen
+              name="bienvenue"
+              options={{
+                headerShown: false,
+                presentation: 'fullScreenModal',
+                gestureEnabled: false,
+              }}
+            />
+            <Stack.Screen name="nouveau-mot-de-passe" options={{ title: t.titles.newPassword }} />
+            <Stack.Screen name="process/[id]" options={{ title: t.titles.process }} />
+            <Stack.Screen name="process/modifier/[id]" options={{ title: t.titles.edit }} />
+            <Stack.Screen name="simulation/[id]" options={{ title: t.titles.simulation }} />
+            <Stack.Screen name="suivi/[id]" options={{ title: t.titles.tracking }} />
+            <Stack.Screen name="import" options={{ title: t.titles.import, presentation: 'modal' }} />
+            <Stack.Screen name="formulaire" options={{ title: t.titles.form, presentation: 'modal' }} />
+            <Stack.Screen name="formulaire-modifier" options={{ title: t.titles.editForm, presentation: 'modal' }} />
+            <Stack.Screen name="export/[id]" options={{ title: t.titles.export, presentation: 'modal' }} />
+            <Stack.Screen name="partage/[id]" options={{ title: t.titles.share, presentation: 'modal' }} />
+            <Stack.Screen name="ma-partie/[id]" options={{ title: t.titles.myPart }} />
+            <Stack.Screen name="validation/[id]" options={{ title: t.titles.validation }} />
+            <Stack.Screen name="alertes" options={{ title: t.titles.alerts }} />
+            <Stack.Screen name="projet/[id]" options={{ title: t.titles.project }} />
+            <Stack.Screen name="projet/tableau/[id]" options={{ title: t.titles.dashboard }} />
+            <Stack.Screen name="projet/nouveau" options={{ title: t.titles.newProject, presentation: 'modal' }} />
+            <Stack.Screen
+              name="projet/ajouter/[id]"
+              options={{ title: t.titles.addToProject, presentation: 'modal' }}
+            />
+            <Stack.Screen name="projet/ranger/[id]" options={{ title: t.titles.pickProject, presentation: 'modal' }} />
+            <Stack.Screen name="lien/[token]" options={{ title: t.titles.link }} />
+            <Stack.Screen name="voir/[token]" options={{ title: t.titles.view }} />
+            <Stack.Screen name="partager-lien" options={{ title: t.titles.shareLink, presentation: 'modal' }} />
+          </Stack>
+        </WebShell>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

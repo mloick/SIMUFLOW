@@ -17,6 +17,51 @@ import { useTheme } from '@/hooks/use-theme';
 /** Largeur d'écran (points) à partir de laquelle le web affiche le menu latéral au lieu de la barre du bas. */
 export const WIDE_SCREEN_MIN = 900;
 
+/** Les entrées du menu, dans l'ordre : chacune avec les débuts de chemin qui l'allument. */
+export const RAIL_SECTIONS = [
+  {
+    href: '/',
+    prefixes: [
+      '/process',
+      '/simulation',
+      '/suivi',
+      '/export',
+      '/partage',
+      '/validation',
+      '/ma-partie',
+      '/import',
+      '/formulaire',
+      '/partager-lien',
+    ],
+  },
+  { href: '/projets', prefixes: ['/projet'] },
+  { href: '/scanner', prefixes: [] },
+  { href: '/reglages', prefixes: ['/profil', '/mon-profil'] },
+] as const;
+
+/**
+ * L'entrée du menu à allumer pour un chemin : l'onglet lui-même, ou l'écran
+ * ouvert depuis lui (un process ouvre « Process », un projet « Projets »…).
+ * -1 quand aucune ne correspond (les alertes, par exemple).
+ */
+export function railIndexFor(pathname: string): number {
+  return RAIL_SECTIONS.findIndex(
+    (section) =>
+      pathname === section.href ||
+      section.prefixes.some(
+        (prefix) => pathname === prefix || pathname.startsWith(prefix + '/') || pathname.startsWith(prefix + '-'),
+      ),
+  );
+}
+
+/** Chemins sans menu : les pages ouvertes par quelqu'un qui n'utilise pas l'app, et l'entrée dans l'app. */
+const NO_RAIL_PREFIXES = ['/lien', '/voir', '/connexion', '/bienvenue', '/nouveau-mot-de-passe'];
+
+/** Faut-il afficher le menu latéral sur ce chemin ? */
+export function railShownFor(pathname: string): boolean {
+  return !NO_RAIL_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
+}
+
 /** Hauteur d'une entrée du menu : l'indicateur glisse de cette hauteur par entrée. */
 export const RAIL_ITEM_HEIGHT = 48;
 
@@ -168,8 +213,8 @@ const styles = StyleSheet.create({
   },
   indicator: {
     position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
+    left: 0,
+    right: 0,
     top: 0,
     height: RAIL_ITEM_HEIGHT,
     borderRadius: 14,
