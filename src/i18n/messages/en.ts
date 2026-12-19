@@ -24,6 +24,13 @@ export const en: Messages = {
 
   tabs: { process: 'Processes', scanner: 'Scanner', projects: 'Projects', settings: 'Settings' },
 
+  webRail: {
+    nav: 'Main navigation',
+    home: 'SimuFlow, back to the process list',
+    new: 'New',
+    newHint: 'Import a file, scan or start from scratch',
+  },
+
   titles: {
     signIn: 'Sign in',
     myProfile: 'My profile',
