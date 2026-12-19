@@ -290,7 +290,7 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .logo-tile{transition:transform .3s}
 .sfw .brand:focus-visible{outline:3px solid #0077bb;outline-offset:2px}
 /* Ajouts à la maquette : emplacement des écrans de l'app, fichier caché, thème sombre. */
-.sfw .slot{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0;border-radius:24px}
+.sfw .slot{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0}
 .sfw .slot>*{flex:1;min-height:0}
 .sfw .hidden-input{display:none}
 .sfw .menu-new{position:absolute;z-index:21;left:280px;top:96px;width:300px;border-radius:22px;padding:8px;display:flex;flex-direction:column;animation:enter .35s cubic-bezier(.2,.8,.2,1)}
@@ -356,3 +356,6 @@ to{clip-path:inset(0 0 0 0)}
 .sfw.dark .tind{background:rgba(255,255,255,.1)}
 .sfw.dark .ln{border-color:rgba(255,255,255,.08)}
 @media (max-width:1180px){.sfw .ws-grid,.sfw .ws-grid.sim{grid-template-columns:minmax(0,1fr)}}
+.sfw .proj-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media (max-width:1180px){.sfw .proj-grid{grid-template-columns:minmax(0,1fr)}}
+.sfw.dark .card[style*="#fff"]{background:rgba(255,255,255,.08)!important}
