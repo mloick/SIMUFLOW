@@ -18,7 +18,7 @@ export const RECOVERY_PATH = 'nouveau-mot-de-passe';
  * Sur le téléphone : simuflow://nouveau-mot-de-passe. Sur le web : l'adresse du site
  * avec son sous-dossier (https://mloick.github.io/SIMUFLOW/app/nouveau-mot-de-passe).
  */
-function recoveryUrl(): string {
+export function recoveryUrl(): string {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     return recoveryWebUrl(window.location.origin, Constants.expoConfig?.experiments?.baseUrl, RECOVERY_PATH);
   }
