@@ -12,7 +12,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SplashOverlay } from '@/components/splash-overlay';
-import { WebShell } from '@/components/web-shell';
+import { useScreenBackground, WebShell } from '@/components/web-shell';
 import { FontFaces, type ThemeColors } from '@/constants/theme';
 import { useCloudSync } from '@/data/cloud-sync';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -30,7 +30,7 @@ SplashScreen.preventAutoHideAsync();
 configureNotifications();
 
 /** Thème de navigation (en-têtes, fonds) construit à partir de la palette et de la police SimuFlow. */
-function navigationTheme(scheme: 'light' | 'dark', colors: ThemeColors) {
+function navigationTheme(scheme: 'light' | 'dark', colors: ThemeColors, background: string) {
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   return {
     ...base,
@@ -43,7 +43,7 @@ function navigationTheme(scheme: 'light' | 'dark', colors: ThemeColors) {
     colors: {
       ...base.colors,
       primary: colors.link,
-      background: colors.background,
+      background,
       card: colors.surface,
       text: colors.text,
       border: colors.border,
@@ -55,6 +55,8 @@ export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const colors = useTheme();
   const t = useT();
+  // Version web sur grand écran : écrans transparents sur le fond Océan. Téléphone : rien ne change.
+  const screenBackground = useScreenBackground(colors.background);
   // Police Plus Jakarta Sans : l'écran de démarrage reste affiché le temps de la charger.
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
@@ -74,7 +76,7 @@ export default function RootLayout() {
   return (
     // Racine des gestes (pincer et glisser sur le schéma).
     <GestureHandlerRootView style={styles.root}>
-      <ThemeProvider value={navigationTheme(scheme, colors)}>
+      <ThemeProvider value={navigationTheme(scheme, colors, screenBackground)}>
         <SplashOverlay />
         <WebShell>
           <Stack>
@@ -94,6 +96,8 @@ export default function RootLayout() {
               }}
             />
             <Stack.Screen name="nouveau-mot-de-passe" options={{ title: t.titles.newPassword }} />
+            <Stack.Screen name="process/index" options={{ title: t.titles.process, headerShown: false }} />
+            <Stack.Screen name="formulaires" options={{ title: t.titles.forms, headerShown: false }} />
             <Stack.Screen name="process/[id]" options={{ title: t.titles.process }} />
             <Stack.Screen name="process/modifier/[id]" options={{ title: t.titles.edit }} />
             <Stack.Screen name="simulation/[id]" options={{ title: t.titles.simulation }} />

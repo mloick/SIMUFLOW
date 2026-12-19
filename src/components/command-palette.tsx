@@ -56,32 +56,24 @@ export function paletteResults(query: string, entries: PaletteEntry[]): PaletteE
   });
 }
 
-export function CommandPalette({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      {visible && <PaletteBody onClose={onClose} />}
-    </Modal>
-  );
-}
-
-function PaletteBody({ onClose }: { onClose: () => void }) {
-  const theme = useTheme();
+/** Tout ce que la palette sait ouvrir : les actions, puis les process (les miens et ceux partagés avec moi), puis les projets. */
+export function usePaletteEntries(): PaletteEntry[] {
   const t = useT();
   const p = t.webPalette;
   const list = useProcessList();
   const shared = useSharedProcesses();
   const projects = useAllProjects();
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(0);
 
-  const entries = useMemo<PaletteEntry[]>(() => {
+  return useMemo<PaletteEntry[]>(() => {
     const processes = list.status === 'ready' ? list.processes : NO_PROCESSES;
     const sharedReady = list.status === 'ready' ? shared : NO_SHARED;
     const actions: PaletteEntry[] = [
       { key: 'a-import', group: 'actions', label: p.newProcess, icon: 'add', href: '/import' },
       { key: 'a-project', group: 'actions', label: p.newProject, icon: 'create_new_folder', href: '/projet/nouveau' },
       { key: 'a-scanner', group: 'actions', label: p.scanner, icon: 'document_scanner', href: '/scanner' },
+      { key: 'a-dashboard', group: 'actions', label: p.dashboard, icon: 'dashboard', href: '/' },
       { key: 'a-projects', group: 'actions', label: p.projectsTab, icon: 'folder', href: '/projets' },
+      { key: 'a-forms', group: 'actions', label: p.forms, icon: 'description', href: '/formulaires' },
       { key: 'a-alerts', group: 'actions', label: p.alerts, icon: 'notifications', href: '/alertes' },
       { key: 'a-settings', group: 'actions', label: p.settings, icon: 'tune', href: '/reglages' },
       { key: 'a-profile', group: 'actions', label: p.profile, icon: 'person', href: '/mon-profil' },
@@ -107,6 +99,23 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     }));
     return [...actions, ...processEntries, ...projectEntries];
   }, [list, shared, projects, p]);
+}
+
+export function CommandPalette({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {visible && <PaletteBody onClose={onClose} />}
+    </Modal>
+  );
+}
+
+function PaletteBody({ onClose }: { onClose: () => void }) {
+  const theme = useTheme();
+  const t = useT();
+  const p = t.webPalette;
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(0);
+  const entries = usePaletteEntries();
 
   const results = useMemo(() => paletteResults(query, entries), [query, entries]);
   const current = Math.min(selected, Math.max(results.length - 1, 0));
