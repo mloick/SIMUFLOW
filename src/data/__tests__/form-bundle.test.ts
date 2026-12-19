@@ -1,6 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { readFormBundle } from '@/data/form-chain';
+import { processForForm, readFormBundle, syncShownWorkflowEdits } from '@/data/form-chain';
+import { getSavedForm, getShownForm, saveForm, showForm } from '@/data/form-store';
+import { getProcess, updateImportedProcess } from '@/data/process-store';
 
 jest.mock('@/data/tracking-store', () => ({ saveTracking: () => undefined }));
 jest.mock('@/data/saved-file', () => ({ readSaved: () => null, writeSaved: () => undefined }));
@@ -47,5 +49,27 @@ describe('readFormBundle', () => {
 
   it('refuse des fichiers sans template de formulaire', async () => {
     await expect(readFormBundle([file('workflow-sla-ola.xlsx')])).rejects.toThrow('template de formulaire');
+  });
+});
+
+describe('syncShownWorkflowEdits', () => {
+  it('garde dans le formulaire le workflow corrigé pendant la simulation', async () => {
+    const bundle = await readFormBundle([file('template-formulaire.xlsx')]);
+    const savedId = saveForm(bundle.form, bundle.source, bundle.workflow);
+    showForm(bundle.form, { source: bundle.source, workflow: bundle.workflow, savedId });
+    const shown = getShownForm()!;
+    const process = processForForm(shown, null)!;
+    // Rien de corrigé : rien ne change.
+    syncShownWorkflowEdits();
+    expect(getShownForm()!.workflow).toBe(shown.workflow);
+
+    updateImportedProcess({ ...process, steps: process.steps.map((step, index) => (index === 1 ? { ...step, title: 'Ticket créé' } : step)) });
+    syncShownWorkflowEdits();
+    const workflow = getShownForm()!.workflow;
+    expect(workflow?.kind === 'process' && workflow.process.steps[1].title).toBe('Ticket créé');
+    // Le formulaire gardé est mis à jour, avec l'identifiant d'origine du workflow.
+    const saved = getSavedForm(savedId)!.workflow;
+    expect(saved?.kind === 'process' && saved.process.steps[1].title).toBe('Ticket créé');
+    expect(saved?.kind === 'process' && saved.process.id).not.toBe(getProcess(process.id)?.id);
   });
 });

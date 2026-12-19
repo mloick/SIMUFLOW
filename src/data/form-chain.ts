@@ -24,7 +24,7 @@ import {
 import { completeStep, startTracking } from '@/tracking/tracking';
 import { readPickedBytes, readPickedFile } from '@/utils/read-file';
 
-import type { LinkedWorkflow, ShownForm } from './form-store';
+import { getShownForm, setShownWorkflow, type LinkedWorkflow, type ShownForm } from './form-store';
 import { addImportedProcess, getProcess } from './process-store';
 import { applyReadingRules, getLearnedHeaders } from './rules-store';
 import { saveTracking } from './tracking-store';
@@ -46,6 +46,21 @@ export function processForForm(shown: ShownForm, index: number | null): Process 
   if (existing) return existing;
   addImportedProcess(process);
   return process;
+}
+
+/**
+ * Le workflow du formulaire affiché reprend les corrections faites dans
+ * l'éditeur pendant la simulation (« Modifier le workflow ») : « Garder ce
+ * formulaire » les garde, et un formulaire déjà gardé est mis à jour. Seul un
+ * workflow « process » est concerné : une situation SLA / OLA corrigée reste
+ * corrigée le temps de la session, sans changer le classeur lié.
+ */
+export function syncShownWorkflowEdits() {
+  const shown = getShownForm();
+  if (shown?.workflow?.kind !== 'process') return;
+  const edited = getProcess(`${shown.key}-process`);
+  if (!edited?.editedAt || edited.editedAt === shown.workflow.process.editedAt) return;
+  setShownWorkflow({ ...shown.workflow, process: { ...edited, id: shown.workflow.process.id } });
 }
 
 /**

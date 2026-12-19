@@ -464,6 +464,7 @@ export const frScreens = {
     nothingText: 'Ce process n’a pas d’étape de départ. Ajoutez-en une dans le schéma, puis importez-le à nouveau.',
     backToDetail: 'Revenir au détail',
     export: 'Exporter le schéma',
+    edit: 'Modifier le workflow',
     announce: (kind: string, title: string): string => `${kind} : ${title}`,
     allLabel: (families: string, isolated: string | null): string =>
       `Schéma complet : ${families} de chemins, chacune d’une couleur${isolated ? `. Famille isolée : ${isolated}` : ''}.`,

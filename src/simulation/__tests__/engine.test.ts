@@ -32,6 +32,38 @@ describe('simulation pas à pas', () => {
     expect(s.step(state, 'inconnu')).toBe(state);
   });
 
+  it('reprend au même endroit sur le process corrigé, avec la nouvelle étape et son délai', () => {
+    let state = sim().start();
+    state = sim().step(state, 'l1');
+    state = sim().step(state, 'l2');
+    // Corrigé pendant la simulation : une étape « Vérifier le budget » (3 jours) entre la validation et la commande.
+    const corrected = {
+      ...demandeMateriel,
+      steps: [...demandeMateriel.steps, { id: 'budget', kind: 'task' as const, title: 'Vérifier le budget', duration: 3 }],
+      links: [
+        ...demandeMateriel.links.filter((link) => link.id !== 'l4'),
+        { id: 'l7', from: 'commande', to: 'budget' },
+        { id: 'l8', from: 'budget', to: 'livraison' },
+      ],
+    };
+    const next = createSimulation(corrected);
+    const resumed = next.resume(state);
+    expect(next.current(resumed)?.id).toBe('commande');
+    expect(next.choices(resumed).map((link) => link.to)).toEqual(['budget']);
+    expect(next.current(next.step(resumed, 'l7'))?.title).toBe('Vérifier le budget');
+  });
+
+  it('repart du départ quand l’étape de départ a disparu', () => {
+    const state = sim().step(sim().start(), 'l1');
+    const other = createSimulation({
+      ...demandeMateriel,
+      steps: demandeMateriel.steps.map((step) => (step.id === 'demande' ? { ...step, id: 'nouvelle-demande' } : step)),
+      links: demandeMateriel.links.map((link) => (link.from === 'demande' ? { ...link, from: 'nouvelle-demande' } : link)),
+    });
+    const resumed = other.resume(state);
+    expect(resumed.trail.map((item) => item.stepId)).toEqual(['nouvelle-demande']);
+  });
+
   it('revient en arrière, sans dépasser le départ', () => {
     const s = sim();
     const start = s.start();

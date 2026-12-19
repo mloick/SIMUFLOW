@@ -15,7 +15,11 @@ import { readFormTemplate, readTableFile, workbookToSituations } from '@/import/
 
 import { lireExemple } from '../../../jest/lire-exemple';
 
-jest.mock('expo-router', () => ({ router: { back: jest.fn(), push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), push: jest.fn() },
+  // Le focus n'existe pas hors navigation : l'effet tourne une fois, au montage.
+  useFocusEffect: (effect: () => void) => jest.requireActual<typeof import('react')>('react').useEffect(effect, [effect]),
+}));
 // La suite du formulaire écrit dans les process et les suivis : en mémoire pour le test.
 jest.mock('@/data/saved-file', () => ({ readSaved: () => null, writeSaved: () => {} }));
 jest.mock('@/data/tracking-store', () => ({ saveTracking: jest.fn() }));

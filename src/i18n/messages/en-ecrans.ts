@@ -441,6 +441,7 @@ export const enScreens: ScreenMessages = {
     nothingText: 'This process has no start step. Add one in the diagram, then import it again.',
     backToDetail: 'Back to the details',
     export: 'Export the diagram',
+    edit: 'Edit the workflow',
     announce: (kind: string, title: string) => `${kind}: ${title}`,
     allLabel: (families: string, isolated: string | null) =>
       `Full diagram: ${families} of paths, each with its own colour${isolated ? `. Isolated family: ${isolated}` : ''}.`,
