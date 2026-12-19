@@ -252,3 +252,31 @@ function meetingPoint(process: Process, starts: string[], origin: string): strin
   }
   return best?.id;
 }
+
+/** Fait mener une branche (un lien) à une autre étape. */
+export function retargetLink(process: Process, linkId: string, toId: string): Process {
+  if (!process.steps.some((step) => step.id === toId)) return process;
+  return { ...process, links: process.links.map((link) => (link.id === linkId ? { ...link, to: toId } : link)) };
+}
+
+/**
+ * Ajoute une décision Oui / Non juste après une étape : l'étape mène à la
+ * question ; « Non » reprend l'ancienne suite, « Oui » mène à une nouvelle
+ * étape (à renommer). Ex. : « Analyser → Résoudre » devient « Analyser →
+ * Escalader ? → Non : Résoudre / Oui : nouvelle étape ». Renvoie le process
+ * et l'identifiant de la question.
+ */
+export function addYesNoDecision(
+  process: Process,
+  afterId: string,
+  names: { question: string; yes: string; no: string; yesStep: string },
+): { process: Process; stepId: string } {
+  const { process: added, stepId } = addStepAfter(process, afterId, names.question);
+  let next = updateStep(added, stepId, { kind: 'decision' });
+  const exit = next.links.find((link) => link.from === stepId);
+  if (exit) next = renameLink(next, exit.id, names.no);
+  next = addBranch(next, stepId, names.yes);
+  const yes = next.links[next.links.length - 1];
+  next = updateStep(next, yes.to, { title: names.yesStep });
+  return { process: next, stepId };
+}

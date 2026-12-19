@@ -19,6 +19,7 @@ Une page pour se repérer vite, avant de lire le code. Le détail est dans [tech
 | Le suivi en vrai, les jours ouvrés, les rappels, le mode Délais (chronos SLA / OLA, bilan) | `src/tracking/` (`delays.ts`) et `src/notifications/` ; règles du SLA dans `src/domain/delays.ts` |
 | Les raccourcis Siri (App Intents, iOS) | `plugins/raccourcis-siri/Raccourcis.swift`, ajouté au projet iOS par `plugins/with-raccourcis-siri.js` |
 | Un formulaire et son workflow lié (lier, changer, délier) | `src/app/formulaire.tsx` (téléphone), `src/components/web/ocean-forms.tsx` (web) ; état dans `src/data/form-store.ts`, choix du fichier dans `src/components/pick-workflow.ts` |
+| Simuler sur le web (une seule carte : onglet Simuler, suivi auto, étape à corriger d'un clic) | `src/components/web/ocean-workspace.tsx` (`Simulate`, `StepPanel`), `src/components/web/ocean-diagram.tsx` ; `/simulation/[id]` y redirige |
 | Couleurs (4 palettes), police, espacements | `src/constants/theme.ts` ; palette choisie dans `src/data/palette-setting.ts` |
 | Petites fonctions (pluriel, fichiers, partage, confirmation) | `src/utils/` (`.web.ts` = version navigateur) |
 | Version web sur grand écran (cadre Océan de la maquette : menu, barre du haut, styles) | `src/components/web-shell.web.tsx`, `src/components/web/ocean.css` (sous `.sfw`, éléments du navigateur) ; écrans : `src/components/web/ocean-*.tsx` (tableau de bord, liste et espace de travail des process, projets, formulaires, éditeur de formulaire, parcours complet, lien de consultation, importer, scanner, réglages, compte, connexion) |

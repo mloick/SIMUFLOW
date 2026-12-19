@@ -153,7 +153,7 @@ function ProcessCard({ item }: { item: Item }) {
           type="button"
           className="ib play"
           aria-label={`${d.simulate} : ${process.name}`}
-          onClick={() => router.push({ pathname: '/simulation/[id]', params: { id } })}>
+          onClick={() => router.push({ pathname: '/process/[id]', params: { id, tab: 'simuler' } })}>
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8 5v14l11-7z" fill="currentColor" />
           </svg>
