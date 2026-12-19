@@ -130,6 +130,16 @@ export const enScreens: ScreenMessages = {
     issues: (n: number): string => `${n} point${n > 1 ? 's' : ''} to fix`,
   },
 
+  webProcessList: {
+    count: (n: number, shared: number): string =>
+      `${n} process${n > 1 ? 'es' : ''}${shared > 0 ? ` · ${shared} shared with you` : ''}`,
+    title: 'Processes',
+    add: 'Add a process',
+    sharedChip: 'Shared · to review',
+    empty: 'No process here. Import a diagram, a table or a photo to start.',
+    search: 'Search a process',
+  },
+
   webProcess: {
     back: 'Processes',
     steps: (n: number): string => `${n} step${n > 1 ? 's' : ''}`,

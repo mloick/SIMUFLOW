@@ -139,6 +139,16 @@ export const frScreens = {
     issues: (n: number): string => `${n} point${n > 1 ? 's' : ''} à corriger`,
   },
 
+  webProcessList: {
+    count: (n: number, shared: number): string =>
+      `${n} process${shared > 0 ? ` · ${shared} partagé${shared > 1 ? 's' : ''} avec vous` : ''}`,
+    title: 'Process',
+    add: 'Ajouter un process',
+    sharedChip: 'Partagé · à relire',
+    empty: 'Aucun process ici. Importez un schéma, un tableau ou une photo pour commencer.',
+    search: 'Rechercher un process',
+  },
+
   webProcess: {
     back: 'Process',
     steps: (n: number): string => `${n} étape${n > 1 ? 's' : ''}`,
