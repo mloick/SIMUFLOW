@@ -58,6 +58,12 @@ export const fr = {
     profile: 'Mon profil',
   },
 
+  /** Connexion, version web sur grand écran : le texte à côté du chemin en S. */
+  webSignIn: {
+    title: 'Simulez vos process avant de les lancer.',
+    text: 'Modélisez, rejouez chaque cas, puis faites valider chaque partie par son acteur. Pour toute l’équipe projet, quel que soit le secteur.',
+  },
+
   /** Dépôt d'un fichier sur la fenêtre, version web. */
   webDrop: {
     title: 'Déposez le fichier pour l’importer',

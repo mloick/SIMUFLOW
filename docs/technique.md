@@ -623,6 +623,10 @@ Les routes sont typées (`typedRoutes`) : un lien vers un écran qui n'existe pa
 
 ![Dépôt d'un fichier sur la fenêtre](captures/etape-w6-depot-fichier-web.png)
 
+**Connexion web** (refonte web, étape 7, `src/components/sign-in-hero.tsx` et `.web.tsx`). `connexion.tsx` demande `useWideSignIn()` : toujours `false` sur le téléphone (l'écran ne change pas), vrai dans le navigateur à partir de `WIDE_SCREEN_MIN`. En deux colonnes, `SignInHero` occupe la gauche : `LaunchIllustration` sans son fond (`decor={false}`), agrandie selon la largeur (×1,3 dès 1380 points, ×1,1 dès 1100, ×0,9 en dessous), deux halos de couleur, un jeton qui parcourt le chemin en S en boucle (`pointOnTrail` calcule le point du chemin à une distance donnée : trois segments droits et deux demi-cercles de rayon 52 ; Reanimated, rien avec « Réduire les animations ») et la phrase `t.webSignIn`. À droite (520 points), le logo, le bouton de fermeture et le même formulaire (connexion, création de compte, mot de passe oublié). Test : `src/components/__tests__/connexion-web.test.tsx`.
+
+![Connexion de la version web](captures/etape-w7-connexion-web.png)
+
 Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
 
 </details>
