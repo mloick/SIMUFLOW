@@ -32,7 +32,7 @@ export function formActors(form: FormTemplate, workflow: LinkedWorkflow | null):
           situation.closure.group,
         ])
       : workflow?.kind === 'process'
-        ? workflow.process.steps.map((step) => step.actor)
+        ? (workflow.pages ?? [workflow.process]).flatMap((page) => page.steps.map((step) => step.actor))
         : [];
   return distinctNames([
     form.assignmentGroup,
@@ -49,7 +49,12 @@ export function anonymizeForm(form: FormTemplate, workflow: LinkedWorkflow | nul
   const text = textAnonymizer(actors, hidden);
   const linked: LinkedWorkflow | null =
     workflow?.kind === 'process'
-      ? { kind: 'process', source: text(workflow.source), process: anonymizeProcessWith(workflow.process, text) }
+      ? {
+          kind: 'process',
+          source: text(workflow.source),
+          process: anonymizeProcessWith(workflow.process, text),
+          ...(workflow.pages ? { pages: workflow.pages.map((page) => anonymizeProcessWith(page, text)) } : {}),
+        }
       : workflow
         ? anonymizeData(workflow, text)
         : null;

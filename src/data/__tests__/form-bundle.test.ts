@@ -52,6 +52,21 @@ describe('readFormBundle', () => {
   });
 });
 
+describe('schéma de plusieurs pages lié à un formulaire', () => {
+  it('garde toutes les pages, et crée le process de la page choisie', async () => {
+    const bundle = await readFormBundle([file('template-formulaire.xlsx'), file('demandes-rh.drawio')]);
+    expect(bundle.workflow?.kind).toBe('process');
+    if (bundle.workflow?.kind !== 'process') return;
+    expect(bundle.workflow.pages?.map((page) => page.name)).toEqual(['demandes-rh · Congés', 'demandes-rh · Note de frais']);
+    showForm(bundle.form, { source: bundle.source, workflow: bundle.workflow });
+    const second = processForForm(getShownForm()!, 1)!;
+    expect(second.name).toBe('demandes-rh · Note de frais');
+    expect(second.id).toMatch(/-process-2$/);
+    // Rien de choisi : la première page.
+    expect(processForForm(getShownForm()!, null)!.name).toBe('demandes-rh · Congés');
+  });
+});
+
 describe('syncShownWorkflowEdits', () => {
   it('garde dans le formulaire le workflow corrigé pendant la simulation', async () => {
     const bundle = await readFormBundle([file('template-formulaire.xlsx')]);

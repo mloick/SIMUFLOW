@@ -30,7 +30,7 @@ import { applyReadingRules, getLearnedHeaders } from './rules-store';
 import { saveTracking } from './tracking-store';
 import { getT } from '@/i18n';
 
-/** Le process qui suit le formulaire : celui de la situation `index`, ou le process lié. Créé une seule fois. */
+/** Le process qui suit le formulaire : celui de la situation `index`, la page `index` d'un schéma, ou le process lié. Créé une seule fois. */
 export function processForForm(shown: ShownForm, index: number | null): Process | null {
   const { workflow } = shown;
   if (!workflow) return null;
@@ -40,7 +40,8 @@ export function processForForm(shown: ShownForm, index: number | null): Process 
     if (!situation) return null;
     process = situationToProcess(situation, `${shown.key}-situation-${index! + 1}`);
   } else {
-    process = { ...workflow.process, id: `${shown.key}-process` };
+    const page = workflow.pages?.[index ?? 0] ?? workflow.process;
+    process = { ...page, id: pageProcessId(shown, workflow.pages ? (index ?? 0) : null) };
   }
   const existing = getProcess(process.id);
   if (existing) return existing;
@@ -57,10 +58,28 @@ export function processForForm(shown: ShownForm, index: number | null): Process 
  */
 export function syncShownWorkflowEdits() {
   const shown = getShownForm();
-  if (shown?.workflow?.kind !== 'process') return;
-  const edited = getProcess(`${shown.key}-process`);
-  if (!edited?.editedAt || edited.editedAt === shown.workflow.process.editedAt) return;
-  setShownWorkflow({ ...shown.workflow, process: { ...edited, id: shown.workflow.process.id } });
+  const workflow = shown?.workflow;
+  if (!shown || workflow?.kind !== 'process') return;
+  const pages = workflow.pages ?? [workflow.process];
+  let changed = false;
+  const next = pages.map((page, index) => {
+    const edited = getProcess(pageProcessId(shown, workflow.pages ? index : null));
+    if (!edited?.editedAt || edited.editedAt === page.editedAt) return page;
+    changed = true;
+    return { ...edited, id: page.id };
+  });
+  if (!changed) return;
+  setShownWorkflow({ ...workflow, process: next[0], ...(workflow.pages ? { pages: next } : {}) });
+}
+
+/** Identifiant du process créé pour le formulaire affiché : une page (`index`) d'un schéma, ou le process lié. */
+function pageProcessId(shown: ShownForm, index: number | null): string {
+  return index === null ? `${shown.key}-process` : `${shown.key}-process-${index + 1}`;
+}
+
+/** Un workflow « process » d'un schéma à plusieurs pages : toutes les pages ; sinon le seul process. */
+function processWorkflow(source: string, processes: Process[]): LinkedWorkflow {
+  return { kind: 'process', source, process: processes[0], ...(processes.length > 1 ? { pages: processes } : {}) };
 }
 
 /**
@@ -85,11 +104,11 @@ export async function readWorkflowFile(asset: DocumentPickerAsset): Promise<Link
     const { situations } = workbookToSituations(workbook);
     if (situations.length > 0) return { kind: 'situations', source: asset.name, situations };
     const read = workbookToProcesses(workbook, prefix, getLearnedHeaders());
-    if (read.processes.length > 0) return { kind: 'process', source: asset.name, process: read.processes[0] };
+    if (read.processes.length > 0) return processWorkflow(asset.name, read.processes);
     throw new ImportError(getT().errors.noWorkflowInBook);
   }
   const { result } = applyReadingRules(importProcessFile(asset.name, await readPickedFile(asset), prefix));
-  return { kind: 'process', source: asset.name, process: result.processes[0] };
+  return processWorkflow(asset.name, result.processes);
 }
 
 const TABLE_NAME = /\.(xlsx|xlsm|xls|csv)$/i;

@@ -25,12 +25,17 @@ const head = (text: string) => key(text.split(':')[0] ?? text);
 
 /** Index de la situation dont le libellé correspond à ce choix, ou -1. */
 export function situationOfOption(option: string, situations: Situation[]): number {
+  return labelOfOption(option, situations.map((situation) => situation.label));
+}
+
+/** Index du libellé (situation, page d'un schéma) qui correspond à ce choix, ou -1. */
+export function labelOfOption(option: string, labels: string[]): number {
   const wanted = key(option);
   if (!wanted) return -1;
-  const exact = situations.findIndex((situation) => key(situation.label) === wanted);
+  const exact = labels.findIndex((label) => key(label) === wanted);
   if (exact >= 0) return exact;
   // « Cas 3 : Contrat » ↔ « Cas 3 », ou l'inverse.
-  return situations.findIndex((situation) => head(situation.label) === head(option));
+  return labels.findIndex((label) => head(label) === head(option));
 }
 
 export type FormLink = {
@@ -50,10 +55,15 @@ const CHOICE_TYPES: FormQuestion['type'][] = ['select', 'checkbox', 'scale'];
  * choix correspondent à une situation du workflow. `null` si aucune.
  */
 export function findFormLink(form: FormTemplate, situations: Situation[]): FormLink | null {
+  return findLabelLink(form, situations.map((situation) => situation.label));
+}
+
+/** Comme `findFormLink`, avec des libellés (les pages d'un schéma, par exemple). */
+export function findLabelLink(form: FormTemplate, labels: string[]): FormLink | null {
   let best: FormLink | null = null;
   for (const question of form.questions) {
     if (!CHOICE_TYPES.includes(question.type) || question.options.length === 0) continue;
-    const matches = question.options.map((option) => situationOfOption(option, situations));
+    const matches = question.options.map((option) => labelOfOption(option, labels));
     const linked = matches.filter((index) => index >= 0).length;
     if (linked > 0 && (!best || linked > best.linked)) best = { question, matches, linked };
   }
@@ -79,4 +89,45 @@ export function chosenSituation(form: FormTemplate, situations: Situation[], ans
     if (index >= 0) return { kind: 'situation', index, option };
   }
   return { kind: 'unmatched', option: options[0] };
+}
+
+/** Le nom d'une page d'un schéma : « Fichier · Page » → « Page ». */
+export function pageLabel(processName: string): string {
+  const parts = processName.split(' · ');
+  return parts.length > 1 ? parts.slice(1).join(' · ') : processName;
+}
+
+export type ChosenPage =
+  | { index: number; by: 'answer'; option: string }
+  | { index: number; by: 'name' | 'first' }
+  | { index: null; by: 'unanswered' }
+  | { index: null; by: 'unmatched'; option: string };
+
+/**
+ * La page d'un schéma à plusieurs pages (un process par page) qui suit le
+ * formulaire : celle que désigne la réponse à la question dont les choix sont
+ * les pages ; sans une telle question, celle dont le nom figure dans le nom ou
+ * la description du formulaire (« Pièce(s) manquante(s) – Signaler un
+ * problème » → page « Pièce(s) manquante(s) ») ; sinon la première.
+ */
+export function chosenPage(form: FormTemplate, labels: string[], answers: FormAnswers): ChosenPage {
+  if (labels.length < 2) return { index: 0, by: 'first' };
+  const link = findLabelLink(form, labels);
+  if (link) {
+    const answer = answers[link.question.n];
+    const given = (typeof answer === 'string' ? [answer] : Array.isArray(answer) ? answer : []).filter((value) => value.trim());
+    if (given.length === 0) return { index: null, by: 'unanswered' };
+    for (const option of given) {
+      const index = labelOfOption(option, labels);
+      if (index >= 0) return { index, by: 'answer', option };
+    }
+    return { index: null, by: 'unmatched', option: given[0] };
+  }
+  const title = ` ${key([form.name, form.description].filter(Boolean).join(' '))} `;
+  let best = -1;
+  labels.forEach((label, index) => {
+    const wanted = key(label);
+    if (wanted.length >= 3 && title.includes(` ${wanted} `) && (best < 0 || wanted.length > key(labels[best]).length)) best = index;
+  });
+  return best >= 0 ? { index: best, by: 'name' } : { index: 0, by: 'first' };
 }

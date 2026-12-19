@@ -395,7 +395,7 @@ const G=[
    {t:'Tap “New”',d:'The button is at the bottom of the Processes screen.',img:'accueil'},
    {t:'Choose the source',d:'Eight tiles: draw.io, BPMN, Visio, Spreadsheet (Excel or CSV), form, scanner, text, JSON. Each one explains what it expects.',img:'sources'},
    {t:'Check the preview, then import',d:'The app shows what it has read: steps, actors, problems. Tap “Import”, or “Import and fix” to open the editor straight away.',img:'apercu'}
-  ],tip:'A step with several named arrows leaving it is a decision, even when drawn as a rectangle. Actors come from the swimlanes, a colour legend or the text of the steps.'},
+  ],tip:'A step with several named arrows leaving it is a decision, even when drawn as a rectangle. Actors come from the swimlanes, a colour legend or the text of the steps. A small “SLA 6 BD” badge gives the process SLA; an “OLA 2: 3 BD” badge gives its time to task 2 (or to the nearest step).'},
  {id:'importer-texte',ch:'ajouter',title:'Write a process as text',short:'No diagram? One line per step is enough.',
   intro:'Choose the “Text” tile, paste your process, then “Read the text”.',
   steps:[
@@ -524,7 +524,7 @@ const G=[
    {t:'See the form',d:'It is shown as the requester will see it, and can really be filled in: conditional questions appear depending on the answers.',img:'formulaire'},
    {t:'The form’s tools',d:'Under the title, chips sum it up: number of questions, linked workflow, points to check in orange, “Simulation” (nothing is sent). “Edit” opens the editor, “Share” creates a link. “More” holds the rest: the linked workflow (“Link”, “Change”), the points to check in the template, what happens after sending (ticket and tasks), “Anonymise the form”, the Catalog Builder sheet and “Keep this form”. Tap a row to unfold it.',img:'formulaire-plus'},
    {t:'Submit to check',d:'Submitting checks the required answers and the formats, then shows the summary. Nothing is sent.',img:'formulaire-recap'}
-  ],tip:'If the template fills in its “Fulfillment flow” sheet, its tasks straight away become the form’s workflow: after sending, the request follows them in order. Once linked to a workflow with situations (“More”, then “Link”), the answer chooses the situation to simulate or track.'},
+  ],tip:'If the template fills in its “Fulfillment flow” sheet, its tasks straight away become the form’s workflow: after sending, the request follows them in order. Once linked to a workflow with situations (“More”, then “Link”), the answer chooses the situation to simulate or track. With a draw.io of several pages, the answer that bears a page’s name opens that page; otherwise the page whose name is in the form’s name, otherwise the first one. “Request ready” says which page is followed.'},
  {id:'corriger-formulaire',ch:'confort',title:'Correct an imported form',short:'Show a question for one answer, add a text with a link.',
   intro:'A template is often filled in by hand: some conditions are missing or wrong. You can correct everything in the app, without touching the file.',
   steps:[

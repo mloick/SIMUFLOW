@@ -161,3 +161,47 @@ describe('actorFromText', () => {
     expect(actorFromText('Valider la demande\n2 JO')).toBeUndefined();
   });
 });
+
+describe('pastilles SLA et OLA posées à côté du schéma', () => {
+  const cell = (id: string, value: string, x: number, y: number, style = 'rounded=1;') =>
+    `<mxCell id="${id}" value="${value}" style="${style}" vertex="1" parent="1"><mxGeometry x="${x}" y="${y}" width="120" height="40" as="geometry"/></mxCell>`;
+  const edge = (id: string, from: string, to: string) =>
+    `<mxCell id="${id}" edge="1" source="${from}" target="${to}" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>`;
+  const page = (name: string, extra: string) => `<diagram name="${name}"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+    ${cell('debut', 'Demande reçue', 0, 0, 'ellipse;')}
+    ${cell('t1', 'Task 1 créée', 0, 100)}
+    ${cell('ola1', 'Réponse dans l’OLA 1 (5 JO) ?', 0, 200, 'rhombus;')}
+    ${cell('t2', 'Task 2 créée', 0, 300)}
+    ${cell('fin', 'Ticket clôturé', 0, 400, 'ellipse;')}
+    ${edge('e1', 'debut', 't1')}${edge('e2', 't1', 'ola1')}${edge('e3', 'ola1', 't2')}${edge('e4', 't2', 'fin')}
+    ${extra}
+  </root></mxGraphModel></diagram>`;
+  const file = (...pages: string[]) => `<mxfile>${pages.join('')}</mxfile>`;
+
+  it('lit le SLA du process et l’OLA d’une task, sans compter deux fois un OLA déjà écrit', () => {
+    const { processes, warnings } = parseDrawio(
+      file(page('Facturation', `${cell('b1', 'SLA 8 JO', 300, 0)}${cell('b2', 'OLA 1 · 5 JO', 300, 100)}${cell('b3', 'OLA 2 · 3 JO', 300, 300)}`)),
+      'dossier.drawio',
+    );
+    const [process] = processes;
+    expect(process.sla).toBe(8);
+    const duration = (id: string) => process.steps.find((step) => step.id === id)?.duration;
+    expect(duration('ola1')).toBe(5);
+    expect(duration('t1')).toBeUndefined();
+    expect(duration('t2')).toBe(3);
+    expect(warnings.some((warning) => warning.includes('1 délai(s) OLA'))).toBe(true);
+  });
+
+  it('garde le plus long de plusieurs SLA, et le signale', () => {
+    const { processes, warnings } = parseDrawio(file(page('Contrat', `${cell('b1', 'SLA 3 JO', 300, 0)}${cell('b2', 'SLA 6 JO', 300, 300)}`)), 'd.drawio');
+    expect(processes[0].sla).toBe(6);
+    expect(warnings).toContain('Contrat : plusieurs SLA (3, 6 JO) ; le plus long (6 JO) est gardé pour tout le process.');
+  });
+
+  it('ne prend pas une légende pour une pastille', () => {
+    const legende = cell('leg', 'Lexique : SLA : engagement global envers le demandeur ; OLA : délai interne accordé à chaque groupe, en jours ouvrés (JO), par exemple 3 JO', 300, 0);
+    const { processes } = parseDrawio(file(page('Contrat', legende)), 'd.drawio');
+    expect(processes[0].sla).toBeUndefined();
+    expect(processes[0].steps.find((step) => step.id === 't2')?.duration).toBeUndefined();
+  });
+});
