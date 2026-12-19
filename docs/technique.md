@@ -613,6 +613,10 @@ Les routes sont typées (`typedRoutes`) : un lien vers un écran qui n'existe pa
 
 ![Un projet sur la version web, l'équipe à droite](captures/etape-w4-projet-web.png)
 
+**Éditeur de formulaire web** (refonte web, étape 5, `src/components/form-editor-layout.tsx` et `.web.tsx`, `src/components/form-live-preview.tsx`). `formulaire-modifier.tsx` entoure l'éditeur (la question ouverte et la barre Précédente / Question suivante) de `FormEditorLayout`, avec le brouillon, la question ouverte et `setCurrentN`. Sur le téléphone, `FormEditorLayout` rend l'éditeur seul (rien ne change). Dans le navigateur, à partir de 1180 points (`THREE_PANES_MIN`), trois colonnes : la liste des questions toujours visible (260 points, une ligne par question avec son numéro, son type, « conditionnelle » ; un clic l'ouvre dans l'éditeur), l'éditeur au milieu, et `FormLivePreview` (400 points) à droite. L'aperçu dessine le brouillon avec `FormField`, comme au remplissage, et se met à jour à chaque modification ; ses réponses vivent dans l'aperçu seul (`visibleQuestions` affiche les questions qui en dépendent, « Effacer les réponses » repart de zéro, rien n'est enregistré). La question ouverte y est entourée et l'aperçu défile jusqu'à elle. Textes : `t.webFormEditor`. Test : `src/components/__tests__/apercu-formulaire-web.test.tsx`.
+
+![Éditeur de formulaire de la version web](captures/etape-w5-editeur-formulaire-web.png)
+
 Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
 
 </details>

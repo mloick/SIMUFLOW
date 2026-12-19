@@ -105,6 +105,13 @@ export const frScreens = {
     collaborator: 'Collaborateur',
   },
 
+  webFormEditor: {
+    questions: 'Questions',
+    preview: 'Aperçu en direct',
+    hint: 'Comme le demandeur le verra. Essayez : vos réponses affichent les questions qui en dépendent. Rien n’est enregistré.',
+    shown: (n: number, total: number): string => `${n} question${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${total}`,
+    reset: 'Effacer les réponses',
+  },
   projects: {
     tabTitle: 'Projets',
     tabIntro: 'Les process regroupés par projet, avec leur équipe.',

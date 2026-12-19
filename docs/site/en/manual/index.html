@@ -534,7 +534,8 @@ const G=[
    {t:'Open the editor',d:'On the form, tap « Edit », under the title. Questions come one at a time: the question asked, how to answer (four big tiles, the others under « Other ways »), required or not. « Next question » and « Previous » move along; « All questions » jumps straight to any of them.',img:'editeur-formulaire'},
    {t:'Show a question for one answer',d:'Go to the question that must appear, not the one that decides, and tap « More options ». Under « Shown », choose the question it depends on, then the answer that shows it. « Remove » takes away a condition that was read wrong.',img:'editeur-formulaire'},
    {t:'Add an information text',d:'On a supporting document, tap « More options », then « Add a question after »; on the new question, choose « Information text » under « Other ways ». The first line of the label is the title; an https:// link opens with a tap. It takes the conditions of the question before it and expects no answer.',img:'texte-information'},
-   {t:'Save',d:'Tap « Save », then fill in the form to check that each question appears for the right choice.',img:'texte-information'}
+   {t:'Save',d:'Tap « Save », then fill in the form to check that each question appears for the right choice.',img:'texte-information'},
+   {t:'On a computer',d:'On a large screen, the list of questions stays on the left: click one to open it. On the right, the live preview shows the form as the requester will see it and changes with every edit. Try it: your answers show the questions that depend on them. Nothing is saved there.',img:'editeur-web'}
   ],tip:'Two conditions on the same question must both be true. Your corrections stay in the kept form; a new import of the same file starts again from the template.'},
  {id:'fiche-catalog-builder',ch:'confort',title:'Build a form in a ticketing tool',short:'Export a sheet to follow to rebuild it in the ServiceNow Catalog Builder.',
   intro:'The ServiceNow Catalog Builder has no import: you build the form by hand. The sheet follows its screens in order, with their English labels, so you can copy each value without thinking.',
@@ -649,7 +650,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }
