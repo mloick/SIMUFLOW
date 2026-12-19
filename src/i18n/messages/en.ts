@@ -52,6 +52,11 @@ export const en: Messages = {
     profile: 'My profile',
   },
 
+  webSignIn: {
+    title: 'Simulate your processes before you launch them.',
+    text: 'Model them, replay every case, then have each part validated by its actor. For the whole project team, whatever the sector.',
+  },
+
   webDrop: {
     title: 'Drop the file to import it',
     hint: 'draw.io, BPMN, Visio, Excel, CSV, JSON or text. Two files: a form and its workflow.',

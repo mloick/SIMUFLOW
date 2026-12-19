@@ -20,6 +20,7 @@ import { LaunchIllustration } from '@/components/launch-illustration';
 import { PressableScale } from '@/components/pressable-scale';
 import { PrimaryButton } from '@/components/primary-button';
 import { ResetPasswordForm } from '@/components/reset-password-form';
+import { SignInHero, useWideSignIn } from '@/components/sign-in-hero';
 import { SimuflowLogo } from '@/components/simuflow-logo';
 import { SymbolView } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
@@ -42,6 +43,7 @@ export default function SignInScreen() {
   const theme = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
+  const wide = useWideSignIn();
   const launch = useLocalSearchParams<{ lancement?: string }>().lancement === '1';
   const [mode, setMode] = useState<Mode>('connexion');
   const [email, setEmail] = useState('');
@@ -270,6 +272,38 @@ export default function SignInScreen() {
     );
   }
 
+  const closeButton = !launch && (
+    <Pressable
+      onPress={leave}
+      accessibilityRole="button"
+      accessibilityLabel={t.signIn.close}
+      hitSlop={8}
+      style={[styles.close, { backgroundColor: theme.surface }]}>
+      <SymbolView name={{ ios: 'xmark', android: 'close' }} size={16} tintColor={theme.text} />
+    </Pressable>
+  );
+
+  // Version web sur grand écran : le chemin en S à gauche, le formulaire à droite.
+  if (wide) {
+    return (
+      <View style={[styles.wideRow, { backgroundColor: theme.surface }]}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <SignInHero />
+        <ScrollView
+          style={styles.wideSide}
+          contentContainerStyle={styles.wideScroll}
+          keyboardShouldPersistTaps="handled">
+          <View style={styles.wideBrand}>
+            <SimuflowLogo size={34} />
+            <ThemedText style={styles.brandName}>SimuFlow</ThemedText>
+            {closeButton}
+          </View>
+          <View style={styles.wideSheet}>{sheet}</View>
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: !launch }} />
@@ -282,16 +316,7 @@ export default function SignInScreen() {
           <View style={[styles.brand, { top: insets.top + Spacing.three }]}>
             <SimuflowLogo size={34} />
             <ThemedText style={styles.brandName}>SimuFlow</ThemedText>
-            {!launch && (
-              <Pressable
-                onPress={leave}
-                accessibilityRole="button"
-                accessibilityLabel={t.signIn.close}
-                hitSlop={8}
-                style={[styles.close, { backgroundColor: theme.surface }]}>
-                <SymbolView name={{ ios: 'xmark', android: 'close' }} size={16} tintColor={theme.text} />
-              </Pressable>
-            )}
+            {closeButton}
           </View>
         </View>
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
@@ -330,6 +355,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   handle: { width: 40, height: 5, borderRadius: 3, alignSelf: 'center' },
+  wideRow: { flex: 1, flexDirection: 'row' },
+  wideSide: { width: 520, flexGrow: 0 },
+  wideScroll: { flexGrow: 1, padding: Spacing.five, gap: Spacing.four },
+  wideBrand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wideSheet: { flexGrow: 1, gap: Spacing.three },
   heading: { gap: Spacing.one },
   title: { fontSize: 28, lineHeight: 34, fontWeight: 800, letterSpacing: -0.6 },
   center: { textAlign: 'center' },

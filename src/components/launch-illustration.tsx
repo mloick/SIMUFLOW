@@ -32,8 +32,9 @@ const TRAIL_LENGTH = 900;
  * Purement décorative (cachée aux lecteurs d'écran). Avec « Réduire les
  * animations », tout est affiché d'un coup. `top` décale le dessin vers le bas
  * (sous la barre d'état), le fond et les cercles montant jusqu'en haut.
+ * `decor` à `false` retire le fond et ses deux cercles (connexion web, qui a les siens).
  */
-export function LaunchIllustration({ top = 0 }: { top?: number }) {
+export function LaunchIllustration({ top = 0, decor = true }: { top?: number; decor?: boolean }) {
   const theme = useTheme();
   const t = useT();
   const labels = t.signIn.illustration;
@@ -51,12 +52,15 @@ export function LaunchIllustration({ top = 0 }: { top?: number }) {
 
   return (
     <View
-      style={[styles.box, { backgroundColor: theme.primaryBackground, height: ILLUSTRATION_HEIGHT + top }]}
+      style={[
+        styles.box,
+        { backgroundColor: decor ? theme.primaryBackground : 'transparent', height: ILLUSTRATION_HEIGHT + top },
+      ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
       <Svg width={ILLUSTRATION_WIDTH} height={ILLUSTRATION_HEIGHT + top} style={StyleSheet.absoluteFill}>
-        <Circle cx={340} cy={20} r={110} fill={theme.primary} opacity={0.07} />
-        <Circle cx={30} cy={300 + top} r={80} fill={theme.accent} opacity={0.1} />
+        {decor && <Circle cx={340} cy={20} r={110} fill={theme.primary} opacity={0.07} />}
+        {decor && <Circle cx={30} cy={300 + top} r={80} fill={theme.accent} opacity={0.1} />}
         <AnimatedPath
           y={top}
           d={TRAIL}
