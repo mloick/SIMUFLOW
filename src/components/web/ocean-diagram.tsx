@@ -40,6 +40,7 @@ export function OceanDiagram({
   onStep,
   focus,
   onManualScroll,
+  minScale = 0,
 }: {
   layout: DiagramLayout;
   process: Process;
@@ -51,6 +52,8 @@ export function OceanDiagram({
   focus?: string | null;
   /** L'utilisateur fait défiler le schéma lui-même (molette, doigt) : le suivi auto s'arrête. */
   onManualScroll?: () => void;
+  /** Plus petite échelle : en dessous, le schéma garde cette taille et défile en largeur (aperçu étroit). */
+  minScale?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -62,7 +65,7 @@ export function OceanDiagram({
     return () => observer.disconnect();
   }, []);
 
-  const scale = width > 0 ? Math.min(MAX_SCALE, width / Math.max(layout.width, 1)) : 1;
+  const scale = width > 0 ? Math.max(minScale, Math.min(MAX_SCALE, width / Math.max(layout.width, 1))) : 1;
   const left = Math.max(0, (width - layout.width * scale) / 2);
   const target = focus ? layout.nodes.get(focus) : undefined;
   useEffect(() => {
@@ -96,6 +99,7 @@ export function OceanDiagram({
           transform: `scale(${scale})`,
           transformOrigin: '0 0',
           marginBottom: layout.height * (scale - 1),
+          marginRight: layout.width * (scale - 1),
           marginLeft: left,
         }}>
         {layout.lanes.map((lane, index) => (
