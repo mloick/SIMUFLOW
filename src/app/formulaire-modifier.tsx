@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FormEditorLayout } from '@/components/form-editor-layout';
 import { Dropdown } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
@@ -132,93 +133,95 @@ function Editor({ original }: { original: FormTemplate }) {
           ),
         }}
       />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={[styles.content, { paddingBottom: Spacing.four }]}>
-        <ThemedText type="subtitle" accessibilityRole="header">
-          {draft.name ?? t.form.unnamed}
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {fe.intro(t.format.count(total, t.words.question))}
-        </ThemedText>
+      <FormEditorLayout form={draft} currentN={question?.n} onSelect={setCurrentN}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={[styles.content, { paddingBottom: Spacing.four }]}>
+          <ThemedText type="subtitle" accessibilityRole="header">
+            {draft.name ?? t.form.unnamed}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {fe.intro(t.format.count(total, t.words.question))}
+          </ThemedText>
 
-        {question ? (
-          <>
-            <View style={styles.stepHead}>
-              <ThemedText type="smallBold" themeColor="textSecondary" accessibilityLiveRegion="polite">
-                {fe.stepOf(index + 1, total)}
-              </ThemedText>
-              <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" hitSlop={8}>
-                <ThemedText type="smallBold" style={{ color: theme.link }}>
-                  {fe.allQuestions}
+          {question ? (
+            <>
+              <View style={styles.stepHead}>
+                <ThemedText type="smallBold" themeColor="textSecondary" accessibilityLiveRegion="polite">
+                  {fe.stepOf(index + 1, total)}
                 </ThemedText>
-              </Pressable>
-            </View>
-            <View style={[styles.progress, { backgroundColor: theme.border }]}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { backgroundColor: theme.primary, width: `${((index + 1) / total) * 100}%` },
-                ]}
+                <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" hitSlop={8}>
+                  <ThemedText type="smallBold" style={{ color: theme.link }}>
+                    {fe.allQuestions}
+                  </ThemedText>
+                </Pressable>
+              </View>
+              <View style={[styles.progress, { backgroundColor: theme.border }]}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { backgroundColor: theme.primary, width: `${((index + 1) / total) * 100}%` },
+                  ]}
+                />
+              </View>
+              <QuestionStep
+                key={question.n}
+                question={question}
+                form={draft}
+                onChange={setDraft}
+                onMove={(delta) => {
+                  const moved = moveBlock(draft, question.n, delta);
+                  setDraft(moved.form);
+                  setCurrentN(moved.n);
+                }}
+                onAddComplement={(type, option) => {
+                  const added = addComplement(draft, question.n, type, option);
+                  setDraft(added.form);
+                  setCurrentN(added.n);
+                }}
+                onAddAfter={(type) => add(question.n, type)}
+                onRemove={() => {
+                  const next = removeQuestion(draft, question.n);
+                  setDraft(next);
+                  setCurrentN(next.questions[Math.min(index, next.questions.length - 1)]?.n);
+                }}
               />
-            </View>
-            <QuestionStep
-              key={question.n}
-              question={question}
-              form={draft}
-              onChange={setDraft}
-              onMove={(delta) => {
-                const moved = moveBlock(draft, question.n, delta);
-                setDraft(moved.form);
-                setCurrentN(moved.n);
-              }}
-              onAddComplement={(type, option) => {
-                const added = addComplement(draft, question.n, type, option);
-                setDraft(added.form);
-                setCurrentN(added.n);
-              }}
-              onAddAfter={(type) => add(question.n, type)}
-              onRemove={() => {
-                const next = removeQuestion(draft, question.n);
-                setDraft(next);
-                setCurrentN(next.questions[Math.min(index, next.questions.length - 1)]?.n);
-              }}
-            />
-          </>
-        ) : (
-          <Action label={fe.addQuestion} onPress={() => add(0)} />
-        )}
-      </ScrollView>
+            </>
+          ) : (
+            <Action label={fe.addQuestion} onPress={() => add(0)} />
+          )}
+        </ScrollView>
 
-      {question && (
-        <View
-          style={[
-            styles.navBar,
-            {
-              backgroundColor: theme.background,
-              borderTopColor: theme.border,
-              paddingBottom: insets.bottom + Spacing.three,
-            },
-          ]}>
-          <Pressable
-            onPress={() => goTo(index - 1)}
-            disabled={index === 0}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: index === 0 }}
-            style={[styles.navPrevious, { borderColor: theme.fieldBorder, opacity: index === 0 ? 0.4 : 1 }]}>
-            <ThemedText type="smallBold">{fe.previous}</ThemedText>
-          </Pressable>
-          <View style={styles.flex}>
-            {index < total - 1 ? (
-              <PrimaryButton label={fe.next} onPress={() => goTo(index + 1)} />
-            ) : (
-              <PrimaryButton label={fe.addQuestion} onPress={() => add(draft.questions.at(-1)?.n ?? 0)} />
-            )}
+        {question && (
+          <View
+            style={[
+              styles.navBar,
+              {
+                backgroundColor: theme.background,
+                borderTopColor: theme.border,
+                paddingBottom: insets.bottom + Spacing.three,
+              },
+            ]}>
+            <Pressable
+              onPress={() => goTo(index - 1)}
+              disabled={index === 0}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: index === 0 }}
+              style={[styles.navPrevious, { borderColor: theme.fieldBorder, opacity: index === 0 ? 0.4 : 1 }]}>
+              <ThemedText type="smallBold">{fe.previous}</ThemedText>
+            </Pressable>
+            <View style={styles.flex}>
+              {index < total - 1 ? (
+                <PrimaryButton label={fe.next} onPress={() => goTo(index + 1)} />
+              ) : (
+                <PrimaryButton label={fe.addQuestion} onPress={() => add(draft.questions.at(-1)?.n ?? 0)} />
+              )}
+            </View>
           </View>
-        </View>
-      )}
+        )}
+      </FormEditorLayout>
 
       <Modal
         visible={listOpen}

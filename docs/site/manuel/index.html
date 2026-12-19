@@ -533,7 +533,8 @@ const G=[
    {t:'Ouvrir l’éditeur',d:'Sur le formulaire, touchez « Modifier », sous le titre. Les questions viennent une à la fois : la question posée, comment répondre (quatre grandes tuiles, les autres sous « Autres façons »), obligatoire ou non. « Question suivante » et « Précédente » pour avancer ; « Toutes les questions » pour aller directement à l’une d’elles.',img:'editeur-formulaire'},
    {t:'Faire apparaître une question selon une réponse',d:'Allez à la question qui doit apparaître, pas celle qui décide, et touchez « Plus d’options ». Sous « S’affiche », choisissez la question dont elle dépend, puis la réponse qui la fait apparaître. « Retirer » enlève une condition mal lue.',img:'editeur-formulaire'},
    {t:'Ajouter un texte d’information',d:'Sur un justificatif, touchez « Plus d’options », puis « Ajouter une question après » ; sur la nouvelle question, choisissez « Texte d’information » sous « Autres façons ». La première ligne de l’intitulé sert de titre ; un lien https:// s’ouvre d’un toucher. Il reprend les conditions de la question d’avant et n’attend aucune réponse.',img:'texte-information'},
-   {t:'Enregistrer',d:'Touchez « Enregistrer », puis remplissez le formulaire pour vérifier que chaque question apparaît au bon choix.',img:'texte-information'}
+   {t:'Enregistrer',d:'Touchez « Enregistrer », puis remplissez le formulaire pour vérifier que chaque question apparaît au bon choix.',img:'texte-information'},
+   {t:'Sur ordinateur',d:'Sur un grand écran, la liste des questions reste à gauche : cliquez sur l’une d’elles pour l’ouvrir. À droite, l’aperçu en direct montre le formulaire comme le demandeur le verra et change à chaque modification. Essayez-le : vos réponses font apparaître les questions qui en dépendent. Rien n’y est enregistré.',img:'editeur-web'}
   ],tip:'Deux conditions sur une même question doivent être vraies toutes les deux. Vos corrections restent dans le formulaire gardé ; un nouvel import du même fichier repart du template.'},
  {id:'fiche-catalog-builder',ch:'confort',title:'Construire un formulaire dans un outil de tickets',short:'Exporter une fiche à suivre pour le reconstruire dans le Catalog Builder de ServiceNow.',
   intro:'Le Catalog Builder de ServiceNow n’a pas d’import : on y construit le formulaire à la main. La fiche suit ses écrans dans l’ordre, avec leurs libellés anglais, pour recopier chaque valeur sans réfléchir.',
@@ -648,7 +649,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }

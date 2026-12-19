@@ -98,6 +98,13 @@ export const enScreens: ScreenMessages = {
     collaborator: 'Collaborator',
   },
 
+  webFormEditor: {
+    questions: 'Questions',
+    preview: 'Live preview',
+    hint: 'As the requester will see it. Try it: your answers show the questions that depend on them. Nothing is saved.',
+    shown: (n: number, total: number) => `${n} question${n > 1 ? 's' : ''} shown out of ${total}`,
+    reset: 'Clear the answers',
+  },
   projects: {
     tabTitle: 'Projects',
     tabIntro: 'Processes grouped by project, with their team.',
