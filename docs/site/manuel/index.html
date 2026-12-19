@@ -553,7 +553,8 @@ const G=[
   steps:[
    {t:'Couleurs et mode sombre',d:'Quatre palettes (Océan, Aurore, Menthe, Corail), en clair, en sombre ou selon le téléphone.',img:'reglages'},
    {t:'Langue',d:'Automatique, Français ou English. Tout change tout de suite, sans relancer l’app.',img:'reglages'},
-   {t:'Raccourcis Siri',d:'Sur iPhone (iOS 18 et plus) : « Dis Siri, ouvrir Projets dans SimuFlow ». Rien à régler.',img:'reglages'}
+   {t:'Raccourcis Siri',d:'Sur iPhone (iOS 18 et plus) : « Dis Siri, ouvrir Projets dans SimuFlow ». Rien à régler.',img:'reglages'},
+   {t:'Sur ordinateur',d:'Sur un grand écran, la rubrique « Réglages » réunit l’apparence (Clair, Sombre ou Comme le système), les animations (« Réduites » coupe les reflets, la 3D et les transitions), les exemples, la langue, votre compte et l’aide (manuel, raccourcis clavier, installer l’app). « Tous les réglages » ouvre la liste complète.',img:'reglages-web'}
   ]}
 ];
 const ROLES=[
@@ -654,7 +655,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }
