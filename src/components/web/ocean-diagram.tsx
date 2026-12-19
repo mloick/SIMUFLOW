@@ -25,6 +25,8 @@ export type DiagramPaint = {
   dimLinks?: Set<string>;
   /** Étapes signalées par le diagnostic : bord orange. */
   warn?: Set<string>;
+  /** Étape choisie pour la modifier : bord orange épais. */
+  selected?: string | null;
 };
 
 /** Plus grand agrandissement du schéma, pour un petit process sur un grand écran. */
@@ -36,6 +38,8 @@ export function OceanDiagram({
   paint = {},
   height,
   onStep,
+  focus,
+  onManualScroll,
 }: {
   layout: DiagramLayout;
   process: Process;
@@ -43,6 +47,10 @@ export function OceanDiagram({
   /** Hauteur de la zone ; le schéma défile au-delà. */
   height: number;
   onStep?: (stepId: string) => void;
+  /** Étape à amener au centre de la zone (suivi auto, étape choisie) ; le schéma y défile en douceur. */
+  focus?: string | null;
+  /** L'utilisateur fait défiler le schéma lui-même (molette, doigt) : le suivi auto s'arrête. */
+  onManualScroll?: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -55,11 +63,31 @@ export function OceanDiagram({
   }, []);
 
   const scale = width > 0 ? Math.min(MAX_SCALE, width / Math.max(layout.width, 1)) : 1;
+  const left = Math.max(0, (width - layout.width * scale) / 2);
+  const target = focus ? layout.nodes.get(focus) : undefined;
+  useEffect(() => {
+    const element = box.current;
+    if (!element || !target || width === 0) return;
+    element.scrollTo({
+      // Le schéma tient en largeur (il est mis à l'échelle) : on ne défile qu'en hauteur, sauf s'il déborde.
+      left:
+        layout.width * scale > element.clientWidth
+          ? Math.max(0, left + (target.x + target.width / 2) * scale - element.clientWidth / 2)
+          : 0,
+      top: Math.max(0, (target.y + target.height / 2) * scale - element.clientHeight / 2),
+      behavior: 'smooth',
+    });
+  }, [target, scale, left, width, layout.width]);
   const active = paint.active ? layout.nodes.get(paint.active) : undefined;
   const labels = new Map(process.links.map((link) => [link.id, link.label]));
 
   return (
-    <div ref={box} className="sch glass sch-scroll" style={{ height }}>
+    <div
+      ref={box}
+      className="sch glass sch-scroll"
+      style={{ height }}
+      onWheel={onManualScroll}
+      onTouchMove={onManualScroll}>
       <div
         style={{
           position: 'relative',
@@ -68,7 +96,7 @@ export function OceanDiagram({
           transform: `scale(${scale})`,
           transformOrigin: '0 0',
           marginBottom: layout.height * (scale - 1),
-          marginLeft: Math.max(0, (width - layout.width * scale) / 2),
+          marginLeft: left,
         }}>
         {layout.lanes.map((lane, index) => (
           <div
@@ -150,6 +178,7 @@ export function OceanDiagram({
           if (paint.active === node.id) classes.push('act');
           if (paint.dimSteps?.has(node.id)) classes.push('dim');
           if (paint.warn?.has(node.id)) classes.push('warn');
+          if (paint.selected === node.id) classes.push('sel');
           return (
             <button
               key={node.id}

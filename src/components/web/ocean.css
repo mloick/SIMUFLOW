@@ -396,3 +396,11 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .pst{min-width:0}
 .sfw{overflow:clip}
 .sfw .view-page{position:relative;z-index:1;flex:1;height:100vh;overflow-y:auto;box-sizing:border-box;padding:28px 40px 40px;display:flex;flex-direction:column;gap:18px}
+.sfw .nd.sel{border:3px solid #e8892b;box-shadow:0 0 0 6px rgba(232,137,43,.18),0 18px 30px -16px rgba(11,37,64,.45)}
+.sfw button.chip{cursor:pointer;border:0;display:inline-flex;align-items:center;gap:6px}
+.sfw .chip .fdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sfw .step-panel{border:2px solid #e8892b}
+.sfw .exit-row{display:flex;gap:8px}
+.sfw .exit-row .inp{flex:1;min-width:0;padding:0 12px;color:var(--ink);font:400 14px PlusJakartaSans_500Medium,var(--f)}
+.sfw .trail-row{display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px 0;text-align:left;cursor:pointer}
+.sfw .trail-row:hover .p{text-decoration:underline}

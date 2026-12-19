@@ -8,11 +8,13 @@ import {
   addBranch,
   addParallelBranch,
   addStepAfter,
+  addYesNoDecision,
   makeDecision,
   makeParallel,
   removeLink,
   removeStep,
   renameLink,
+  retargetLink,
   updateStep,
 } from '../edit';
 import type { Process } from '../types';
@@ -189,5 +191,22 @@ describe('tâches en parallèle dans l’éditeur', () => {
       stepId,
     ]);
     expect(next.steps.find((step) => step.id === stepId)).toMatchObject({ kind: 'task', title: 'Nouvelle branche' });
+  });
+
+  it('fait mener une branche à une autre étape, si elle existe', () => {
+    expect(retargetLink(process, 'l3', 'c').links[2]).toEqual({ id: 'l3', from: 'b', to: 'c' });
+    expect(retargetLink(process, 'l3', 'zz')).toBe(process);
+  });
+
+  it('ajoute une décision Oui / Non après une étape : Non garde la suite, Oui mène à une nouvelle étape', () => {
+    const line: Process = { ...process, steps: process.steps.slice(0, 3), links: [process.links[0], process.links[1]] };
+    const names = { question: 'Escalader ?', yes: 'Oui', no: 'Non', yesStep: 'Escalader au N3' };
+    const { process: next, stepId } = addYesNoDecision(line, 'a', names);
+    expect(next.steps.find((step) => step.id === stepId)).toMatchObject({ kind: 'decision', title: 'Escalader ?' });
+    const exits = next.links.filter((link) => link.from === stepId);
+    expect(exits.find((link) => link.label === 'Non')?.to).toBe('b');
+    const yes = exits.find((link) => link.label === 'Oui')!;
+    expect(next.steps.find((step) => step.id === yes.to)?.title).toBe('Escalader au N3');
+    expect(next.links.find((link) => link.from === 'a')?.to).toBe(stepId);
   });
 });
