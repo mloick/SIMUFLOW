@@ -404,3 +404,10 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .exit-row .inp{flex:1;min-width:0;padding:0 12px;color:var(--ink);font:400 14px PlusJakartaSans_500Medium,var(--f)}
 .sfw .trail-row{display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px 0;text-align:left;cursor:pointer}
 .sfw .trail-row:hover .p{text-decoration:underline}
+.sfw .sel-step{width:100%;min-width:0;padding:0 10px;color:var(--ink);font:400 14px PlusJakartaSans_500Medium,var(--f)}
+.sfw .exit-row.case{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center}
+.sfw .case-name{display:flex;align-items:center;gap:4px;height:46px;padding:0 10px;border-radius:12px;font:400 13px PlusJakartaSans_700Bold,var(--f)}
+.sfw .case-name.o{background:rgba(10,122,102,.1);color:#0a7a66}
+.sfw .case-name.w{background:rgba(194,90,28,.1);color:#c25a1c}
+.sfw .case-name input{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;outline:0}
+.sfw .btn.gh.danger-text{color:#c25a1c}

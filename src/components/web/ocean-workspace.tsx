@@ -3,21 +3,12 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { startNewTracking } from '@/components/process-detail-screen';
 import { OceanDiagram } from '@/components/web/ocean-diagram';
+import { StepActions, StepAfter, StepFields, StepKindChoice, type StepApply } from '@/components/web/ocean-step-edit';
 import { FamilyColors } from '@/constants/theme';
 import { isImported, updateImportedProcess, useCloudId } from '@/data/process-store';
 import { useShared } from '@/data/shared-store';
 import { useTrackings } from '@/data/tracking-store';
-import {
-  actorsOf,
-  addYesNoDecision,
-  explainIssue,
-  renameLink,
-  retargetLink,
-  summarize,
-  updateStep,
-  type Process,
-  type Step,
-} from '@/domain';
+import { explainIssue, summarize, type Process, type Step } from '@/domain';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useT } from '@/i18n';
 import { createSimulation } from '@/simulation/engine';
@@ -239,7 +230,8 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
   const focus = picked ? picked.id : follow ? (current?.id ?? null) : null;
 
   /** Une modification de l'étape choisie : enregistrée tout de suite, l'ancienne version gardée pour « Annuler ». */
-  const apply = (next: Process) => {
+  const apply: StepApply = (next, select) => {
+    if (select !== undefined) setSelected(select);
     if (next === process) return;
     setHistory([...history, process]);
     updateImportedProcess(next);
@@ -313,7 +305,6 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
             canUndo={history.length > 0}
             onApply={apply}
             onUndo={undo}
-            onPick={setSelected}
             onSimulateFrom={() => {
               setState(sim.start(picked.id));
               setSelected(null);
@@ -415,8 +406,8 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
 
 /**
  * « Étape choisie » : cliquée sur le schéma pendant la simulation, l'étape se
- * modifie ici avec les mêmes fonctions que l'éditeur (onglet Modifier) : nom,
- * qui, délai, ce qui vient après, et une décision Oui / Non à ajouter. Chaque
+ * modifie ici, elle-même : nom, qui, délai, étape ou décision Oui / Non, ce
+ * qui vient après, une étape à ajouter après, ou la supprimer. Chaque
  * changement est enregistré tout de suite ; « Annuler » revient en arrière.
  */
 function StepPanel({
@@ -425,121 +416,33 @@ function StepPanel({
   canUndo,
   onApply,
   onUndo,
-  onPick,
   onSimulateFrom,
   onClose,
 }: {
   process: Process;
   step: Step;
   canUndo: boolean;
-  onApply: (next: Process) => void;
+  onApply: StepApply;
   onUndo: () => void;
-  onPick: (stepId: string) => void;
   onSimulateFrom: () => void;
   onClose: () => void;
 }) {
   const t = useT();
   const w = t.webProcess;
   const editable = isImported(process.id);
-  const exits = process.links.filter((link) => link.from === step.id);
-  const others = process.steps.filter((other) => other.id !== step.id);
-  const actors = actorsOf(process);
-  const many = exits.length > 1 || step.kind === 'decision';
-  /** Valide un champ texte à la sortie du champ ou sur Entrée (pas à chaque lettre). */
-  const commit = (event: { currentTarget: HTMLInputElement }, apply: (value: string) => Process) => {
-    onApply(apply(event.currentTarget.value));
-  };
-  const onEnter = (event: { key: string; currentTarget: HTMLInputElement }) => {
-    if (event.key === 'Enter') event.currentTarget.blur();
-  };
 
   return (
-    <div className="card glass refl step-panel" style={{ gap: 12 }}>
+    <div className="card glass refl step-panel" style={{ gap: 11 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="chip w">{w.picked}</span>
         <span className="k">{editable ? w.editHere : w.kinds[step.kind]}</span>
       </div>
       {editable ? (
         <>
-          <div className="fld">
-            <label htmlFor="sp-title">{w.stepName}</label>
-            <input
-              id="sp-title"
-              defaultValue={step.title}
-              onBlur={(event) => commit(event, (value) => updateStep(process, step.id, { title: value }))}
-              onKeyDown={onEnter}
-            />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 96px', gap: 10 }}>
-            <div className="fld">
-              <label htmlFor="sp-actor">{w.who}</label>
-              <input
-                id="sp-actor"
-                list="sp-actors"
-                defaultValue={step.actor ?? ''}
-                onBlur={(event) => commit(event, (value) => updateStep(process, step.id, { actor: value }))}
-                onKeyDown={onEnter}
-              />
-              <datalist id="sp-actors">
-                {actors.map((actor) => (
-                  <option key={actor} value={actor} />
-                ))}
-              </datalist>
-            </div>
-            <div className="fld">
-              <label htmlFor="sp-delay">{w.delay}</label>
-              <input
-                id="sp-delay"
-                type="number"
-                min={0}
-                defaultValue={step.duration ?? ''}
-                onBlur={(event) =>
-                  commit(event, (value) =>
-                    updateStep(process, step.id, { duration: value.trim() === '' ? null : Number(value) }),
-                  )
-                }
-                onKeyDown={onEnter}
-              />
-            </div>
-          </div>
-          <p className="k">{w.after}</p>
-          {exits.length === 0 && <p className="p">{w.noExit}</p>}
-          {exits.map((link) => (
-            <div key={link.id} className="exit-row">
-              {many && (
-                <input
-                  className="inp"
-                  aria-label={w.branch}
-                  defaultValue={link.label ?? ''}
-                  onBlur={(event) => commit(event, (value) => renameLink(process, link.id, value))}
-                  onKeyDown={onEnter}
-                />
-              )}
-              <select
-                className="inp"
-                aria-label={w.goesTo}
-                value={link.to}
-                onChange={(event) => onApply(retargetLink(process, link.id, event.currentTarget.value))}>
-                {others.map((other) => (
-                  <option key={other.id} value={other.id}>
-                    {`→ ${other.title || t.untitled}`}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ))}
-          {step.kind !== 'end' && (
-            <button
-              type="button"
-              className="btn gh"
-              onClick={() => {
-                const added = addYesNoDecision(process, step.id, w.yesNo);
-                onApply(added.process);
-                onPick(added.stepId);
-              }}>
-              {w.addYesNo}
-            </button>
-          )}
+          <StepFields process={process} step={step} onApply={onApply} />
+          <StepKindChoice process={process} step={step} onApply={onApply} />
+          <StepAfter process={process} step={step} onApply={onApply} />
+          <StepActions process={process} step={step} onApply={onApply} />
         </>
       ) : (
         <>
@@ -556,7 +459,7 @@ function StepPanel({
         </button>
       </div>
       {editable && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <p className="p" style={{ fontSize: 12.5, flex: 1 }}>
             {w.pickedNote}
           </p>
