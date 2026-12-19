@@ -494,7 +494,8 @@ const G=[
   intro:'Ouvrez le lien reçu. La page dit qui l’envoie, jusqu’à quand il est valable, et affiche son mot s’il en a écrit un. Un petit guide explique quoi faire.',
   steps:[
    {t:'Essayer le formulaire',d:'Remplissez-le comme la personne qui fait la demande. « Envoyer la demande » vérifie vos réponses et montre le récapitulatif. Rien n’est envoyé ni enregistré.',img:'voir-formulaire'},
-   {t:'Suivre le workflow',d:'Le schéma montre tout le workflow. Touchez « Étape suivante », ou, à une décision, le choix à suivre. Si un formulaire précède le workflow, « Voir le workflow qui suit » l’ouvre après l’envoi.',img:'voir-workflow'}
+   {t:'Suivre le workflow',d:'Le schéma montre tout le workflow. Touchez « Étape suivante », ou, à une décision, le choix à suivre. Si un formulaire précède le workflow, « Voir le workflow qui suit » l’ouvre après l’envoi.',img:'voir-workflow'},
+   {t:'Sur ordinateur',d:'Sur un grand écran, la page prend le style Océan : en haut, qui a partagé le lien, en lecture seule, et jusqu’à quand. Le formulaire à essayer est à gauche, son workflow à droite (les situations, avec qui s’en occupe et le délai, ou les étapes). Après l’envoi, « Voir le workflow qui suit » simule le chemin choisi par vos réponses, avec le guide à côté.',img:'voir-web'}
   ],tip:'Sur un téléphone, le guide est replié au-dessus du schéma : « Voir le guide » l’ouvre. Sur un grand écran, il reste à côté.'},
  {id:'suivi-validation',ch:'equipe',title:'Suivre la validation',short:'Qui a fini, qui doit encore relire, quelles étapes revoir.',
   intro:'Dès qu’un process est partagé, sa fiche montre la carte « Suivi de la validation ».',
@@ -656,7 +657,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web','voir-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }
