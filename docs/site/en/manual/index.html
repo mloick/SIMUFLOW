@@ -442,7 +442,8 @@ const G=[
    {t:'Choose at each decision',d:'In “Step by step” mode, the app asks which branch to follow. “Back” goes back.',img:'simulation'},
    {t:'Correct the workflow without leaving the simulation',d:'Tap the pencil at the top: the editor opens on the workflow (add a card, an arrow, rename, change the group, enter a time or the SLA). “Save” brings you back to the simulation, at the same step, with your changes. Handy during a presentation, when the team corrects you. On a form’s workflow, “Keep this form” also keeps the corrected version.',img:'simulation-modifier'},
    {t:'Move parallel branches forward',d:'When two teams work at the same time, there is one line per branch: move them forward in any order.',img:'parallele'},
-   {t:'Read the summary',d:'At the end, the number of steps, the time in working days and whether the promised time (SLA) is met.',img:'fin'}
+   {t:'Read the summary',d:'At the end, the number of steps, the time in working days and whether the promised time (SLA) is met.',img:'fin'},
+   {t:'On a computer, everything in the workspace',d:'On a large screen, a process opens with six tabs: Overview (the diagram in lanes, the problems, the actors), Simulate (the current step lights up, a token moves; Space to move on, Y or N at a decision, R to restart), All cases (one colour per case, click a case to follow it alone), Edit, Track and Team. Share, Share by link and Export are at the top right.',img:'process-web'}
   ],tip:'“Simple” takes the shortest path, “Complex” the longest. Pinch to zoom; the target button re-centres on the current step.'},
  {id:'tous',ch:'simuler',title:'See every case at once',short:'The whole diagram, one colour per family of paths.',
   intro:'The “All” tab of the simulation shows the complete diagram, like a metro map.',
@@ -652,7 +653,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }
