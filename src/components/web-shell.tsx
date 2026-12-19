@@ -8,3 +8,13 @@ import type { ReactNode } from 'react';
 export function WebShell({ children }: { children: ReactNode }) {
   return children;
 }
+
+/** Fond des écrans de la pile de navigation : sur le téléphone, celui du thème (rien ne change). */
+export function useScreenBackground(color: string): string {
+  return color;
+}
+
+/** Le cadre Océan est-il affiché (grand écran du navigateur) ? Jamais sur le téléphone. */
+export function useOceanFrame(): boolean {
+  return false;
+}

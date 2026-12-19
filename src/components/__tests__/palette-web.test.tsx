@@ -1,14 +1,13 @@
 /**
- * Tests de la version web, étape 6 : la recherche de la palette de commandes
- * (Ctrl K), la source d'import d'un fichier déposé sur la fenêtre, et
- * l'entrée Alertes du menu avec son nombre de non lues.
+ * Tests de la version web : la recherche de la palette de commandes (Ctrl K)
+ * et la source d'import d'un fichier déposé sur la fenêtre ou choisi avec
+ * « Déposer un fichier ».
  */
 
 import { describe, expect, it, jest } from '@jest/globals';
-import { render, renderHook, screen } from '@testing-library/react-native';
+import { renderHook } from '@testing-library/react-native';
 
 import { normalize, paletteResults, type PaletteEntry } from '@/components/command-palette';
-import { RailItem, railIndexFor } from '@/components/web-rail';
 import { dropFiles, hasDropTarget, kindOfDroppedFile, useDroppedFiles } from '@/data/dropped-files';
 
 const entry = (key: string, group: PaletteEntry['group'], label: string, detail?: string): PaletteEntry => ({
@@ -69,14 +68,5 @@ describe('Fichier déposé sur la fenêtre', () => {
 
     await unmount();
     expect(hasDropTarget()).toBe(false);
-  });
-});
-
-describe('Entrée Alertes du menu', () => {
-  it('allume l’entrée Alertes et affiche le nombre de non lues', async () => {
-    expect(railIndexFor('/alertes')).toBe(4);
-    await render(<RailItem icon="notifications" label="Alertes" badge={3} />);
-    expect(screen.getByRole('tab', { name: 'Alertes, 3' })).toBeOnTheScreen();
-    expect(screen.getByText('3')).toBeOnTheScreen();
   });
 });

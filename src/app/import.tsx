@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -93,7 +93,9 @@ export default function ImportScreen() {
   const theme = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
-  const [kind, setKind] = useState<FileKind | null>(null);
+  // « Partir de zéro » (menu Nouveau de la version web) ouvre directement la source Texte.
+  const { source } = useLocalSearchParams<{ source?: string }>();
+  const [kind, setKind] = useState<FileKind | null>(source === 'texte' ? 'texte' : null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [table, setTable] = useState<PickedTable | null>(null);
   /** Onglet dont on choisit les colonnes à la main (index), s'il y en a un. */

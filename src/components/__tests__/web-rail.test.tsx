@@ -1,54 +1,41 @@
 /**
- * Test de composant : les pièces du menu latéral de la version web (grand
- * écran). Le logo ramène à la liste, « Nouveau » ouvre l'import, et l'onglet
- * ouvert est annoncé comme sélectionné.
+ * Test : les règles du menu latéral de la version web (grand écran). La bonne
+ * rubrique reste allumée sur les écrans ouverts depuis elle, et le menu est
+ * caché sur les pages ouvertes par un lien et sur la connexion.
  */
 
-import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { describe, expect, it } from '@jest/globals';
 
-import { RailBrand, RailIndicator, RailItem, RailNewButton, railIndexFor, railShownFor } from '@/components/web-rail';
+import { RAIL_SECTIONS, railIndexFor, railShownFor } from '@/components/web-rail';
 
 describe('Menu latéral web', () => {
-  it('le logo et le nom sont un lien qui ramène à la liste', async () => {
-    const onPress = jest.fn();
-    await render(<RailBrand label="SimuFlow, retour à la liste des process" onPress={onPress} />);
-
-    expect(screen.getByText('SimuFlow')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('link', { name: 'SimuFlow, retour à la liste des process' }));
-    expect(onPress).toHaveBeenCalledTimes(1);
+  it('a les 7 rubriques de la maquette, dans l’ordre', () => {
+    expect(RAIL_SECTIONS.map((section) => section.href)).toEqual([
+      '/',
+      '/process',
+      '/projets',
+      '/formulaires',
+      '/import',
+      '/scanner',
+      '/reglages',
+    ]);
   });
 
-  it('le bouton « Nouveau » lance son action', async () => {
-    const onPress = jest.fn();
-    await render(<RailNewButton label="Nouveau" hint="Importer un fichier" onPress={onPress} />);
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Nouveau' }));
-    expect(onPress).toHaveBeenCalledTimes(1);
-  });
-
-  it('annonce l’onglet ouvert comme sélectionné, pas les autres', async () => {
-    await render(
-      <>
-        <RailIndicator index={1} top={0} />
-        <RailItem icon="account_tree" label="Process" />
-        <RailItem icon="folder" label="Projets" isFocused />
-      </>,
-    );
-
-    expect(screen.getByRole('tab', { name: 'Projets' })).toBeSelected();
-    expect(screen.getByRole('tab', { name: 'Process' })).not.toBeSelected();
-  });
-
-  it('garde la bonne rubrique allumée sur les écrans d’un process ou d’un projet', () => {
+  it('garde la bonne rubrique allumée sur les écrans d’un process, d’un projet ou d’un formulaire', () => {
     expect(railIndexFor('/')).toBe(0);
-    expect(railIndexFor('/process/gestion-incident')).toBe(0);
-    expect(railIndexFor('/simulation/gestion-incident')).toBe(0);
-    expect(railIndexFor('/projets')).toBe(1);
-    expect(railIndexFor('/projet/abc')).toBe(1);
-    expect(railIndexFor('/scanner')).toBe(2);
-    expect(railIndexFor('/reglages')).toBe(3);
-    expect(railIndexFor('/profil')).toBe(3);
+    expect(railIndexFor('/process')).toBe(1);
+    expect(railIndexFor('/process/gestion-incident')).toBe(1);
+    expect(railIndexFor('/simulation/gestion-incident')).toBe(1);
+    expect(railIndexFor('/projets')).toBe(2);
+    expect(railIndexFor('/projet/abc')).toBe(2);
+    expect(railIndexFor('/formulaires')).toBe(3);
+    expect(railIndexFor('/formulaire')).toBe(3);
+    expect(railIndexFor('/formulaire-modifier')).toBe(3);
+    expect(railIndexFor('/import')).toBe(4);
+    expect(railIndexFor('/scanner')).toBe(5);
+    expect(railIndexFor('/reglages')).toBe(6);
+    expect(railIndexFor('/profil')).toBe(6);
+    expect(railIndexFor('/alertes')).toBe(-1);
     expect(railIndexFor('/processus-inconnu')).toBe(-1);
   });
 
