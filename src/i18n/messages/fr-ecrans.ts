@@ -86,6 +86,25 @@ export const frScreens = {
     loading: 'Chargement des process',
   },
 
+  /** Tableau de bord de la version web, à droite de la liste sur grand écran. */
+  webDashboard: {
+    title: 'Tableau de bord',
+    region: 'Tableau de bord',
+    processes: 'process',
+    toFix: 'à corriger',
+    shared: 'partagés avec vous',
+    tracked: 'demandes en cours',
+    alerts: (n: number): string => (n > 1 ? `${n} nouvelles alertes du partage` : 'Une nouvelle alerte du partage'),
+    alertsHint: 'Ouvre les alertes du partage',
+    projects: 'Vos projets',
+    allProjects: 'Tous les projets',
+    noProject: 'Aucun projet pour l’instant. Un projet regroupe les process d’un chantier et son équipe.',
+    newProject: 'Nouveau projet',
+    projectCount: (n: number): string => (n > 1 ? `${n} process` : n === 1 ? '1 process' : 'aucun process'),
+    chef: 'Chef',
+    collaborator: 'Collaborateur',
+  },
+
   projects: {
     tabTitle: 'Projets',
     tabIntro: 'Les process regroupés par projet, avec leur équipe.',

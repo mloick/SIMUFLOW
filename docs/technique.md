@@ -534,7 +534,7 @@ Expo Router associe chaque fichier de `src/app/` à un écran.
 | --- | --- | --- |
 | `_layout.tsx` | | Pile de navigation principale (thème clair ou sombre, écran de démarrage) |
 | `(tabs)/_layout.tsx` | | Barre d'onglets native : Process, Scanner, Projets, Réglages |
-| `(tabs)/index.tsx` | `/` | Accueil : liste des process |
+| `(tabs)/index.tsx` | `/` | Accueil : liste des process (écran dans `components/process-list-screen.tsx` ; sur le web, `index.web.tsx` y ajoute le tableau de bord) |
 | `(tabs)/scanner.tsx` | `/scanner` | Scanner de tableau |
 | `(tabs)/projets.tsx` | `/projets` | Projets : ceux que je pilote, puis ceux où je suis collaborateur |
 | `(tabs)/reglages.tsx` | `/reglages` | Réglages : carte du profil, apparence, langue, notifications, exemples, à propos |
@@ -597,13 +597,17 @@ Les routes sont typées (`typedRoutes`) : un lien vers un écran qui n'existe pa
 
 **Menu latéral web** (refonte web, étape 1, `(tabs)/_layout.web.tsx`, `src/components/web-rail.tsx`). Selon la largeur (`useWindowDimensions`) : à partir de `WIDE_SCREEN_MIN` (900 points), un menu latéral de 248 points à gauche, l'écran ouvert à droite ; en dessous (navigateur d'un téléphone), la barre en bas d'avant. Le `TabList` est lui-même le menu (Expo Router ne lit les `TabTrigger` que dans un `TabList` enfant direct de `Tabs`). De haut en bas : `RailBrand` (logo `SimuflowLogo` et nom, un lien qui ramène à la liste des process), `RailNewButton` (« Nouveau », ouvre `/import`), puis les onglets `RailItem` Process, Projets, Scanner, Réglages. L'onglet ouvert a un fond blanc, `RailIndicator`, qui glisse d'une entrée à l'autre (ressort Reanimated, `RAIL_ITEM_HEIGHT` par entrée ; place trouvée avec `usePathname` et la position du premier onglet, `onLayout`) ; avec « Réduire les animations », il saute directement. Au survol de la souris, une entrée se teinte (`hovered` de react-native-web). Les écrans hors onglets (import, détail, simulation…) s'ouvrent encore en plein écran, sans le menu. Textes : `t.webRail`. Test : `src/components/__tests__/web-rail.test.tsx`.
 
-![Menu latéral de la version web](captures/etape-w1-menu-web.png) Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
+![Menu latéral de la version web](captures/etape-w1-menu-web.png)
+
+**Tableau de bord web** (refonte web, étape 2, `(tabs)/index.web.tsx`, `src/components/web-dashboard.tsx`). L'écran de la liste vit dans `src/components/process-list-screen.tsx` ; `(tabs)/index.tsx` le réexporte tel quel (le téléphone affiche exactement le même écran). Dans le navigateur, `index.web.tsx` met à partir de 1180 points de large (`SIDE_BY_SIDE_MIN`) la liste à gauche et `WebDashboard` à droite (360 points, `DASHBOARD_WIDTH`) ; en dessous, la liste seule. Le panneau lit les mêmes données que la liste, sans rien écrire : quatre chiffres clés (vos process et ceux partagés avec vous, sans les exemples ; ceux à corriger, en orange s'il y en a, en vert sinon ; partagés avec vous ; demandes suivies en cours), une ligne « N nouvelles alertes du partage » (`useShareAlerts`, ouvre `/alertes`), la carte « Reprendre » (`ResumeCard`, même règle que la liste), puis « Vos projets » : les trois premiers de `useAllProjects` avec leur nombre de process et votre rôle, « Tous les projets » vers l'onglet, ou « Nouveau projet » s'il n'y en a pas. Les tuiles arrivent l'une après l'autre (`FadeInDown`, rien avec « Réduire les animations ») et les lignes se soulèvent au survol. Textes : `t.webDashboard`. Test : `src/components/__tests__/tableau-de-bord-web.test.tsx`.
+
+![Tableau de bord de la version web](captures/etape-w2-tableau-de-bord-web.png) Les icônes passent toutes par `src/components/symbol.tsx` : `expo-symbols` n'affiche rien dans le navigateur sans clé `web`, le composant y reprend le nom Material Symbols d'Android.
 
 </details>
 
 ### Liste des process
 
-`src/app/(tabs)/index.tsx` est l'accueil (refonte R6). De haut en bas :
+L'accueil (refonte R6) est `src/components/process-list-screen.tsx`, réexporté par la route `src/app/(tabs)/index.tsx`. De haut en bas :
 
 - **En-tête** (`src/components/home-header.tsx`, `HomeHeader`) : l'avatar rond couleur de la palette (initiales, ou une silhouette sans compte) et « Bonjour » avec le nom (ou « Sans compte ») ouvrent `/profil` ; un bouton rond « ? » ouvre « Comment ça marche » (trois étapes) dans la feuille d'aide `HelpSheet` ; la cloche ouvre `/alertes`, avec en pastille rouge le nombre d'alertes du partage pas encore vues (`useShareAlerts().unread`, « 9+ » au-delà). Elle remplace l'ancien bandeau « N nouvelles alertes ».
 - **Titre** « Vos process », puis la **recherche** (sans accents, police Plus Jakarta Sans, `fontFaceFor(400)`).

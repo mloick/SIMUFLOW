@@ -80,6 +80,24 @@ export const enScreens: ScreenMessages = {
     loading: 'Loading processes',
   },
 
+  webDashboard: {
+    title: 'Dashboard',
+    region: 'Dashboard',
+    processes: 'processes',
+    toFix: 'to fix',
+    shared: 'shared with you',
+    tracked: 'requests in progress',
+    alerts: (n: number): string => (n > 1 ? `${n} new sharing alerts` : 'One new sharing alert'),
+    alertsHint: 'Opens the sharing alerts',
+    projects: 'Your projects',
+    allProjects: 'All projects',
+    noProject: 'No project yet. A project groups the processes of one initiative and its team.',
+    newProject: 'New project',
+    projectCount: (n: number): string => (n > 1 ? `${n} processes` : n === 1 ? '1 process' : 'no process'),
+    chef: 'Manager',
+    collaborator: 'Collaborator',
+  },
+
   projects: {
     tabTitle: 'Projects',
     tabIntro: 'Processes grouped by project, with their team.',
