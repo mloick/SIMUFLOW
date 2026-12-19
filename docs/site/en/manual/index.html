@@ -435,7 +435,8 @@ const G=[
    {t:'Tap a step',d:'The steps are shown from top to bottom. Tap one: a bar appears at the bottom with “Rename”, “Who?”, “After” and “More details”.',img:'editeur'},
    {t:'See the diagram',d:'At the top, “Diagram” shows the drawn process, as on its page. Tap a step in the diagram: the same bar appears. Drag to move around, pinch to zoom; “Timeline” goes back to the list.',img:'editeur-schema'},
    {t:'Set everything in “More details”',d:'The panel asks simple questions: what happens, what kind of step, who handles it, how many days, and what next? Add a case to a decision, link to another step, or delete the step. Tap “Done”.',img:'editeur-panneau'},
-   {t:'Tasks at the same time',d:'When a step has several next steps, choose whether it is a choice or “It happens at the same time”. The app then adds the step that waits for all the branches.',img:'editeur-parallele'}
+   {t:'Tasks at the same time',d:'When a step has several next steps, choose whether it is a choice or “It happens at the same time”. The app then adds the step that waits for all the branches.',img:'editeur-parallele'},
+   {t:'On a computer, an editor like the form editor',d:'On a large screen, “Edit” opens an editor in three columns. On the left, all the steps (“+ Add a step” adds one after the open step). In the middle, the open step, in three tabs: “The step” (name, who, time, “A step” or “Yes / No decision”, “+ Step after”, “Delete the step”), “After” (“Always the same next step” or “Depending on an answer…”, then where each case leads, and the rule “In plain words”) and “Times” (the step’s time and the process SLA). On the right, the live diagram: an added step appears, a deleted step disappears. “Try the simulation” saves and opens the Simulate tab.',img:'editeur-process-web'}
   ],tip:'The app learns from your corrections: an actor renamed everywhere becomes a rule, applied on its own to the next imports. The rules are in Profile, with “Forget”.'},
  {id:'simuler',ch:'simuler',title:'Replay the process step by step',short:'Watch the process come to life, choose at each decision.',
   intro:'On the detail screen, tap “Start the simulation”. The diagram builds up as the path goes on.',
@@ -659,7 +660,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='SimuFlow screen: '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web','voir-web','simulation-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web','voir-web','simulation-web','editeur-process-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Finish':'Next step';
 }

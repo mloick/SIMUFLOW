@@ -434,7 +434,8 @@ const G=[
    {t:'Toucher une étape',d:'Les étapes s’affichent de haut en bas. Touchez-en une : une barre apparaît en bas avec « Renommer », « Qui ? », « Après » et « Plus d’infos ».',img:'editeur'},
    {t:'Voir le schéma',d:'En haut, « Schéma » montre le process dessiné, comme sur la fiche. Touchez une étape du schéma : la même barre apparaît. Glissez pour vous déplacer, pincez pour zoomer ; « Frise » revient à la liste.',img:'editeur-schema'},
    {t:'Tout régler dans « Plus d’infos »',d:'Le panneau pose des questions simples : ce qu’on fait, quel genre d’étape, qui s’en occupe, combien de jours, et ensuite ? Ajoutez un cas à une décision, reliez à une autre étape, ou supprimez l’étape. Touchez « C’est bon ».',img:'editeur-panneau'},
-   {t:'Des tâches en même temps',d:'Quand une étape a plusieurs suites, choisissez « C’est un choix » ou « Ça se fait en même temps ». L’app ajoute alors l’étape qui attend toutes les branches.',img:'editeur-parallele'}
+   {t:'Des tâches en même temps',d:'Quand une étape a plusieurs suites, choisissez « C’est un choix » ou « Ça se fait en même temps ». L’app ajoute alors l’étape qui attend toutes les branches.',img:'editeur-parallele'},
+   {t:'Sur ordinateur, l’éditeur comme celui des formulaires',d:'Sur un grand écran, « Modifier » ouvre un éditeur en trois colonnes. À gauche, toutes les étapes (« + Ajouter une étape » en ajoute une après celle ouverte). Au milieu, l’étape ouverte, en trois onglets : « L’étape » (nom, qui, délai, « Une étape » ou « Décision Oui / Non », « + Étape après », « Supprimer l’étape »), « Après » (« Toujours la même suite » ou « Selon une réponse… », puis où mène chaque cas, et la règle « En clair ») et « Délais » (le délai de l’étape et le SLA du process). À droite, le schéma en direct : une étape ajoutée apparaît, une étape supprimée disparaît. « Essayer la simulation » enregistre et ouvre l’onglet Simuler.',img:'editeur-process-web'}
   ],tip:'L’app apprend de vos corrections : un acteur renommé partout devient une règle, refaite seule aux imports suivants. Les règles se trouvent dans Profil, avec « Oublier ».'},
  {id:'simuler',ch:'simuler',title:'Rejouer le process pas à pas',short:'Voir le process s’animer, choisir à chaque décision.',
   intro:'Sur la fiche, touchez « Lancer la simulation ». Le schéma se construit au fil du parcours.',
@@ -658,7 +659,7 @@ function setStep(i){
   document.querySelectorAll('#gSteps button').forEach((b,j)=>{ if(j===step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   const s=cur.steps[step], im=$('#gImg');
   im.src=img(s.img); im.alt='Écran de SimuFlow : '+s.t;
-  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web','voir-web','simulation-web'].includes(s.img));
+  $('#gPhone').classList.toggle('wide',['installer','delais','menu-web','projets-web','editeur-web','palette-web','depot-web','process-web','formulaires-web','scanner-web','reglages-web','connexion-web','parcours-web','voir-web','simulation-web','editeur-process-web'].includes(s.img));
   $('#gPrev').disabled=step===0;
   $('#gNext').textContent=step===cur.steps.length-1?'Terminer':'Étape suivante';
 }
