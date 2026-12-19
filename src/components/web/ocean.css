@@ -340,3 +340,19 @@ to{clip-path:inset(0 0 0 0)}
 .sfw.dark .layer{background:rgba(22,40,60,.95)!important;border-color:rgba(255,255,255,.08)}
 .sfw.dark .card.deep{background:linear-gradient(135deg,#0d2a47,#12385c)}
 @media (max-width:1180px){.sfw .dash-grid{grid-template-columns:minmax(0,1fr)}}
+/* Espace de travail d'un process */
+.sfw .ws-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.sfw .ws-grid.sim{grid-template-columns:minmax(0,1fr) 340px}
+.sfw .sch.sch-scroll{overflow:auto}
+.sfw .nd.warn{border:2px solid #c25a1c;color:var(--warn)}
+.sfw button.nd{font-family:PlusJakartaSans_700Bold,var(--f)}
+.sfw .trail-dot{width:10px;height:10px;border-radius:50%;background:#14a88c;flex:none}
+.sfw .swatch{width:14px;height:14px;border-radius:5px;flex:none}
+.sfw .card.glass.warm{background:rgba(253,238,223,.75)}
+.sfw .btn:disabled{opacity:.5;cursor:default}
+.sfw.dark .sch{background:rgba(16,30,46,.55);border-color:rgba(255,255,255,.08)}
+.sfw.dark .nd{background:rgba(22,40,60,.95);border-color:rgba(255,255,255,.12)}
+.sfw.dark .tabs{background:rgba(16,30,46,.5);border-color:rgba(255,255,255,.08)}
+.sfw.dark .tind{background:rgba(255,255,255,.1)}
+.sfw.dark .ln{border-color:rgba(255,255,255,.08)}
+@media (max-width:1180px){.sfw .ws-grid,.sfw .ws-grid.sim{grid-template-columns:minmax(0,1fr)}}
