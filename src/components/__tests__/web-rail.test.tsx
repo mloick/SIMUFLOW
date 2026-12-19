@@ -7,7 +7,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { RailBrand, RailIndicator, RailItem, RailNewButton } from '@/components/web-rail';
+import { RailBrand, RailIndicator, RailItem, RailNewButton, railIndexFor, railShownFor } from '@/components/web-rail';
 
 describe('Menu latéral web', () => {
   it('le logo et le nom sont un lien qui ramène à la liste', async () => {
@@ -38,5 +38,25 @@ describe('Menu latéral web', () => {
 
     expect(screen.getByRole('tab', { name: 'Projets' })).toBeSelected();
     expect(screen.getByRole('tab', { name: 'Process' })).not.toBeSelected();
+  });
+
+  it('garde la bonne rubrique allumée sur les écrans d’un process ou d’un projet', () => {
+    expect(railIndexFor('/')).toBe(0);
+    expect(railIndexFor('/process/gestion-incident')).toBe(0);
+    expect(railIndexFor('/simulation/gestion-incident')).toBe(0);
+    expect(railIndexFor('/projets')).toBe(1);
+    expect(railIndexFor('/projet/abc')).toBe(1);
+    expect(railIndexFor('/scanner')).toBe(2);
+    expect(railIndexFor('/reglages')).toBe(3);
+    expect(railIndexFor('/profil')).toBe(3);
+    expect(railIndexFor('/processus-inconnu')).toBe(-1);
+  });
+
+  it('cache le menu sur les pages ouvertes par un lien et sur la connexion', () => {
+    expect(railShownFor('/process/gestion-incident')).toBe(true);
+    expect(railShownFor('/lien/abc')).toBe(false);
+    expect(railShownFor('/voir/abc')).toBe(false);
+    expect(railShownFor('/connexion')).toBe(false);
+    expect(railShownFor('/bienvenue')).toBe(false);
   });
 });
