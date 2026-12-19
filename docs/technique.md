@@ -405,6 +405,10 @@ La fonction téléphone principale : photographier un tableau de process et le t
 
 ### Écran Scanner (`src/app/(tabs)/scanner.tsx`)
 
+L'écran vit dans `src/components/scanner-screen.tsx` ; `(tabs)/scanner.tsx` le réexporte. Dans le cadre Océan de la version web, `(tabs)/scanner.web.tsx` affiche à la place `OceanScanner` (`src/components/web/ocean-import.tsx`, refonte web, étape 6) : la photo (ou un tableau d'exemple incliné, avec la ligne de lecture) à gauche ; à droite « Lecture du tableau », ce qui est reconnu (`tableSummary` : étapes dans l'ordre, acteurs sans doublon), « Créer le process », « Créer et corriger » et « Choisir une photo ». La lecture est la même que sur l'écran du téléphone (`recognizeText`, `groupRows`, `findTable`, `saveScannedProcess`).
+
+![Scanner de la version web](captures/etape-w13-scanner.png)
+
 Reprend l'écran 6 de la maquette : titre, consigne (« une colonne par information : étape, acteur, délai »), viseur aux quatre coins, déclencheur rond et bouton de lampe. L'écran reste sombre dans les deux thèmes, comme une app photo (couleurs fixes `SCAN`).
 
 - **Autorisation** (`useCameraPermissions` d'`expo-camera`) : tant qu'elle n'est pas donnée, l'écran explique à quoi sert l'appareil photo et propose « Autoriser ». Refusée pour de bon (`canAskAgain` faux), le bouton devient « Ouvrir les réglages » (`Linking.openSettings`).
@@ -695,6 +699,10 @@ En mode développement, la page Profil propose « Démo · état de la liste des
 </details>
 
 ### Importer (`src/app/import.tsx`)
+
+L'écran vit dans `src/components/import-screen.tsx` ; `import.tsx` le réexporte. Dans le cadre Océan, `import.web.tsx` montre d'abord la page « Ajouter un process » de la maquette (`OceanImport`) : une grande zone de dépôt avec trois fichiers en 3D (un clic ouvre le choix d'un fichier, remis à l'écran d'import par `dropFiles`), puis quatre tuiles (Scanner une photo, Formulaire et son workflow, Coller un texte → `?source=texte`, Toutes les sources → `?source=choix`). Avec un paramètre `source`, ou un fichier déposé sur la fenêtre (le cadre ouvre `/import?source=fichier`), c'est l'écran d'import ci-dessous. Test : `src/components/__tests__/importer-web.test.tsx`.
+
+![Importer sur la version web](captures/etape-w13-importer.png)
 
 `src/app/import.tsx` reprend l'écran 5 de la maquette, en fenêtre modale ouverte par le bouton « + » de la liste.
 

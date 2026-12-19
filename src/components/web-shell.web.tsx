@@ -118,7 +118,8 @@ function OceanFrame({
     if (list.length === 0) return;
     const opened = hasDropTarget();
     dropFiles(list.map(assetFromFile));
-    if (!opened) router.navigate('/import');
+    // `source` : la page d'accueil de l'import (cadre Océan) laisse la place à l'écran qui lit le fichier.
+    if (!opened) router.navigate({ pathname: '/import', params: { source: 'fichier' } });
   };
 
   return (
@@ -479,7 +480,7 @@ function useFileDrop(enabled: boolean): boolean {
       if (files.length === 0) return;
       const opened = hasDropTarget();
       dropFiles(files.map(assetFromFile));
-      if (!opened) router.push('/import');
+      if (!opened) router.push({ pathname: '/import', params: { source: 'fichier' } });
     };
     window.addEventListener('dragenter', onEnter);
     window.addEventListener('dragover', onOver);

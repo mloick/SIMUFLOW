@@ -366,3 +366,5 @@ to{clip-path:inset(0 0 0 0)}
 @media (max-width:1180px){.sfw .forms-two{grid-template-columns:minmax(0,1fr)}.sfw .forms-grid{grid-template-columns:280px minmax(0,1fr)}}
 .sfw .menu-solid{background:rgba(255,255,255,.97)}
 .sfw.dark .menu-solid{background:rgba(16,30,46,.97)}
+.sfw .scan-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px}
+@media (max-width:1180px){.sfw .scan-grid{grid-template-columns:minmax(0,1fr) 320px}}
