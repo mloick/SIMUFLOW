@@ -30,6 +30,7 @@ describe('Menu latéral web', () => {
     expect(railIndexFor('/projet/abc')).toBe(2);
     expect(railIndexFor('/formulaires')).toBe(3);
     expect(railIndexFor('/formulaire')).toBe(3);
+    expect(railIndexFor('/parcours')).toBe(3);
     expect(railIndexFor('/formulaire-modifier')).toBe(3);
     expect(railIndexFor('/import')).toBe(4);
     expect(railIndexFor('/scanner')).toBe(5);

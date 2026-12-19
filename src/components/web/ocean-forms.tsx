@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { processForForm } from '@/data/form-chain';
-import { getShownForm, showSavedForm, useSavedForms, type LinkedWorkflow, type SavedForm } from '@/data/form-store';
+import { showSavedForm, useSavedForms, type LinkedWorkflow, type SavedForm } from '@/data/form-store';
 import { getLocale, useT } from '@/i18n';
 import { visibleQuestions, type FormQuestion } from '@/import/tableau';
 
@@ -125,10 +124,7 @@ function FormDetail({ saved }: { saved: SavedForm }) {
   };
   const fullPath = () => {
     showSavedForm(saved);
-    const shown = getShownForm();
-    const process = shown ? processForForm(shown, 0) : null;
-    if (process) router.push({ pathname: '/simulation/[id]', params: { id: process.id } });
-    else router.push('/formulaire');
+    router.push('/parcours');
   };
 
   return (
