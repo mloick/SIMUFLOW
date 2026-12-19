@@ -20,7 +20,7 @@ Une page pour se repérer vite, avant de lire le code. Le détail est dans [tech
 | Les raccourcis Siri (App Intents, iOS) | `plugins/raccourcis-siri/Raccourcis.swift`, ajouté au projet iOS par `plugins/with-raccourcis-siri.js` |
 | Couleurs (4 palettes), police, espacements | `src/constants/theme.ts` ; palette choisie dans `src/data/palette-setting.ts` |
 | Petites fonctions (pluriel, fichiers, partage, confirmation) | `src/utils/` (`.web.ts` = version navigateur) |
-| Version web sur grand écran (cadre Océan de la maquette : menu, barre du haut, styles) | `src/components/web-shell.web.tsx`, `src/components/web/ocean.css` (sous `.sfw`, éléments du navigateur) ; écrans : `src/components/web/ocean-*.tsx` (tableau de bord, process, projets, formulaires, importer, scanner, réglages) |
+| Version web sur grand écran (cadre Océan de la maquette : menu, barre du haut, styles) | `src/components/web-shell.web.tsx`, `src/components/web/ocean.css` (sous `.sfw`, éléments du navigateur) ; écrans : `src/components/web/ocean-*.tsx` (tableau de bord, process, projets, formulaires, importer, scanner, réglages, connexion) |
 
 ## Règles à suivre
 

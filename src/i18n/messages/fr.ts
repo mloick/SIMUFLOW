@@ -125,6 +125,15 @@ export const fr = {
   webSignIn: {
     title: 'Simulez vos process avant de les lancer.',
     text: 'Modélisez, rejouez chaque cas, puis faites valider chaque partie par son acteur. Pour toute l’équipe projet, quel que soit le secteur.',
+    welcome: 'Bon retour parmi nous',
+    createTitle: 'Créer et activer votre compte',
+    email: 'E-mail',
+    password: 'Mot de passe',
+    passwordCreate: 'Mot de passe (8 caractères minimum)',
+    forgot: 'Mot de passe oublié',
+    createNote: 'Vos process restent sur cet appareil sans compte. Avec un compte, ils vous suivent partout et vous pouvez travailler en équipe.',
+    live: 'Simulation en direct · Gestion d’un incident',
+    chips: ['Incident signalé', 'Qualifier · Support N1', 'Résolu ?', 'Valider · 2 JO', 'Clôturé'],
   },
 
   /** Dépôt d'un fichier sur la fenêtre, version web. */
