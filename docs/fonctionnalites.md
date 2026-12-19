@@ -49,7 +49,7 @@ Cette page-ci ne fait que lister les fonctionnalités et leur état : **Disponib
 - **Corriger un formulaire importé** : une question à la fois, conditions d'affichage, texte d'information avec lien · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#corriger-formulaire)
 - **Fiche Catalog Builder** d'un formulaire, pour le reconstruire pas à pas dans un outil de tickets (ServiceNow) · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#fiche-catalog-builder)
 - **Compte et synchronisation**, hors connexion compris · Disponible · [FAQ](https://mloick.github.io/SIMUFLOW/manuel/#faq)
-- **Version web**, à ajouter à l'écran d'accueil, avec un menu latéral sur grand écran · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#installer)
+- **Version web**, à ajouter à l'écran d'accueil, avec un menu latéral et un tableau de bord sur grand écran · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#installer)
 - **Mises à jour sans réinstaller** · Disponible
 - **Couleurs** (quatre palettes), **mode sombre**, **langue** (français ou anglais), **grands textes** · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#reglages)
 - **Raccourcis Siri** (iPhone, iOS 18 et plus) · Disponible · [guide](https://mloick.github.io/SIMUFLOW/manuel/#reglages)
