@@ -19,7 +19,8 @@ import { fontFaceFor, MaxContentWidth, Radius, Spacing } from '@/constants/theme
 import { readFormBundle, sameWorkbookWorkflow } from '@/data/form-chain';
 import { kindOfDroppedFile, useDroppedFiles } from '@/data/dropped-files';
 import { showForm } from '@/data/form-store';
-import { addImportedProcess } from '@/data/process-store';
+import { addImportedProcess, setProcessProject } from '@/data/process-store';
+import { createProject, useProjects } from '@/data/project-store';
 import { addReadingRules, applyReadingRules, getLearnedHeaders } from '@/data/rules-store';
 import { anonymizeProcess, parseHiddenWords, summarize } from '@/domain';
 import {
@@ -119,6 +120,14 @@ export default function ImportScreen() {
       of: picked,
       indexes: skippedPages.includes(index) ? skippedPages.filter((item) => item !== index) : [...skippedPages, index],
     });
+
+  /** Plusieurs workflows importés ensemble : les garder seuls, les ranger dans un nouveau projet, ou dans un projet existant (son id). */
+  const projects = useProjects();
+  const [projectChoice, setProjectChoice] = useState<{ of: Picked | null; mode: 'none' | 'new' | string; name: string }>(
+    { of: null, mode: 'none', name: '' },
+  );
+  const projectMode = projectChoice.of === picked ? projectChoice.mode : 'none';
+  const projectName = projectChoice.of === picked ? projectChoice.name : defaultProjectName(picked, table);
 
   const chosen = picked?.result.processes[page];
   const anonymizer = useMemo(
@@ -358,6 +367,17 @@ export default function ImportScreen() {
       } else addImportedProcess(process);
     }
     const opened = kept.includes(chosen) ? chosen : kept[0];
+    const project =
+      kept.length > 1 && projectMode === 'new' && projectName.trim()
+        ? createProject(projectName)
+        : kept.length > 1 && projectMode !== 'none' && projectMode !== 'new'
+          ? projects.find((item) => item.id === projectMode)
+          : undefined;
+    if (project) {
+      for (const process of kept) setProcessProject(process.id, project.id);
+      router.replace({ pathname: '/projet/[id]', params: { id: project.id } });
+      return;
+    }
     router.replace({ pathname: '/process/[id]', params: { id: opened.id } });
     if (correct) router.push({ pathname: '/process/modifier/[id]', params: { id: opened.id } });
   };
@@ -563,6 +583,57 @@ export default function ImportScreen() {
           </View>
         )}
 
+        {picked && importCount > 1 && (
+          <View style={styles.sources}>
+            <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
+              {t.importer.toProject}
+            </ThemedText>
+            <View
+              style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
+              accessibilityRole="radiogroup">
+              {[
+                { id: 'none', label: t.importer.noProject },
+                { id: 'new', label: t.importer.newProject(importCount) },
+                ...projects.map((project) => ({ id: project.id, label: t.importer.inProject(project.name) })),
+              ].map((option, index) => (
+                <Pressable
+                  key={option.id}
+                  onPress={() => setProjectChoice({ of: picked, mode: option.id, name: projectName })}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: projectMode === option.id }}
+                  style={[
+                    styles.pageRow,
+                    index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                  ]}>
+                  <SymbolView
+                    name={
+                      projectMode === option.id
+                        ? { ios: 'largecircle.fill.circle', android: 'radio_button_checked' }
+                        : { ios: 'circle', android: 'radio_button_unchecked' }
+                    }
+                    size={22}
+                    tintColor={projectMode === option.id ? theme.primary : theme.textSecondary}
+                  />
+                  <ThemedText style={styles.flex}>{option.label}</ThemedText>
+                </Pressable>
+              ))}
+            </View>
+            {projectMode === 'new' && (
+              <TextInput
+                value={projectName}
+                onChangeText={(text) => setProjectChoice({ of: picked, mode: 'new', name: text })}
+                accessibilityLabel={t.importer.projectName}
+                placeholder={t.importer.projectName}
+                placeholderTextColor={theme.textSecondary}
+                style={[
+                  styles.input,
+                  { color: theme.text, backgroundColor: theme.surface, borderColor: theme.fieldBorder, borderWidth: 1 },
+                ]}
+              />
+            )}
+          </View>
+        )}
+
         {picked && table && situationCount > 0 && (
           <SituationList
             situations={table.situations}
@@ -718,6 +789,13 @@ export default function ImportScreen() {
 }
 
 /** Le workflow d'un template, seul : ses situations, sinon son Fulfillment flow. `null` s'il n'en a pas. */
+/** Le nom proposé pour le projet : celui du formulaire du classeur, sinon le nom du fichier sans extension. */
+function defaultProjectName(picked: Picked | null, table: PickedTable | null): string {
+  const formName = table?.form?.name?.trim();
+  if (formName) return formName;
+  return (picked?.fileName ?? '').replace(/\.[^.]+$/, '');
+}
+
 function templateWorkflow(form: FormTemplate, situations: Situation[], importId: string): ImportResult | null {
   if (situations.length > 0) return situationsToProcesses(situations, `${importId}-situation`);
   const flows = fulfillmentWorkflows(form, `${importId}-flow`);
