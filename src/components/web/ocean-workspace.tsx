@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { startNewTracking } from '@/components/process-detail-screen';
 import { caseView } from '@/components/web/case-view';
+import { firstRoute, onlyCase } from '@/components/web/parcours-line';
 import { OceanDiagram } from '@/components/web/ocean-diagram';
 import { StepActions, StepAfter, StepFields, StepKindChoice, type StepApply } from '@/components/web/ocean-step-edit';
 import { FamilyColors } from '@/constants/theme';
@@ -14,7 +15,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useT } from '@/i18n';
 import { createSimulation } from '@/simulation/engine';
 import { overviewOf, paintFamilies } from '@/simulation/families';
-import { layoutProcess } from '@/simulation/layout';
+import { AIRY_SPACING, layoutProcess } from '@/simulation/layout';
 import { pathCount } from '@/simulation/runs';
 import { formatMoment } from '@/tracking/format';
 import { confirmAction } from '@/utils/confirm';
@@ -38,7 +39,7 @@ export function OceanWorkspace({ process, initialTab = 'apercu' }: { process: Pr
   const shared = useShared(process.id);
   const summary = useMemo(() => summarize(process), [process]);
   const paths = useMemo(() => pathCount(process), [process]);
-  const layout = useMemo(() => layoutProcess(process), [process]);
+  const layout = useMemo(() => layoutProcess(process, AIRY_SPACING), [process]);
   const toFix = summary.errorCount + summary.warningCount;
   const source = process.source ? t.sources[process.source] : '';
   const id = process.id;
@@ -157,9 +158,53 @@ function Overview({ process, layout, onSimulate }: { process: Process; layout: L
   const cloudId = useCloudId(process.id);
   const shared = useShared(process.id);
   const id = process.id;
+  // Un workflow qui commence par un choix (« Quelle situation ? ») : des puces pour n'en voir qu'un cas.
+  const route = useMemo(() => firstRoute(process), [process]);
+  const [caseIndex, setCaseIndex] = useState(-1);
+  const link = route && caseIndex >= 0 ? route.links[caseIndex] : undefined;
+  const shownProcess = useMemo(
+    () => (route && link ? onlyCase(process, route.step.id, link.id) : process),
+    [process, route, link],
+  );
+  const shownLayout = useMemo(
+    () => (shownProcess === process ? layout : layoutProcess(shownProcess, AIRY_SPACING)),
+    [shownProcess, process, layout],
+  );
   return (
     <div className="view stag ws-grid">
-      <OceanDiagram layout={layout} process={process} paint={{ warn }} height={diagramHeight(layout)} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+        {route && (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={caseIndex < 0 ? 'chip-btn on' : 'chip-btn'}
+              aria-pressed={caseIndex < 0}
+              onClick={() => setCaseIndex(-1)}>
+              {w.wholeWorkflow}
+            </button>
+            {route.links.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className={index === caseIndex ? 'chip-btn on' : 'chip-btn'}
+                aria-pressed={index === caseIndex}
+                onClick={() => setCaseIndex(index)}>
+                {item.label || `${index + 1}`}
+              </button>
+            ))}
+          </div>
+        )}
+        <OceanDiagram
+          key={caseIndex}
+          layout={shownLayout}
+          process={shownProcess}
+          paint={{ warn }}
+          height={diagramHeight(shownLayout)}
+          minScale={0.6}
+          zoomable
+          fitLabel={w.fitAll}
+        />
+      </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {issues.length > 0 ? (
           <div className="card glass warm">
@@ -252,7 +297,7 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
   // « Ce cas » : seulement le cas étudié, en grand ; « Tout le workflow » : le schéma entier.
   const [whole, setWhole] = useState(false);
   const study = useMemo(() => caseView(process, state.trail), [process, state.trail]);
-  const caseLayout = useMemo(() => layoutProcess(study.process), [study.process]);
+  const caseLayout = useMemo(() => layoutProcess(study.process, AIRY_SPACING), [study.process]);
   const shownLayout = whole ? layout : caseLayout;
   const caseSplit = study.chosen !== null || study.waiting !== null;
   /** Revient à l'aiguillage du cas choisi, pour en prendre un autre. */

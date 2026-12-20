@@ -16,7 +16,7 @@ import {
   type Step,
 } from '@/domain';
 import { useT } from '@/i18n';
-import { layoutProcess } from '@/simulation/layout';
+import { AIRY_SPACING, layoutProcess } from '@/simulation/layout';
 import { confirmAction } from '@/utils/confirm';
 
 /**
@@ -57,7 +57,7 @@ export function OceanProcessEditor({ process: original }: { process: Process }) 
   const index = found >= 0 ? found : 0;
   const step = draft.steps[index];
   const total = draft.steps.length;
-  const layout = useMemo(() => layoutProcess(draft), [draft]);
+  const layout = useMemo(() => layoutProcess(draft, AIRY_SPACING), [draft]);
   const issues = useMemo(() => diagnose(draft).filter((issue) => issue.severity !== 'info').length, [draft]);
 
   const apply: StepApply = (next, select) => {

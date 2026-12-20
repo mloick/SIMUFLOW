@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { Process } from '@/domain';
+import { shortTitle } from '@/components/web/parcours-line';
 import { isDiamond, type DiagramLayout } from '@/simulation/layout';
 
 /**
@@ -232,8 +233,9 @@ export function OceanDiagram({
                 cursor: onStep ? 'pointer' : 'default',
               }}
               tabIndex={onStep ? 0 : -1}
+              title={node.title}
               onClick={onStep ? () => onStep(node.id) : undefined}>
-              {node.title}
+              {shortTitle(node.title, 48)}
             </button>
           );
         })}
