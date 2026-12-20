@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildParcoursMap, stepsAtLevel, type ForkKind, type MapNode } from '@/components/web/parcours-map';
+import { firstRoute, onlyCase, shortTitle } from '@/components/web/parcours-line';
 import { buildParcours, elapsedDays } from '@/components/web/parcours-model';
 import { useShownForm } from '@/data/form-store';
 import { useT } from '@/i18n';
@@ -29,33 +30,52 @@ export function OceanParcours() {
   const [choice, setChoice] = useState(0);
   const [phase, setPhase] = useState(0);
   const [running, setRunning] = useState(true);
-  const parcours = useMemo(
+  /** Le cas suivi : une sortie du premier aiguillage (« Quelle situation ? »), ou -1 pour tous. */
+  const [caseIndex, setCaseIndex] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const base = useMemo(
     () => (shown ? buildParcours(shown.form, shown.workflow, choice, w.sample) : null),
     [shown, choice, w.sample],
   );
+  const route = useMemo(() => (base?.process ? firstRoute(base.process) : null), [base]);
+  const caseLabel =
+    route && caseIndex >= 0 ? route.links[Math.min(caseIndex, route.links.length - 1)]?.label : undefined;
+  // Le formulaire d'exemple répond comme le cas suivi, quand une de ses questions propose ce cas.
+  const parcours = useMemo(
+    () => (shown && caseLabel ? buildParcours(shown.form, shown.workflow, choice, w.sample, caseLabel) : base),
+    [shown, choice, w.sample, caseLabel, base],
+  );
   const stations = parcours?.stations ?? [];
   const answers = useMemo(() => parcours?.fields.map((field) => field.value) ?? [], [parcours]);
+  const followed = useMemo(() => {
+    const process = parcours?.process ?? null;
+    if (!process || !route || caseIndex < 0) return process;
+    const link = route.links[Math.min(caseIndex, route.links.length - 1)];
+    return link ? onlyCase(process, route.step.id, link.id) : process;
+  }, [parcours, route, caseIndex]);
   const map = useMemo(
-    () => (parcours?.process ? buildParcoursMap(parcours.process, answers) : { nodes: [], levels: 0, stepCount: 0 }),
-    [parcours, answers],
+    () => (followed ? buildParcoursMap(followed, answers) : { nodes: [], levels: 0, stepCount: 0 }),
+    [followed, answers],
   );
   // 0 : remplissage, 1 : envoi, puis un pas par niveau de la carte, et la fin.
   const last = map.levels + 2;
 
   // Une carte plus large que l'écran défile toute seule jusqu'à l'étape en cours (au milieu au départ).
   const scroller = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   useEffect(() => {
     const box = scroller.current;
-    if (!box || box.scrollWidth <= box.clientWidth) return;
+    if (!box) return;
     const on = box.querySelector<HTMLElement>('.on');
     if (!on) {
-      box.scrollTo({ left: (box.scrollWidth - box.clientWidth) / 2, behavior: 'smooth' });
+      box.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
       return;
     }
     const target = on.getBoundingClientRect();
     const frame = box.getBoundingClientRect();
     const left = box.scrollLeft + target.left + target.width / 2 - (frame.left + frame.width / 2);
-    box.scrollTo({ left, behavior: 'smooth' });
+    const top = box.scrollTop + target.top + target.height / 2 - (frame.top + frame.height / 2);
+    box.scrollTo({ left, top, behavior: 'smooth' });
   }, [phase, map]);
 
   // La lecture avance d'une étape à la fois, puis s'arrête à la fin.
@@ -97,9 +117,21 @@ export function OceanParcours() {
     if (phase >= last) setPhase(0);
     setRunning(true);
   };
-  const other = () => {
-    setChoice((current) => current + 1);
+  const pickChoice = (index: number) => {
+    setChoice(index);
+    setCaseIndex(0);
     restart();
+  };
+  const pickCase = (index: number) => {
+    setCaseIndex(index);
+    restart();
+  };
+  const zoomTo = (next: number) => setZoom(Math.min(2, Math.max(0.3, Math.round(next * 20) / 20)));
+  const fitAll = () => {
+    const box = scroller.current;
+    const inner = box?.firstElementChild as HTMLElement | null;
+    if (!box || !inner) return;
+    zoomTo(Math.min(1, (box.clientWidth - 24) / (inner.scrollWidth / zoom)));
   };
 
   const level = phase - 1;
@@ -109,7 +141,7 @@ export function OceanParcours() {
   const chooser = parcours.fields.find((field) => field.chooses);
   const here = phase >= 2 && !done ? stepsAtLevel(map.nodes, level) : [];
   const shortest = elapsedDays(stations, stations.length);
-  const paths = parcours.process ? pathCount(parcours.process) : null;
+  const paths = followed ? pathCount(followed) : null;
   const state = (nodeLevel: number | null): string =>
     nodeLevel === null ? '' : done || nodeLevel < level ? 'done' : nodeLevel === level ? 'on' : 'todo';
   const phaseTitle =
@@ -155,14 +187,139 @@ export function OceanParcours() {
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '290px minmax(0, 1fr)',
-          gap: 16,
-          alignItems: 'start',
-        }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {(parcours.choices.length > 1 || route) && (
+        <div className="card glass" style={{ padding: 18, gap: 10 }}>
+          {parcours.choices.length > 1 && (
+            <>
+              <p className="k">{parcours.chooserLabel ?? w.pickCase}</p>
+              <div className="pl-chips">
+                {parcours.choices.map((label, index) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={index === parcours.choice ? 'chip-btn on' : 'chip-btn'}
+                    aria-pressed={index === parcours.choice}
+                    onClick={() => pickChoice(index)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {route && (
+            <>
+              <p className="k">{route.step.title || w.pickCase}</p>
+              <div className="pl-chips">
+                {route.links.map((link, index) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    className={index === caseIndex ? 'chip-btn on' : 'chip-btn'}
+                    aria-pressed={index === caseIndex}
+                    onClick={() => pickCase(index)}>
+                    {link.label || w.case(index + 1)}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className={caseIndex < 0 ? 'chip-btn on' : 'chip-btn'}
+                  aria-pressed={caseIndex < 0}
+                  onClick={() => pickCase(-1)}>
+                  {w.allCases}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="card glass" style={{ padding: 22, gap: 8, minWidth: 0 }}>
+        <div className="row-between" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <div>
+            <p className="k">{w.workflow}</p>
+            <p className="h3">
+              {parcours.processName ? w.steps(parcours.processName, map.stepCount, paths?.count ?? 0) : w.noWorkflow}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            {parcours.slaDays ? <span className="chip n">{w.sla(w.days(parcours.slaDays))}</span> : null}
+            <button type="button" className="chip-btn" aria-label="Zoom −" onClick={() => zoomTo(zoom / 1.25)}>
+              −
+            </button>
+            <button type="button" className="chip-btn" onClick={() => zoomTo(1)}>
+              {Math.round(zoom * 100)} %
+            </button>
+            <button type="button" className="chip-btn" aria-label="Zoom +" onClick={() => zoomTo(zoom * 1.25)}>
+              +
+            </button>
+            <button type="button" className="chip-btn" onClick={fitAll}>
+              {w.zoomFit}
+            </button>
+          </div>
+        </div>
+        {map.nodes.length > 0 && (
+          <div
+            className="pl-scroll"
+            ref={scroller}
+            onWheel={(event) => {
+              if (!event.ctrlKey && !event.metaKey) return;
+              event.preventDefault();
+              zoomTo(zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1));
+            }}
+            onMouseDown={(event) => {
+              const box = scroller.current;
+              if (!box || (event.target as HTMLElement).closest('button')) return;
+              drag.current = { x: event.clientX, y: event.clientY, left: box.scrollLeft, top: box.scrollTop };
+            }}
+            onMouseMove={(event) => {
+              const box = scroller.current;
+              if (!drag.current || !box) return;
+              box.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
+              box.scrollTop = drag.current.top - (event.clientY - drag.current.y);
+            }}
+            onMouseUp={() => (drag.current = null)}
+            onMouseLeave={() => (drag.current = null)}>
+            <div className="pl-line" style={{ zoom }}>
+              <span className={`pl-start ${phase >= 1 ? 'done' : 'on'}`}>
+                <i />
+                <b>{w.startLabel}</b>
+              </span>
+              <span className={phase >= 2 ? 'pl-con done' : 'pl-con'} />
+              <LineNodes nodes={map.nodes} state={state} onLevel={(n) => go(n + 1)} w={w} untitled={t.untitled} />
+            </div>
+          </div>
+        )}
+        {map.nodes.length > 0 && (
+          <p className="p" style={{ fontSize: 12 }}>
+            {w.lineHint}
+          </p>
+        )}
+        {map.nodes.length > 0 && (
+          <div className="pm-legend">
+            <span>
+              <i className="pm-dia decision" />
+              {w.legendDecision}
+            </span>
+            <span>
+              <i className="pm-dia route" />
+              {w.legendRoute}
+            </span>
+            <span>
+              <i className="pm-dia parallel" />
+              {w.legendParallel}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+            gap: 16,
+            alignItems: 'start',
+          }}>
           <div className={done ? 'glass pnow fin' : 'glass pnow'} key={`now-${phase}`}>
             <p className="k">{w.stepOf(phase + 1, last + 1)}</p>
             <p className="h2">{phaseTitle}</p>
@@ -202,11 +359,6 @@ export function OceanParcours() {
                 <button type="button" className="btn" onClick={restart}>
                   {w.again}
                 </button>
-                {parcours.choices.length > 1 && (
-                  <button type="button" className="btn gh" onClick={other}>
-                    {w.other}
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -247,48 +399,13 @@ export function OceanParcours() {
             <div className={phase >= 1 ? 'psend ok' : 'psend'}>{phase >= 1 ? w.sent : w.sendButton}</div>
           </div>
         </div>
-
-        <div className="card glass" style={{ padding: 22, gap: 8, minWidth: 0 }}>
-          <div className="row-between" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <div>
-              <p className="k">{w.workflow}</p>
-              <p className="h3">
-                {parcours.processName ? w.steps(parcours.processName, map.stepCount, paths?.count ?? 0) : w.noWorkflow}
-              </p>
-            </div>
-            {parcours.slaDays ? <span className="chip n">{w.sla(w.days(parcours.slaDays))}</span> : null}
-          </div>
-          {map.nodes.length > 0 && (
-            <div className="pmap-scroll" ref={scroller}>
-              <div className="pmap">
-                <MapNodes nodes={map.nodes} state={state} onLevel={(n) => go(n + 1)} w={w} untitled={t.untitled} />
-              </div>
-            </div>
-          )}
-          {map.nodes.length > 0 && (
-            <div className="pm-legend">
-              <span>
-                <i className="pm-dia decision" />
-                {w.legendDecision}
-              </span>
-              <span>
-                <i className="pm-dia route" />
-                {w.legendRoute}
-              </span>
-              <span>
-                <i className="pm-dia parallel" />
-                {w.legendParallel}
-              </span>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
 }
 
-/** La carte, une colonne : étapes, embranchements (branches côte à côte), renvois et fins. */
-function MapNodes({
+/** Le parcours en ligne, de gauche à droite : étapes, embranchements (branches l'une sous l'autre), renvois et fins. */
+function LineNodes({
   nodes,
   state,
   onLevel,
@@ -302,83 +419,103 @@ function MapNodes({
   untitled: string;
 }) {
   return (
-    <div className="pm-col">
+    <div className="pl-row">
       {nodes.map((node, i) => {
-        const line = i > 0 ? <span className="pm-v" /> : null;
+        const before = i > 0 ? <span className={`pl-con ${conState(node, state)}`} /> : null;
         if (node.type === 'step') {
+          const who = [node.actor, node.duration ? w.days(node.duration) : null].filter(Boolean).join(' · ');
           return (
-            <div key={node.id} className="pm-col">
-              {line}
-              <button type="button" className={`pm-st ${state(node.level)}`} onClick={() => onLevel(node.level)}>
-                <span className="pm-n">{node.level}</span>
-                <span className="pm-tx">
-                  <span className="pm-tt">{node.title || untitled}</span>
-                  {(node.actor || node.duration) && (
-                    <span className="pm-who">
-                      {[node.actor, node.duration ? w.days(node.duration) : null].filter(Boolean).join(' · ')}
-                    </span>
-                  )}
-                </span>
+            <div key={node.id} className="pl-row">
+              {before}
+              <button
+                type="button"
+                className={`pl-st ${state(node.level)}`}
+                title={node.title}
+                onClick={() => onLevel(node.level)}>
+                <b>{shortTitle(node.title) || untitled}</b>
+                {who && <small>{who}</small>}
               </button>
             </div>
           );
         }
         if (node.type === 'end') {
           return (
-            <div key={node.id} className="pm-col">
-              {line}
-              <button type="button" className={`pm-end ${state(node.level)}`} onClick={() => onLevel(node.level)}>
-                {w.endLabel(node.title)}
+            <div key={node.id} className="pl-row">
+              {before}
+              <button
+                type="button"
+                className={`pl-end ${state(node.level)}`}
+                title={node.title}
+                onClick={() => onLevel(node.level)}>
+                <i />
+                <b>{shortTitle(node.title) || w.endLabel('')}</b>
               </button>
             </div>
           );
         }
         if (node.type === 'goto') {
           return (
-            <div key={`goto-${node.id}-${i}`} className="pm-col">
-              {line}
-              <span className={node.loop ? 'pm-goto loop' : 'pm-goto'}>
-                {node.loop ? w.backTo(node.title || untitled) : w.goesTo(node.title || untitled)}
+            <div key={`goto-${node.id}-${i}`} className="pl-row">
+              {before}
+              <span className={node.loop ? 'pl-goto loop' : 'pl-goto'} title={node.title}>
+                {node.loop
+                  ? w.backTo(shortTitle(node.title) || untitled)
+                  : w.goesTo(shortTitle(node.title) || untitled)}
               </span>
             </div>
           );
         }
-        const anyChosen = node.branches.some((branch) => branch.chosen);
         return (
-          <div key={`fork-${node.id}`} className="pm-col">
-            {line}
+          <div key={`fork-${node.id}`} className="pl-row">
+            {before}
             <button
               type="button"
-              className={`pm-head ${state(node.level)}`}
+              className={`pl-head ${node.kind} ${state(node.level)}`}
+              title={node.title}
               disabled={node.level === null}
               onClick={() => node.level !== null && onLevel(node.level)}>
-              <i className={`pm-dia ${node.kind}`} />
-              {node.kind === 'decision' ? node.title || untitled : node.kind === 'route' ? w.route : w.parallel}
+              <i>{node.kind === 'parallel' ? <em>+</em> : null}</i>
+              <span>
+                {node.kind === 'decision'
+                  ? shortTitle(node.title, 26) || untitled
+                  : node.kind === 'route'
+                    ? w.route
+                    : w.parallel}
+              </span>
             </button>
-            <div className={`pm-fork ${node.kind}`}>
+            <div className={`pl-fork ${node.kind}${node.joined ? ' joined' : ''}`}>
               {node.branches.map((branch, b) => (
-                <div key={`${node.id}-${b}`} className={anyChosen && !branch.chosen ? 'pm-br dim' : 'pm-br'}>
-                  <span className={`pm-lbl ${labelClass(node.kind, branch.label)}`}>
+                <div key={`${node.id}-${b}`} className="pl-br">
+                  <span className={`pl-lbl ${labelClass(node.kind, branch.label)}`}>
                     {branch.label ?? (node.kind === 'parallel' ? w.branch(b + 1) : w.case(b + 1))}
                   </span>
                   {branch.nodes.length > 0 ? (
-                    <MapNodes nodes={branch.nodes} state={state} onLevel={onLevel} w={w} untitled={untitled} />
+                    <LineNodes nodes={branch.nodes} state={state} onLevel={onLevel} w={w} untitled={untitled} />
                   ) : (
-                    <span className="pm-goto">{w.direct}</span>
+                    <span className="pl-goto">{w.direct}</span>
                   )}
+                  <span className="pl-fill" />
                 </div>
               ))}
             </div>
             {node.joined && (
-              <span className="pm-join">
-                {node.kind === 'parallel' ? w.joinAll : w.joinBranches(node.branches.length)}
-              </span>
+              <span
+                className="pl-join"
+                title={node.kind === 'parallel' ? w.joinAll : w.joinBranches(node.branches.length)}
+              />
             )}
           </div>
         );
       })}
     </div>
   );
+}
+
+/** Le trait qui mène à une étape se remplit quand la lecture l'atteint. */
+function conState(node: MapNode, state: (level: number | null) => string): string {
+  const level = node.type === 'step' || node.type === 'end' ? node.level : node.type === 'fork' ? node.level : null;
+  const value = state(level);
+  return value === 'done' || value === 'on' ? 'done' : '';
 }
 
 function labelClass(kind: ForkKind, label: string | null) {
