@@ -15,7 +15,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { SymbolView, type SymbolViewProps } from '@/components/symbol';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { processForForm, startFormTracking, syncShownWorkflowEdits } from '@/data/form-chain';
+import { keepFormWorkflow, processForForm, startFormTracking, syncShownWorkflowEdits } from '@/data/form-chain';
 import {
   anonymizeShown,
   keepSentAnswers,
@@ -198,6 +198,7 @@ export default function FormScreen() {
   };
   const keep = () => {
     const id = saveForm(form, shown?.source ?? '', workflow);
+    if (shown && workflow) keepFormWorkflow({ ...shown, workflow });
     markShownSaved(id);
     setSavedId(id);
   };

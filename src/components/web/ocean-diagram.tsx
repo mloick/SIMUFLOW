@@ -41,6 +41,8 @@ export function OceanDiagram({
   focus,
   onManualScroll,
   minScale = 0,
+  zoomable = false,
+  fitLabel = 'Ajuster',
 }: {
   layout: DiagramLayout;
   process: Process;
@@ -54,6 +56,10 @@ export function OceanDiagram({
   onManualScroll?: () => void;
   /** Plus petite échelle : en dessous, le schéma garde cette taille et défile en largeur (aperçu étroit). */
   minScale?: number;
+  /** Boutons −, %, +, Ajuster ; Ctrl + molette zoome, et le schéma se déplace en le glissant. */
+  zoomable?: boolean;
+  /** Libellé du bouton qui fait tenir tout le schéma. */
+  fitLabel?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -65,7 +71,17 @@ export function OceanDiagram({
     return () => observer.disconnect();
   }, []);
 
-  const scale = width > 0 ? Math.max(minScale, Math.min(MAX_SCALE, width / Math.max(layout.width, 1))) : 1;
+  /** Zoom choisi à la main ; `null` : l'échelle d'office (adaptée à la largeur), « fit » : tout le schéma tient. */
+  const [zoom, setZoom] = useState<number | 'fit' | null>(null);
+  const fitWidth = width > 0 ? Math.min(MAX_SCALE, width / Math.max(layout.width, 1)) : 1;
+  const fitAll = Math.min(fitWidth, (height - 16) / Math.max(layout.height, 1));
+  const scale =
+    zoom === 'fit' ? fitAll : typeof zoom === 'number' ? zoom : width > 0 ? Math.max(minScale, fitWidth) : 1;
+  const zoomBy = (factor: number) => {
+    onManualScroll?.();
+    setZoom(Math.min(2, Math.max(0.2, Math.round(scale * factor * 20) / 20)));
+  };
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
   const left = Math.max(0, (width - layout.width * scale) / 2);
   const target = focus ? layout.nodes.get(focus) : undefined;
   useEffect(() => {
@@ -84,13 +100,34 @@ export function OceanDiagram({
   const active = paint.active ? layout.nodes.get(paint.active) : undefined;
   const labels = new Map(process.links.map((link) => [link.id, link.label]));
 
-  return (
+  const diagram = (
     <div
       ref={box}
       className="sch glass sch-scroll"
-      style={{ height }}
-      onWheel={onManualScroll}
-      onTouchMove={onManualScroll}>
+      style={{ height, cursor: zoomable ? 'grab' : undefined }}
+      onWheel={(event) => {
+        if (zoomable && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+          return;
+        }
+        onManualScroll?.();
+      }}
+      onTouchMove={onManualScroll}
+      onMouseDown={(event) => {
+        const element = box.current;
+        if (!zoomable || !element || (event.target as HTMLElement).closest('button')) return;
+        drag.current = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
+        onManualScroll?.();
+      }}
+      onMouseMove={(event) => {
+        const element = box.current;
+        if (!drag.current || !element) return;
+        element.scrollLeft = drag.current.left - (event.clientX - drag.current.x);
+        element.scrollTop = drag.current.top - (event.clientY - drag.current.y);
+      }}
+      onMouseUp={() => (drag.current = null)}
+      onMouseLeave={() => (drag.current = null)}>
       <div
         style={{
           position: 'relative',
@@ -203,6 +240,26 @@ export function OceanDiagram({
         {active && (
           <div className="tok" style={{ left: active.x + active.width / 2, top: active.y - 6 }} aria-hidden="true" />
         )}
+      </div>
+    </div>
+  );
+  if (!zoomable) return diagram;
+  return (
+    <div style={{ position: 'relative' }}>
+      {diagram}
+      <div className="zoom-bar" role="group" aria-label="Zoom">
+        <button type="button" className="chip-btn" aria-label="Zoom −" onClick={() => zoomBy(1 / 1.25)}>
+          −
+        </button>
+        <button type="button" className="chip-btn" aria-label="100 %" onClick={() => setZoom(1)}>
+          {Math.round(scale * 100)} %
+        </button>
+        <button type="button" className="chip-btn" aria-label="Zoom +" onClick={() => zoomBy(1.25)}>
+          +
+        </button>
+        <button type="button" className={zoom === 'fit' ? 'chip-btn on' : 'chip-btn'} onClick={() => setZoom('fit')}>
+          {fitLabel}
+        </button>
       </div>
     </div>
   );

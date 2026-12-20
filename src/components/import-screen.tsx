@@ -37,6 +37,7 @@ import {
   readTableFile,
   sheetGrid,
   sheetToProcessWithColumns,
+  situationFamilies,
   situationsToProcesses,
   TABLE_FILE_TYPES,
   workbookToProcesses,
@@ -109,6 +110,15 @@ export default function ImportScreen() {
   const [hiddenWords, setHiddenWords] = useState('');
   /** Texte collé ou lu dans un .txt (source « Texte »). */
   const [text, setText] = useState('');
+
+  /** Les process décochés (pas importés), pour le fichier lu en ce moment. */
+  const [unchecked, setUnchecked] = useState<{ of: Picked | null; indexes: number[] }>({ of: null, indexes: [] });
+  const skippedPages = unchecked.of === picked ? unchecked.indexes : [];
+  const toggleImported = (index: number) =>
+    setUnchecked({
+      of: picked,
+      indexes: skippedPages.includes(index) ? skippedPages.filter((item) => item !== index) : [...skippedPages, index],
+    });
 
   const chosen = picked?.result.processes[page];
   const anonymizer = useMemo(
@@ -335,9 +345,21 @@ export default function ImportScreen() {
       setNameMissing(true);
       return;
     }
-    addImportedProcess({ ...(anonymizer?.process ?? chosen), name: anonymizer ? anonymizer.text(trimmed) : trimmed });
-    router.replace({ pathname: '/process/[id]', params: { id: chosen.id } });
-    if (correct) router.push({ pathname: '/process/modifier/[id]', params: { id: chosen.id } });
+    // Plusieurs pages, onglets ou rubriques : chaque process coché est importé ; le nom saisi vaut pour celui de l'aperçu.
+    const all = picked?.result.processes ?? [chosen];
+    const kept = all.length > 1 ? all.filter((_, index) => !skippedPages.includes(index)) : [chosen];
+    if (kept.length === 0) return;
+    for (const process of [...kept].reverse()) {
+      if (process === chosen) {
+        addImportedProcess({ ...(anonymizer?.process ?? chosen), name: anonymizer ? anonymizer.text(trimmed) : trimmed });
+      } else if (anonymous) {
+        const other = anonymizeProcess(process, { hidden: parseHiddenWords(hiddenWords) });
+        addImportedProcess({ ...other.process, name: other.text(process.name) });
+      } else addImportedProcess(process);
+    }
+    const opened = kept.includes(chosen) ? chosen : kept[0];
+    router.replace({ pathname: '/process/[id]', params: { id: opened.id } });
+    if (correct) router.push({ pathname: '/process/modifier/[id]', params: { id: opened.id } });
   };
 
   /** Formulaire et workflow (situations ou Fulfillment flow) dans le même classeur : ils sont liés d'office. */
@@ -360,6 +382,14 @@ export default function ImportScreen() {
   /** Les situations viennent après les process des onglets « process ». */
   const sheetPageCount = picked?.situationsFrom ?? pageCount;
   const situationCount = pageCount - sheetPageCount;
+  const importCount = pageCount > 1 ? pageCount - skippedPages.length : chosen ? 1 : 0;
+  /** Une situation lue mène à la rubrique (process) qui la contient. */
+  const pageOfSituation = (index: number) => {
+    const situation = table?.situations[index];
+    const families = situationFamilies(table?.situations ?? []);
+    const family = families.findIndex((item) => item.situations.includes(situation!));
+    return sheetPageCount + Math.max(family, 0);
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -484,40 +514,51 @@ export default function ImportScreen() {
           />
         )}
 
-        {picked && (sheetPageCount > 1 || (sheetPageCount === 1 && situationCount > 0)) && (
+        {picked && pageCount > 1 && (
           <View style={styles.sources}>
             <ThemedText type="smallBold" themeColor="textSecondary" accessibilityRole="header">
-              {table ? t.importer.sheetToImport : t.importer.pageToImport}
+              {t.importer.toImportMany}
             </ThemedText>
-            <View
-              style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}
-              accessibilityRole="radiogroup">
-              {picked.result.processes.slice(0, sheetPageCount).map((process, index) => (
-                <Pressable
-                  key={process.id}
-                  onPress={() => choosePage(index)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: index === page }}
-                  style={[
-                    styles.pageRow,
-                    index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
-                    index === page && { backgroundColor: theme.primaryBackground },
-                  ]}>
-                  <SymbolView
-                    name={
-                      index === page
-                        ? { ios: 'largecircle.fill.circle', android: 'radio_button_checked' }
-                        : { ios: 'circle', android: 'radio_button_unchecked' }
-                    }
-                    size={22}
-                    tintColor={index === page ? theme.primary : theme.textSecondary}
-                  />
-                  <ThemedText style={styles.flex}>{process.name}</ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {t.format.count(process.steps.length, t.words.step)}
-                  </ThemedText>
-                </Pressable>
-              ))}
+            <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+              {picked.result.processes.map((process, index) => {
+                const on = !skippedPages.includes(index);
+                return (
+                  <View
+                    key={process.id}
+                    style={[
+                      styles.pageRow,
+                      index > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                      index === page && { backgroundColor: theme.primaryBackground },
+                    ]}>
+                    <Pressable
+                      onPress={() => toggleImported(index)}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: on }}
+                      accessibilityLabel={t.importer.toggleLabel(process.name, on)}
+                      hitSlop={8}>
+                      <SymbolView
+                        name={
+                          on
+                            ? { ios: 'checkmark.square.fill', android: 'check_box' }
+                            : { ios: 'square', android: 'check_box_outline_blank' }
+                        }
+                        size={22}
+                        tintColor={on ? theme.primary : theme.textSecondary}
+                      />
+                    </Pressable>
+                    <Pressable
+                      onPress={() => choosePage(index)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: index === page }}
+                      style={styles.pageName}>
+                      <ThemedText style={styles.flex}>{process.name}</ThemedText>
+                      <ThemedText type="small" themeColor="textSecondary">
+                        {t.format.count(process.steps.length, t.words.step)}
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                );
+              })}
             </View>
           </View>
         )}
@@ -525,8 +566,8 @@ export default function ImportScreen() {
         {picked && table && situationCount > 0 && (
           <SituationList
             situations={table.situations}
-            selected={page - sheetPageCount}
-            onSelect={(index) => choosePage(sheetPageCount + index)}
+            selected={-1}
+            onSelect={(index) => choosePage(pageOfSituation(index))}
             skipped={table.skipped}
           />
         )}
@@ -632,9 +673,9 @@ export default function ImportScreen() {
           <PrimaryButton label={t.importer.fillForm} onPress={openTableForm} />
         ) : (
           <PrimaryButton
-            label={t.importer.import}
+            label={importCount > 1 ? t.importer.importMany(importCount) : t.importer.import}
             onPress={() => submit()}
-            disabled={!chosen}
+            disabled={!chosen || importCount === 0}
             accessibilityLabel={chosen ? t.importer.importLabel : t.importer.importDisabled}
           />
         )}
@@ -790,6 +831,13 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     minHeight: 48,
     paddingHorizontal: Spacing.three,
+  },
+  pageName: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    minHeight: 48,
   },
   notice: {
     flexDirection: 'row',

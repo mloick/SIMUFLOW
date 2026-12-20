@@ -71,6 +71,16 @@ export type Parcours = {
 
 const firstLine = (label: string) => label.split('\n')[0] ?? '';
 
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+/** Un choix du formulaire et un cas du workflow qui portent le même nom (aux accents et majuscules près). */
+const sameLabel = (option: string, label: string) => plain(option) === plain(label);
+
 /** Le choix qui affiche le plus de questions suivantes ; le premier sinon. */
 function unlockingChoice(question: FormQuestion, form: FormTemplate): string | undefined {
   const choices = answersOf(question);
@@ -139,6 +149,8 @@ export function buildParcours(
   workflow: LinkedWorkflow | null,
   choice: number,
   sample: SampleValues,
+  /** Le cas suivi dans le workflow (« PV de livraison ») : une question qui le propose y répond. */
+  caseLabel?: string,
 ): Parcours {
   const labels = workflow ? pathLabels(workflow) : [];
   const link = labels.length > 0 ? findLabelLink(form, labels) : null;
@@ -150,7 +162,12 @@ export function buildParcours(
   const answers: FormAnswers = {};
   for (const question of form.questions) {
     if (!expectsAnswer(question)) continue;
-    const forced = link && question.n === link.question.n ? chosenOption : undefined;
+    const forced =
+      link && question.n === link.question.n
+        ? chosenOption
+        : caseLabel
+          ? answersOf(question).find((option) => sameLabel(option, caseLabel))
+          : undefined;
     answers[question.n] = sampleAnswer(question, form, sample, forced);
   }
   const shown = visibleQuestions(form.questions, answers).filter(expectsAnswer);
