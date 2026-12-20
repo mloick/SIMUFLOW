@@ -25,7 +25,12 @@ import {
  */
 
 /** Valeurs d'exemple, dans la langue de l'app. Toutes fictives. */
-export type SampleValues = { text: string; email: string; date: string; file: string };
+export type SampleValues = {
+  text: string;
+  email: string;
+  date: string;
+  file: string;
+};
 
 export type ParcoursField = {
   n: number;
@@ -57,6 +62,8 @@ export type Parcours = {
   chooserLabel: string | null;
   pathLabel: string | null;
   processName: string | null;
+  /** Le workflow suivi par cette demande (la page ou la situation choisie), pour la carte du parcours. */
+  process: Process | null;
   stations: ParcoursStation[];
   /** Délai promis au demandeur (SLA), en jours ouvrés, s'il est connu. */
   slaDays: number | null;
@@ -179,6 +186,7 @@ export function buildParcours(
     chooserLabel: link ? firstLine(link.question.label) : null,
     pathLabel,
     processName: process?.name ?? null,
+    process,
     stations: process ? stationsOf(process) : [],
     slaDays,
   };
