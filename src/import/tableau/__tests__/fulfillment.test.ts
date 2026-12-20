@@ -149,23 +149,35 @@ describe('fulfillmentWorkflows : un flow qui décrit plusieurs cas', () => {
   };
 
   it('range les tasks par cas, sans le nom du cas', () => {
-    expect(fulfillmentCases(cases)?.map((item) => [item.label, item.tasks.map((task) => task.description)])).toEqual([
+    expect(fulfillmentCases(cases)?.cases.map((item) => [item.label, item.tasks.map((task) => task.description)])).toEqual([
       ['Pièce manquante', ['Fournir le document', 'Classer le document']],
       ['Erreur de prix', ['Corriger la facture', 'Prévenir le client']],
     ]);
   });
 
-  it('fait un workflow par cas, sans parallèle entre deux cas qui ont la même séquence', () => {
-    const workflows = fulfillmentWorkflows(cases, 'flow');
-    expect(workflows.map((process) => process.name)).toEqual(['Dossier · Pièce manquante', 'Dossier · Erreur de prix']);
-    for (const process of workflows) expect(process.steps.some((step) => step.kind === 'parallel')).toBe(false);
-    expect(workflows[1].steps.map((step) => step.title)).toEqual([
-      'Remplir et envoyer le formulaire',
+  it('fait un seul workflow qui commence par le choix du cas, sans parallèle entre deux cas', () => {
+    const [process, ...others] = fulfillmentWorkflows(cases, 'flow');
+    expect(others).toHaveLength(0);
+    expect(process.name).toBe('Dossier');
+    expect(process.steps.some((step) => step.kind === 'parallel')).toBe(false);
+    const choice = process.steps.find((step) => step.kind === 'decision')!;
+    expect(choice.title).toBe('Sous-rubrique ?');
+    const exits = process.links.filter((link) => link.from === choice.id);
+    expect(exits.map((link) => link.label)).toEqual(['Pièce manquante', 'Erreur de prix']);
+    const titles = (stepId: string): string[] => {
+      const step = process.steps.find((item) => item.id === stepId)!;
+      if (step.kind === 'end') return [step.title];
+      const next = process.links.find((link) => link.from === stepId)!;
+      return [step.title, ...titles(next.to)];
+    };
+    expect(titles(exits[1].to)).toEqual([
       'Ticket créé et attribué',
       'Task 1 : Corriger la facture',
       'Task 2 : Prévenir le client',
       'Ticket clôturé',
     ]);
+    // Une seule clôture, commune aux deux cas.
+    expect(process.steps.filter((step) => step.kind === 'end')).toHaveLength(1);
   });
 
   it('trouve le cas même quand son nom contient déjà un tiret', () => {
@@ -177,7 +189,7 @@ describe('fulfillmentWorkflows : un flow qui décrit plusieurs cas', () => {
         { n: 2, description: 'Erreur de prix – Corriger la facture', group: null, sequence: '1' },
       ],
     };
-    expect(fulfillmentCases(withDash)?.map((item) => [item.label, item.tasks[0].description])).toEqual([
+    expect(fulfillmentCases(withDash)?.cases.map((item) => [item.label, item.tasks[0].description])).toEqual([
       ['Autre(s) - divers', 'Fournir le document'],
       ['Erreur de prix', 'Corriger la facture'],
     ]);

@@ -13,15 +13,18 @@
  *
  * Plusieurs cas dans un même flow : quand chaque task commence par le nom
  * d'un choix du formulaire (« PV de livraison – Fournir le doc »), les tasks
- * sont rangées par cas (`fulfillmentCases`) et chaque cas devient son propre
- * workflow (`fulfillmentWorkflows`). Deux tasks de cas différents ne sont
- * jamais mises en parallèle, même avec le même numéro de séquence.
+ * sont rangées par cas (`fulfillmentCases`) et le workflow commence par une
+ * étape de choix (la question du formulaire) dont chaque sortie mène aux tasks
+ * de son cas (`fulfillmentWorkflows`, `groupAsChoice`). Deux tasks de cas
+ * différents ne sont jamais mises en parallèle, même avec le même numéro de
+ * séquence.
  */
 
 import type { Link, Process, Step } from '@/domain/types';
 
 import type { FormTask, FormTemplate } from './formulaire';
 import { labelOfOption } from './lien';
+import { groupAsChoice } from './regrouper';
 
 /** Un cas du flow : le choix du formulaire qui le désigne, et ses tasks (sans le préfixe). */
 export type FulfillmentCase = { label: string; tasks: FormTask[] };
@@ -66,7 +69,7 @@ export function taskGroups(tasks: FormTask[]): FormTask[][] {
  * Les cas du flow, quand chaque task commence par un choix d'une même
  * question du formulaire ; `null` s'il n'y a pas au moins deux cas.
  */
-export function fulfillmentCases(form: FormTemplate): FulfillmentCase[] | null {
+export function fulfillmentCases(form: FormTemplate): { question: string; cases: FulfillmentCase[] } | null {
   if (form.tasks.length < 2) return null;
   for (const question of form.questions) {
     if (question.options.length < 2) continue;
@@ -84,23 +87,28 @@ export function fulfillmentCases(form: FormTemplate): FulfillmentCase[] | null {
       if (found) found.tasks.push(rest);
       else cases.push({ label, tasks: [rest] });
     }
-    if (all && cases.length >= 2) return cases;
+    if (all && cases.length >= 2) return { question: question.label.split('\n')[0].trim(), cases };
   }
   return null;
 }
 
-/** Un workflow par cas du flow (nommé « Formulaire · Cas »), ou le flow entier s'il n'a qu'un cas. */
+/**
+ * Le workflow du Fulfillment flow : un seul process. S'il décrit plusieurs
+ * cas, il commence par le choix du cas (« Sous-rubrique ? »), puis chaque
+ * sortie suit les tasks de son cas. Une liste vide s'il n'a aucune task.
+ */
 export function fulfillmentWorkflows(form: FormTemplate, id: string): Process[] {
-  const cases = fulfillmentCases(form);
-  if (!cases) {
+  const found = fulfillmentCases(form);
+  if (!found) {
     const whole = fulfillmentProcess(form, id);
     return whole ? [whole] : [];
   }
-  return cases.map((item, index) => {
+  const cases = found.cases.map((item, index) => {
     const tasks = item.tasks.map((task, n) => ({ ...task, n: n + 1 }));
-    const process = fulfillmentProcess({ ...form, tasks }, `${id}-${index + 1}`)!;
-    return { ...process, name: `${form.name ?? 'Fulfillment flow'} · ${item.label}` };
+    return { label: item.label, process: fulfillmentProcess({ ...form, tasks }, `${id}-${index + 1}`)! };
   });
+  const question = /\?\s*$/.test(found.question) ? found.question : `${found.question} ?`;
+  return [groupAsChoice(form.name ?? 'Fulfillment flow', question, cases, id)];
 }
 
 /** Le process des tasks du formulaire, ou `null` s'il n'en a aucune. */

@@ -14,6 +14,7 @@
  * Fonctions pures, testées dans __tests__/parcours.test.ts.
  */
 
+import { groupAsChoice } from './regrouper';
 import type { Link, Process, Step } from '@/domain';
 import type { ImportResult } from '@/import/errors';
 
@@ -139,10 +140,36 @@ export function situationLevel(warnings: SituationWarning[]): WarningLevel | nul
   return null;
 }
 
-/** Un process par situation, dans l'ordre des situations. */
+/** Les situations rangées par famille (rubrique), dans l'ordre où les familles apparaissent. */
+export function situationFamilies(situations: Situation[]): { family: string; situations: Situation[] }[] {
+  const families: { family: string; situations: Situation[] }[] = [];
+  for (const situation of situations) {
+    const family = situation.family.trim() || situation.label;
+    const found = families.find((item) => item.family === family);
+    if (found) found.situations.push(situation);
+    else families.push({ family, situations: [situation] });
+  }
+  return families;
+}
+
+/**
+ * Un process par famille (rubrique) : ses situations (sous-rubriques)
+ * deviennent les choix d'une étape « Quelle situation ? », chacune avec son
+ * propre workflow, et toutes finissent sur la même clôture.
+ */
 export function situationsToProcesses(situations: Situation[], idPrefix: string): ImportResult {
   return {
-    processes: situations.map((situation, index) => situationToProcess(situation, `${idPrefix}-${index + 1}`)),
+    processes: situationFamilies(situations).map(({ family, situations: inFamily }, index) =>
+      groupAsChoice(
+        family,
+        'Quelle situation ?',
+        inFamily.map((situation, n) => ({
+          label: situation.label,
+          process: situationToProcess(situation, `${idPrefix}-${index + 1}-${n + 1}`),
+        })),
+        `${idPrefix}-${index + 1}`,
+      ),
+    ),
     warnings: [],
   };
 }

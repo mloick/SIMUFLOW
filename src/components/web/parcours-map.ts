@@ -114,6 +114,7 @@ export function meetingPoint(graph: Graph, links: Link[], blocked: Set<string>, 
 export function buildParcoursMap(process: Process, answers: string[] = []): ParcoursMap {
   const graph = buildGraph(process);
   const drawn = new Set<string>();
+  const sharedEnds: string[] = [];
   const wanted = new Set(answers.map(clean).filter(Boolean));
   let levels = 0;
   let stepCount = 0;
@@ -144,6 +145,13 @@ export function buildParcoursMap(process: Process, answers: string[] = []): Parc
       path.add(id);
       const outs: Link[] = graph.outgoing.get(id) ?? [];
 
+      // Une fin où arrivent plusieurs branches est dessinée une seule fois, tout en bas.
+      if (step.kind === 'end' && trail.size > 0 && (graph.incoming.get(id)?.length ?? 0) > 1) {
+        drawn.delete(id);
+        if (!sharedEnds.includes(id)) sharedEnds.push(id);
+        nodes.push({ type: 'goto', id, title: step.title, loop: false });
+        break;
+      }
       if (step.kind === 'end' || (outs.length === 0 && step.kind !== 'start')) {
         if (step.kind === 'end')
           nodes.push({
@@ -228,6 +236,12 @@ export function buildParcoursMap(process: Process, answers: string[] = []): Parc
 
   const start = graph.starts[0] ?? process.steps.find((step) => step.kind === 'start') ?? process.steps[0];
   const nodes = start ? walk(start.id, null, 1, new Set()).nodes : [];
+  const last = levels + 1;
+  for (const id of sharedEnds) {
+    if (drawn.has(id)) continue;
+    drawn.add(id);
+    nodes.push({ type: 'end', id, title: graph.steps.get(id)?.title ?? '', level: reach(last) });
+  }
   return { nodes, levels, stepCount };
 }
 
