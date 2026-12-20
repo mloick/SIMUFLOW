@@ -123,9 +123,9 @@ function Tile({ value, label, warm, onPress }: { value: number; label: string; w
   return (
     <button
       type="button"
-      className="card glass tilt"
+      className={warm ? 'card glass tilt warm' : 'card glass tilt'}
       onClick={onPress}
-      style={{ padding: 16, gap: 2, background: warm ? 'rgba(253,238,223,.8)' : undefined }}>
+      style={{ padding: 16, gap: 2 }}>
       <span className="num" style={{ color: warm ? 'var(--warn)' : undefined }}>
         {value}
       </span>

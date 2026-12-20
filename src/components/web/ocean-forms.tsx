@@ -129,8 +129,8 @@ export function OceanForms() {
             <button
               type="button"
               aria-pressed={saved === selected}
-              className={saved === selected ? 'card tilt fsel' : 'card glass tilt'}
-              style={{ border: '1px solid rgba(255,255,255,.8)', textAlign: 'left', width: '100%' }}
+              className={saved === selected ? 'card tilt fsel edge' : 'card glass tilt edge'}
+              style={{ textAlign: 'left', width: '100%' }}
               onClick={() => (selecting ? toggle(saved.id) : setSelectedId(saved.id))}>
               <span className="h3">{saved.form.name ?? saved.source}</span>
               <span className="p" style={{ fontSize: 13 }}>

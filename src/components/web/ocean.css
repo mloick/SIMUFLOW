@@ -349,6 +349,7 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .trail-dot{width:10px;height:10px;border-radius:50%;background:#14a88c;flex:none}
 .sfw .swatch{width:14px;height:14px;border-radius:5px;flex:none}
 .sfw .card.glass.warm{background:rgba(253,238,223,.75)}
+.sfw.dark .card.glass.warm{background:rgba(255,160,90,.14);border-color:rgba(255,160,90,.3)}
 .sfw .btn:disabled{opacity:.5;cursor:default}
 .sfw.dark .sch{background:rgba(16,30,46,.55);border-color:rgba(255,255,255,.08)}
 .sfw.dark .nd{background:rgba(22,40,60,.95);border-color:rgba(255,255,255,.12)}
@@ -521,3 +522,21 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .pick.on::after{content:'';position:absolute;left:7px;top:3px;width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .sfw.dark .sel-bar{background:#e6f0fa;color:#0b2540}
 .sfw.dark .pick{background:#0f2a44}
+/* Mode sombre : bords, avatars, matrice et carte d'information lisibles. */
+.sfw .edge{border:1px solid rgba(255,255,255,.8)}
+.sfw.dark .edge{border-color:rgba(255,255,255,.08)}
+.sfw .av{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:400 12px PlusJakartaSans_800ExtraBold,var(--f)}
+.sfw .av.chef{background:linear-gradient(135deg,#0080c8,#005f96);color:#fff}
+.sfw .av.ok{background:#c8ecdd;color:var(--ok)}
+.sfw .av.link{background:#d4e8f7;color:var(--link)}
+.sfw .av.warn{background:#fbdcc4;color:var(--warn)}
+.sfw.dark .av.ok{background:var(--okbg)}
+.sfw.dark .av.link{background:rgba(92,184,238,.16)}
+.sfw.dark .av.warn{background:var(--warnbg)}
+.sfw .card.note{background:#e2f0fa}
+.sfw.dark .card.note{background:rgba(92,184,238,.12)}
+.sfw.dark .cube{box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.sfw.dark .cube.no{background:rgba(255,255,255,.06)}
+.sfw.dark .cube.ok{background:linear-gradient(160deg,rgba(60,200,150,.28),rgba(60,200,150,.14));box-shadow:0 6px 0 rgba(20,120,95,.6),0 0 22px rgba(20,168,140,.25)}
+.sfw.dark .cube.rd{background:linear-gradient(160deg,rgba(92,184,238,.28),rgba(92,184,238,.14));box-shadow:0 6px 0 rgba(30,90,140,.6)}
+.sfw.dark .cube.wr{background:linear-gradient(160deg,rgba(255,160,90,.3),rgba(255,160,90,.15));box-shadow:0 6px 0 rgba(150,80,30,.6)}

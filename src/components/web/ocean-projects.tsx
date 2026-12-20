@@ -30,12 +30,7 @@ const TOP_LAYERS = [
   { background: 'linear-gradient(135deg,#14a88c,#0b7d6a)', shadow: 'rgba(11,125,106,.7)' },
 ];
 /** Avatars de l'équipe : le chef en bleu, puis vert, bleu clair, orange. */
-const AVATARS = [
-  { background: 'linear-gradient(135deg,#0080c8,#005f96)', color: '#fff' },
-  { background: '#c8ecdd', color: 'var(--ok)' },
-  { background: '#d4e8f7', color: 'var(--link)' },
-  { background: '#fbdcc4', color: 'var(--warn)' },
-];
+const AVATARS = ['av chef', 'av ok', 'av link', 'av warn'];
 const MAX_AVATARS = 4;
 const MAX_ACTORS = 6;
 
@@ -162,9 +157,9 @@ function ProjectCard({
   return (
     <button
       type="button"
-      className="card glass tilt refl"
+      className="card glass tilt refl edge"
       onClick={open}
-      style={{ padding: 24, border: '1px solid rgba(255,255,255,.8)', textAlign: 'left' }}>
+      style={{ padding: 24, textAlign: 'left' }}>
       <div style={{ height: 120, position: 'relative', perspective: 800 }}>
         {layers >= 3 && <Layer left="10%" right="30%" top={10} z={-40} background={LAYER_COLORS[0]} />}
         {layers >= 2 && <Layer left="15%" right="25%" top={30} z={-10} background={LAYER_COLORS[1]} />}
@@ -252,16 +247,7 @@ export function OceanProject({ view }: { view: ProjectView }) {
               <span
                 key={member.id}
                 title={personName(member)}
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 12,
-                  ...AVATARS[index % AVATARS.length],
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  font: '400 12px PlusJakartaSans_800ExtraBold,var(--f)',
-                }}>
+                className={AVATARS[index % AVATARS.length]}>
                 {initials(personName(member))}
               </span>
             ))}
@@ -350,9 +336,9 @@ function Board({ board }: { board: ProjectDashboard | null }) {
               <button
                 key={item.process.id}
                 type="button"
-                className={calm ? 'card' : 'card tilt'}
+                className={calm ? 'card white-card' : 'card tilt white-card'}
                 onClick={() => openProcess(item.process)}
-                style={{ background: '#fff', padding: 14, border: 0, textAlign: 'left' }}>
+                style={{ padding: 14, border: 0, textAlign: 'left' }}>
                 <span className="h3">{item.process.name}</span>
                 <span className="p" style={{ fontSize: 13 }}>
                   {detail(item, id)}
