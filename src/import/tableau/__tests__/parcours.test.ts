@@ -94,16 +94,18 @@ describe('process d’une situation', () => {
 });
 
 describe('situations du classeur', () => {
-  it('donne un process par situation, avec des identifiants uniques', () => {
+  it('donne un process par famille, ses situations en choix, avec des identifiants uniques', () => {
     const { processes } = situationsToProcesses(situations, 'imp');
-    expect(processes.map((process) => process.name)).toEqual([
-      'Famille X · Cas 1',
-      'Famille X · Cas 2',
-      'Famille X · Cas 3',
-      'Famille Y · Cas 4',
-      'Famille Z · Cas 5',
-      'Famille Z · Cas 6',
+    expect(processes.map((process) => process.name)).toEqual(['Famille X', 'Famille Y', 'Famille Z']);
+    const first = processes[0];
+    const choice = first.steps.find((step) => step.title === 'Quelle situation ?')!;
+    expect(first.links.filter((link) => link.from === choice.id).map((link) => link.label)).toEqual([
+      'Cas 1',
+      'Cas 2',
+      'Cas 3',
     ]);
+    expect(first.steps.filter((step) => step.kind === 'end')).toHaveLength(1);
+    expect(processes[1].steps.some((step) => step.title === 'Quelle situation ?')).toBe(false);
     expect(new Set(processes.flatMap((process) => process.steps.map((step) => step.id))).size).toBe(
       processes.reduce((count, process) => count + process.steps.length, 0),
     );

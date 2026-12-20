@@ -11,9 +11,12 @@ import { ImportError, importProcessFile } from '@/import';
 import {
   describeWorkbook,
   findFormLink,
-  fulfillmentProcess,
+  findLabelLink,
+  fulfillmentWorkflows,
   readFormTemplate,
   readTableFile,
+  situationFamilies,
+  situationsToProcesses,
   situationToProcess,
   workbookToProcesses,
   workbookToSituations,
@@ -114,13 +117,36 @@ export async function readWorkflowFile(asset: DocumentPickerAsset): Promise<Link
 const TABLE_NAME = /\.(xlsx|xlsm|xls|csv)$/i;
 
 /**
+ * Le workflow que donnent des situations pour ce formulaire. Quand une question
+ * a pour choix leurs familles (les rubriques), un workflow par rubrique, dont
+ * les situations sont les choix (`situationsToProcesses`) : la rubrique choisit
+ * le workflow, la sous-rubrique sa branche. Sinon, une situation par choix,
+ * comme avant ; et une seule rubrique donne un seul workflow.
+ */
+export function situationsWorkflow(form: FormTemplate, source: string, situations: Situation[]): LinkedWorkflow {
+  const families = situationFamilies(situations);
+  const byFamily = () => situationsToProcesses(situations, `rubrique-${Date.now()}`).processes;
+  if (families.length > 1) {
+    const link = findLabelLink(form, families.map((item) => item.family));
+    if (link && link.linked > 1) return processWorkflow(source, byFamily());
+  }
+  if (findFormLink(form, situations)) return { kind: 'situations', source, situations };
+  if (families.length === 1) return processWorkflow(source, byFamily());
+  return { kind: 'situations', source, situations };
+}
+
+/**
  * Le workflow écrit dans le classeur du formulaire : ses situations SLA / OLA,
  * sinon les tasks de son onglet « Fulfillment flow », sinon aucun.
  */
 export function sameWorkbookWorkflow(form: FormTemplate, source: string, situations: Situation[]): LinkedWorkflow | null {
-  if (situations.length > 0) return { kind: 'situations', source, situations };
-  const process = fulfillmentProcess(form, `flow-${Date.now()}`);
-  return process ? { kind: 'process', source, process } : null;
+  if (situations.length > 0) return situationsWorkflow(form, source, situations);
+  // Un flow à plusieurs cas : un workflow par cas, la réponse du formulaire choisit le sien (comme les pages d'un schéma).
+  const [process, ...others] = fulfillmentWorkflows(form, `flow-${Date.now()}`);
+  if (!process) return null;
+  return others.length > 0
+    ? { kind: 'process', source, process, pages: [process, ...others] }
+    : { kind: 'process', source, process };
 }
 
 export type FormBundle = { form: FormTemplate; source: string; workflow: LinkedWorkflow | null };
@@ -155,6 +181,7 @@ export async function readFormBundle(assets: DocumentPickerAsset[]): Promise<For
   let { workflow } = found;
   // Un workflow dans un fichier à part passe avant celui du même classeur.
   if (others[0]) workflow = await readWorkflowFile(others[0]);
+  if (workflow?.kind === 'situations') workflow = situationsWorkflow(found.form, workflow.source, workflow.situations);
   if (workflow?.kind === 'situations' && !findFormLink(found.form, workflow.situations)) {
     throw new ImportError(getT().errors.noFormLink(workflow.source));
   }

@@ -10,11 +10,39 @@
  * les lance, une autre attend qu'elles soient toutes finies. Les lignes
  * facultatives « OLA (jours) » et « SLA (jours) » donnent le délai de chaque
  * task et celui de tout le workflow.
+ *
+ * Plusieurs cas dans un même flow : quand chaque task commence par le nom
+ * d'un choix du formulaire (« PV de livraison – Fournir le doc »), les tasks
+ * sont rangées par cas (`fulfillmentCases`) et le workflow commence par une
+ * étape de choix (la question du formulaire) dont chaque sortie mène aux tasks
+ * de son cas (`fulfillmentWorkflows`, `groupAsChoice`). Deux tasks de cas
+ * différents ne sont jamais mises en parallèle, même avec le même numéro de
+ * séquence.
  */
 
 import type { Link, Process, Step } from '@/domain/types';
 
 import type { FormTask, FormTemplate } from './formulaire';
+import { labelOfOption } from './lien';
+import { groupAsChoice } from './regrouper';
+
+/** Un cas du flow : le choix du formulaire qui le désigne, et ses tasks (sans le préfixe). */
+export type FulfillmentCase = { label: string; tasks: FormTask[] };
+
+/** Les coupures possibles « Cas – action » (tiret long, moyen, ou court entouré d'espaces). */
+const CASE_SEPARATOR = /\s+[–—-]\s+/g;
+
+/** Le choix qui commence la description (« Cas – action »), et l'action ; `null` sinon. */
+function splitCase(description: string, options: string[]): { label: string; rest: string } | null {
+  for (const separator of description.matchAll(CASE_SEPARATOR)) {
+    const prefix = description.slice(0, separator.index).trim();
+    const index = options.findIndex((option) => option.trim() === prefix);
+    const found = index >= 0 ? index : labelOfOption(prefix, options);
+    if (found >= 0)
+      return { label: options[found], rest: description.slice(separator.index + separator[0].length).trim() };
+  }
+  return null;
+}
 
 /** Le numéro de séquence d'une task (« 3a » → 3), `null` s'il n'y en a pas. */
 const sequenceNumber = (task: FormTask): number | null => {
@@ -35,6 +63,52 @@ export function taskGroups(tasks: FormTask[]): FormTask[][] {
     else groups.push([task]);
   }
   return groups;
+}
+
+/**
+ * Les cas du flow, quand chaque task commence par un choix d'une même
+ * question du formulaire ; `null` s'il n'y a pas au moins deux cas.
+ */
+export function fulfillmentCases(form: FormTemplate): { question: string; cases: FulfillmentCase[] } | null {
+  if (form.tasks.length < 2) return null;
+  for (const question of form.questions) {
+    if (question.options.length < 2) continue;
+    const cases: FulfillmentCase[] = [];
+    let all = true;
+    for (const task of form.tasks) {
+      const split = splitCase((task.description ?? '').trim(), question.options);
+      if (!split) {
+        all = false;
+        break;
+      }
+      const { label } = split;
+      const rest = { ...task, description: split.rest };
+      const found = cases.find((item) => item.label === label);
+      if (found) found.tasks.push(rest);
+      else cases.push({ label, tasks: [rest] });
+    }
+    if (all && cases.length >= 2) return { question: question.label.split('\n')[0].trim(), cases };
+  }
+  return null;
+}
+
+/**
+ * Le workflow du Fulfillment flow : un seul process. S'il décrit plusieurs
+ * cas, il commence par le choix du cas (« Sous-rubrique ? »), puis chaque
+ * sortie suit les tasks de son cas. Une liste vide s'il n'a aucune task.
+ */
+export function fulfillmentWorkflows(form: FormTemplate, id: string): Process[] {
+  const found = fulfillmentCases(form);
+  if (!found) {
+    const whole = fulfillmentProcess(form, id);
+    return whole ? [whole] : [];
+  }
+  const cases = found.cases.map((item, index) => {
+    const tasks = item.tasks.map((task, n) => ({ ...task, n: n + 1 }));
+    return { label: item.label, process: fulfillmentProcess({ ...form, tasks }, `${id}-${index + 1}`)! };
+  });
+  const question = /\?\s*$/.test(found.question) ? found.question : `${found.question} ?`;
+  return [groupAsChoice(form.name ?? 'Fulfillment flow', question, cases, id)];
 }
 
 /** Le process des tasks du formulaire, ou `null` s'il n'en a aucune. */

@@ -32,7 +32,7 @@ export {
   type FormWarning,
   type QuestionType,
 } from './modeles/formulaire';
-export { fulfillmentProcess } from './modeles/fulfillment';
+export { fulfillmentCases, fulfillmentProcess, fulfillmentWorkflows } from './modeles/fulfillment';
 export {
   answerProblem,
   answerSummary,
@@ -94,7 +94,8 @@ export {
   type ChosenSituation,
   type FormLink,
 } from './modeles/lien';
-export { situationLevel, situationName, situationsToProcesses, situationToProcess } from './modeles/parcours';
+export { situationFamilies, situationLevel, situationName, situationsToProcesses, situationToProcess } from './modeles/parcours';
+export { groupAsChoice } from './modeles/regrouper';
 export {
   firstFilledRow,
   sheetGrid,
