@@ -53,6 +53,20 @@ export function processForForm(shown: ShownForm, index: number | null): Process 
 }
 
 /**
+ * « Garder ce formulaire et son workflow » : le formulaire va dans les formulaires,
+ * et son workflow dans les process (chaque page, ou chaque situation). Un process
+ * déjà créé par une simulation n'est pas ajouté deux fois. Rend le nombre de process gardés.
+ */
+export function keepFormWorkflow(shown: ShownForm): number {
+  const { workflow } = shown;
+  if (!workflow) return 0;
+  const count = workflow.kind === 'situations' ? workflow.situations.length : (workflow.pages?.length ?? 1);
+  let kept = 0;
+  for (let index = 0; index < count; index++) if (processForForm(shown, index)) kept++;
+  return kept;
+}
+
+/**
  * Le workflow du formulaire affiché reprend les corrections faites dans
  * l'éditeur pendant la simulation (« Modifier le workflow ») : « Garder ce
  * formulaire » les garde, et un formulaire déjà gardé est mis à jour. Seul un

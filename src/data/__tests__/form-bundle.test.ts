@@ -1,8 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { processForForm, readFormBundle, syncShownWorkflowEdits } from '@/data/form-chain';
+import { keepFormWorkflow, processForForm, readFormBundle, syncShownWorkflowEdits } from '@/data/form-chain';
 import { getSavedForm, getShownForm, saveForm, showForm } from '@/data/form-store';
-import { getProcess, updateImportedProcess } from '@/data/process-store';
+import { getImportEntries, getProcess, updateImportedProcess } from '@/data/process-store';
 
 jest.mock('@/data/tracking-store', () => ({ saveTracking: () => undefined }));
 jest.mock('@/data/saved-file', () => ({ readSaved: () => null, writeSaved: () => undefined }));
@@ -64,6 +64,19 @@ describe('schéma de plusieurs pages lié à un formulaire', () => {
     expect(second.id).toMatch(/-process-2$/);
     // Rien de choisi : la première page.
     expect(processForForm(getShownForm()!, null)!.name).toBe('demandes-rh · Congés');
+  });
+});
+
+describe('keepFormWorkflow', () => {
+  it('range chaque page du workflow dans les process, sans doublon', async () => {
+    const bundle = await readFormBundle([file('template-formulaire.xlsx'), file('demandes-rh.drawio')]);
+    showForm(bundle.form, { source: bundle.source, workflow: bundle.workflow });
+    const shown = getShownForm()!;
+    const before = getImportEntries().length;
+    processForForm(shown, 0);
+    expect(keepFormWorkflow(shown)).toBe(2);
+    const added = getImportEntries().slice(0, getImportEntries().length - before);
+    expect(added.map((entry) => entry.process.name).sort()).toEqual(['demandes-rh · Congés', 'demandes-rh · Note de frais']);
   });
 });
 
