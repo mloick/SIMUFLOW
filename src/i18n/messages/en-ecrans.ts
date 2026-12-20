@@ -138,6 +138,15 @@ export const enScreens: ScreenMessages = {
     sharedChip: 'Shared · to review',
     empty: 'No process here. Import a diagram, a table or a photo to start.',
     search: 'Search a process',
+    select: 'Select',
+    selectOne: (name: string, on: boolean) => `${on ? 'Unselect' : 'Select'} ${name}`,
+    selected: (n: number) => `${n} process${n > 1 ? 'es' : ''} selected`,
+    selectAll: 'Select all',
+    deleteSelected: 'Delete',
+    cancel: 'Cancel',
+    deleteManyTitle: (n: number) => `Delete ${n} process${n > 1 ? 'es' : ''}?`,
+    deleteManyText: (n: number, cloud: number) =>
+      `${n > 1 ? 'They will be removed' : 'It will be removed'} from this device${cloud > 0 ? `, and ${cloud} from your account too` : ''}. Examples cannot be deleted.`,
   },
 
   /** Process editor, web version (same layout as the form editor). */
@@ -1073,6 +1082,11 @@ export const enScreens: ScreenMessages = {
     sheetToImport: 'Sheet to import',
     pageToImport: 'Page to import',
     toImportMany: 'To import (tap a name to preview it)',
+    toProject: 'Put them in a project',
+    noProject: 'Keep them on their own',
+    newProject: (n: number) => `In a new project (${n} workflows)`,
+    projectName: 'Project name',
+    inProject: (name: string) => `In “${name}”`,
     importMany: (n: number) => `Import ${n} workflows`,
     toggleLabel: (name: string, on: boolean) => `${on ? 'Do not import' : 'Import'} ${name}`,
     preview: 'Preview',

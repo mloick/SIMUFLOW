@@ -544,7 +544,7 @@ function ConditionTab({
       {only && sources.length === 0 && <p className="p">{w.noSource}</p>}
       {only && sources.length > 0 && (
         <>
-          <div className="card" style={{ background: 'rgba(255,255,255,.85)', gap: 12 }}>
+          <div className="card white-card" style={{ gap: 12 }}>
             <div className="sent">
               <span>{w.show}</span>
               <b>« {label} »</b>
@@ -655,7 +655,7 @@ function WorkflowTab({
     <div className="stag" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <p className="h3">{w.workflowTitle(workflowName(workflow))}</p>
       {chooser?.n === question.n ? (
-        <div className="card" style={{ background: 'rgba(255,255,255,.85)', gap: 10 }}>
+        <div className="card white-card" style={{ gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="chip o">{w.linked}</span>
             <span className="h3">{w.chooses}</span>
@@ -677,7 +677,7 @@ function WorkflowTab({
         <>
           <p className="p">{w.attached}</p>
           {chooser && (
-            <div className="row-between card" style={{ background: 'rgba(255,255,255,.85)' }}>
+            <div className="row-between card white-card">
               <span className="p" style={{ color: 'var(--ink)' }}>
                 {w.chooser(labelOf(chooser.n))}
               </span>
@@ -739,7 +739,7 @@ function PreviewCard({ question, labelOf }: { question: FormQuestion; labelOf: (
         </p>
       )}
       {question.type === 'info' ? (
-        <div className="card" style={{ background: '#e2f0fa', padding: 12 }}>
+        <div className="card note" style={{ padding: 12 }}>
           <p className="p" style={{ color: 'var(--ink)' }}>
             {w.infoText}
           </p>

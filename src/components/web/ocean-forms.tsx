@@ -2,11 +2,19 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { pickWorkflowFor } from '@/components/pick-workflow';
-import { linkWorkflow, showSavedForm, useSavedForms, type LinkedWorkflow, type SavedForm } from '@/data/form-store';
+import {
+  linkWorkflow,
+  removeSavedForm,
+  showSavedForm,
+  useSavedForms,
+  type LinkedWorkflow,
+  type SavedForm,
+} from '@/data/form-store';
 import { getLocale, useT } from '@/i18n';
 import { ImportError } from '@/import';
 import { visibleQuestions, type FormQuestion } from '@/import/tableau';
 
+import { confirmAction } from '@/utils/confirm';
 /**
  * Rubrique « Formulaires » de la version web (refonte web, étape 5), reprise
  * de la maquette : la bibliothèque des formulaires gardés à gauche, le
@@ -64,34 +72,91 @@ export function OceanForms() {
   const forms = useSavedForms();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = forms.find((saved) => saved.id === selectedId) ?? forms[0];
+  const [selecting, setSelecting] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const picked = chosen.filter((id) => forms.some((saved) => saved.id === id));
+  const toggle = (id: string) =>
+    setChosen(chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id]);
+  const stopSelecting = () => {
+    setSelecting(false);
+    setChosen([]);
+  };
+  const deletePicked = () =>
+    confirmAction(
+      w.deleteManyTitle(picked.length),
+      w.deleteText,
+      w.deleteSelected,
+      () => {
+        for (const id of picked) removeSavedForm(id);
+        stopSelecting();
+      },
+      w.cancel,
+    );
 
   return (
     <div className="view forms-grid">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div>
-          <p className="k">{w.kicker}</p>
-          <h1 className="h1" style={{ marginTop: 6 }}>
-            {w.title}
-          </h1>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
+          <div>
+            <p className="k">{w.kicker}</p>
+            <h1 className="h1" style={{ marginTop: 6 }}>
+              {w.title}
+            </h1>
+          </div>
+          {forms.length > 0 && (
+            <button
+              type="button"
+              className="btn gh sm"
+              aria-pressed={selecting}
+              onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
+              {selecting ? w.cancel : w.select}
+            </button>
+          )}
         </div>
         {forms.length === 0 && <p className="p">{w.empty}</p>}
         {forms.map((saved) => (
-          <button
-            key={saved.id}
-            type="button"
-            aria-pressed={saved === selected}
-            className={saved === selected ? 'card tilt fsel' : 'card glass tilt'}
-            style={{ border: '1px solid rgba(255,255,255,.8)', textAlign: 'left' }}
-            onClick={() => setSelectedId(saved.id)}>
-            <span className="h3">{saved.form.name ?? saved.source}</span>
-            <span className="p" style={{ fontSize: 13 }}>
-              {w.saved(sourceLabel(saved.source), shortDate(saved.savedAt))}
-            </span>
-            <span className={saved.workflow ? 'chip o' : 'chip n'} style={{ alignSelf: 'flex-start' }}>
-              {saved.workflow ? w.linked : w.noWorkflow}
-            </span>
-          </button>
+          <div key={saved.id} style={{ position: 'relative' }}>
+            {selecting && (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={picked.includes(saved.id)}
+                aria-label={w.selectOne(saved.form.name ?? saved.source, picked.includes(saved.id))}
+                className={picked.includes(saved.id) ? 'pick on' : 'pick'}
+                onClick={() => toggle(saved.id)}
+              />
+            )}
+            <button
+              type="button"
+              aria-pressed={saved === selected}
+              className={saved === selected ? 'card tilt fsel edge' : 'card glass tilt edge'}
+              style={{ textAlign: 'left', width: '100%' }}
+              onClick={() => (selecting ? toggle(saved.id) : setSelectedId(saved.id))}>
+              <span className="h3">{saved.form.name ?? saved.source}</span>
+              <span className="p" style={{ fontSize: 13 }}>
+                {w.saved(sourceLabel(saved.source), shortDate(saved.savedAt))}
+              </span>
+              <span className={saved.workflow ? 'chip o' : 'chip n'} style={{ alignSelf: 'flex-start' }}>
+                {saved.workflow ? w.linked : w.noWorkflow}
+              </span>
+            </button>
+          </div>
         ))}
+        {selecting && (
+          <div className="sel-bar" role="toolbar" aria-label={w.selected(picked.length)}>
+            <span>{w.selected(picked.length)}</span>
+            <button
+              type="button"
+              className="btn gh sm"
+              disabled={picked.length === forms.length}
+              onClick={() => setChosen(forms.map((saved) => saved.id))}>
+              {w.selectAll}
+            </button>
+            <button type="button" className="btn sm danger" disabled={picked.length === 0} onClick={deletePicked}>
+              {w.deleteSelected}
+            </button>
+          </div>
+        )}
         <button type="button" className="btn gh" onClick={() => router.push('/import')}>
           {w.import}
         </button>
@@ -225,6 +290,21 @@ function FormDetail({ saved }: { saved: SavedForm }) {
               </button>
               <button type="button" className="cr" style={{ width: '100%' }} onClick={() => go('/formulaire')}>
                 {w.moreOpen}
+              </button>
+              <button
+                type="button"
+                className="cr danger-text"
+                style={{ width: '100%' }}
+                onClick={() =>
+                  confirmAction(
+                    w.deleteTitle(form.name ?? saved.source),
+                    w.deleteText,
+                    w.deleteSelected,
+                    () => removeSavedForm(saved.id),
+                    w.cancel,
+                  )
+                }>
+                {w.moreDelete}
               </button>
             </div>
           )}

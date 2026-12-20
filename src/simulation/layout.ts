@@ -47,17 +47,24 @@ export const NODE_WIDTH = 150;
 export const NODE_HEIGHT = 56;
 const COLUMN_GAP = 24;
 const ROW_HEIGHT = 104;
+
+/** Écarts de la mise en page automatique : entre deux colonnes d'étapes, et d'une ligne à la suivante. */
+export type LayoutSpacing = { column: number; row: number };
+/** Les écarts du téléphone (et d'office). */
+export const COMPACT_SPACING: LayoutSpacing = { column: COLUMN_GAP, row: ROW_HEIGHT };
+/** Plus aéré, pour un grand écran (version web) : la mise en page du téléphone ne change pas. */
+export const AIRY_SPACING: LayoutSpacing = { column: 64, row: 136 };
 const LANE_HEADER = 36;
 const MARGIN = 24;
 /** Écart des flèches qui remontent (boucles), sur le côté droit des étapes. */
 const RETURN_OFFSET = 18;
 
-export function layoutProcess(process: Process): DiagramLayout {
+export function layoutProcess(process: Process, spacing: LayoutSpacing = COMPACT_SPACING): DiagramLayout {
   const fromFile = process.steps.some((step) => step.layout);
-  const placed = fromFile ? placeFromFile(placeMissing(process)) : placeAutomatically(process);
+  const placed = fromFile ? placeFromFile(placeMissing(process)) : placeAutomatically(process, spacing);
   return {
     ...placed,
-    edges: routeEdges(process, placed.nodes, !fromFile),
+    edges: routeEdges(process, placed.nodes, !fromFile, spacing),
     source: fromFile ? 'drawio' : 'auto',
   };
 }
@@ -178,7 +185,9 @@ export function computeRanks(process: Process): Map<string, number> {
   return rank;
 }
 
-function placeAutomatically(process: Process): Placement {
+function placeAutomatically(process: Process, spacing: LayoutSpacing): Placement {
+  const COLUMN_GAP = spacing.column;
+  const ROW_HEIGHT = spacing.row;
   const ranks = computeRanks(process);
   const ordered = [...process.steps].sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!);
 
@@ -280,7 +289,13 @@ function spread(start: number, width: number, count: number, index: number): num
   return start + width / 4 + ((width / 2) * index) / (count - 1);
 }
 
-function routeEdges(process: Process, nodes: Map<string, DiagramNode>, orthogonal: boolean): DiagramEdge[] {
+function routeEdges(
+  process: Process,
+  nodes: Map<string, DiagramNode>,
+  orthogonal: boolean,
+  spacing: LayoutSpacing,
+): DiagramEdge[] {
+  const ROW_HEIGHT = spacing.row;
   const links = process.links.filter((link) => nodes.has(link.from) && nodes.has(link.to));
   const isBack = (link: { from: string; to: string }) => {
     const from = nodes.get(link.from)!;
@@ -342,7 +357,7 @@ function routeEdges(process: Process, nodes: Map<string, DiagramNode>, orthogona
   }
 
   // Couloirs verticaux libres entre les colonnes d'étapes, pour descendre de plusieurs lignes.
-  const channels = verticalChannels(nodes);
+  const channels = verticalChannels(nodes, spacing.column);
 
   for (const [id, list] of byBottom) {
     const from = nodes.get(id)!;
@@ -394,12 +409,12 @@ function groupBy<T>(list: T[], key: (item: T) => string): Map<string, T[]> {
 }
 
 /** Milieux des espaces vides entre les colonnes d'étapes (et à gauche de la première). */
-function verticalChannels(nodes: Map<string, DiagramNode>): number[] {
+function verticalChannels(nodes: Map<string, DiagramNode>, columnGap: number): number[] {
   const columns = [...new Set([...nodes.values()].map((node) => node.x))].sort((a, b) => a - b);
   const right = (x: number) =>
     Math.max(...[...nodes.values()].filter((node) => node.x === x).map((node) => node.x + node.width));
   const channels = columns.slice(1).map((x, i) => (right(columns[i]) + x) / 2);
-  if (columns.length) channels.push(columns[0] - COLUMN_GAP / 2);
+  if (columns.length) channels.push(columns[0] - columnGap / 2);
   return channels.filter((x) => x > 0);
 }
 
