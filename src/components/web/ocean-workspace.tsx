@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 
 import { startNewTracking } from '@/components/process-detail-screen';
+import { caseView } from '@/components/web/case-view';
 import { OceanDiagram } from '@/components/web/ocean-diagram';
 import { StepActions, StepAfter, StepFields, StepKindChoice, type StepApply } from '@/components/web/ocean-step-edit';
 import { FamilyColors } from '@/constants/theme';
@@ -228,6 +229,19 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
   const isFirst = state.trail.length <= 1;
   const picked = selected ? steps.get(selected) : undefined;
   const focus = picked ? picked.id : follow ? (current?.id ?? null) : null;
+  // « Ce cas » : seulement le cas étudié, en grand ; « Tout le workflow » : le schéma entier.
+  const [whole, setWhole] = useState(false);
+  const study = useMemo(() => caseView(process, state.trail), [process, state.trail]);
+  const caseLayout = useMemo(() => layoutProcess(study.process), [study.process]);
+  const shownLayout = whole ? layout : caseLayout;
+  const caseSplit = study.chosen !== null || study.waiting !== null;
+  /** Revient à l'aiguillage du cas choisi, pour en prendre un autre. */
+  const changeCase = () => {
+    if (!study.chosen) return;
+    let next = state;
+    for (let i = state.trail.length - 1; i > study.chosen.index; i--) next = sim.back(next);
+    setState(next);
+  };
 
   /** Une modification de l'étape choisie : enregistrée tout de suite, l'ancienne version gardée pour « Annuler ». */
   const apply: StepApply = (next, select) => {
@@ -285,12 +299,37 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
           <span className="p" style={{ fontSize: 13 }}>
             {follow ? w.followOn : w.followOff}
           </span>
+          {caseSplit && (
+            <span style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
+              <button
+                type="button"
+                className={whole ? 'chip-btn' : 'chip-btn on'}
+                aria-pressed={!whole}
+                onClick={() => setWhole(false)}>
+                {study.chosen && study.chosen.label ? w.thisCaseNamed(study.chosen.label) : w.thisCase}
+              </button>
+              {study.chosen && (
+                <button type="button" className="chip-btn" onClick={changeCase}>
+                  {w.changeCase}
+                </button>
+              )}
+              <button
+                type="button"
+                className={whole ? 'chip-btn on' : 'chip-btn'}
+                aria-pressed={whole}
+                onClick={() => setWhole(true)}>
+                {w.wholeWorkflow}
+              </button>
+            </span>
+          )}
         </div>
         <OceanDiagram
-          layout={layout}
-          process={process}
+          key={whole ? 'whole' : 'case'}
+          layout={shownLayout}
+          process={whole ? process : study.process}
+          minScale={whole ? 0 : 0.75}
           paint={{ active: state.status === 'running' ? current?.id : null, done, live, selected }}
-          height={diagramHeight(layout)}
+          height={diagramHeight(shownLayout)}
           onStep={setSelected}
           focus={focus}
           onManualScroll={() => setFollow(false)}
@@ -343,7 +382,13 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
                 </button>
               )}
               {state.status === 'running' && choices.length > 1 && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: choices.length > 2 ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))',
+                    gap: 8,
+                  }}>
+                  {choices.length > 2 && study.waiting === current?.id && <span className="k">{w.chooseCase}</span>}
                   {choices.map((link, index) => (
                     <button
                       key={link.id}
