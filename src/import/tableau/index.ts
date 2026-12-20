@@ -32,7 +32,7 @@ export {
   type FormWarning,
   type QuestionType,
 } from './modeles/formulaire';
-export { fulfillmentProcess } from './modeles/fulfillment';
+export { fulfillmentCases, fulfillmentProcess, fulfillmentWorkflows } from './modeles/fulfillment';
 export {
   answerProblem,
   answerSummary,

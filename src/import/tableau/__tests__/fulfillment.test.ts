@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { fulfillmentProcess, taskGroups } from '../modeles/fulfillment';
-import type { FormTemplate } from '../modeles/formulaire';
+import { fulfillmentCases, fulfillmentProcess, fulfillmentWorkflows, taskGroups } from '../modeles/fulfillment';
+import type { FormQuestion, FormTemplate } from '../modeles/formulaire';
 
 const form = (tasks: FormTemplate['tasks'], assignmentGroup: string | null = 'Groupe A'): FormTemplate => ({
   name: 'Mot de passe oublié',
@@ -42,7 +42,10 @@ describe('fulfillmentProcess', () => {
   });
 
   it('prend le groupe de la première task quand le template ne donne pas de groupe propriétaire', () => {
-    const process = fulfillmentProcess(form([{ n: 1, description: 'Triage', group: 'Groupe B', sequence: null }], null), 'flow')!;
+    const process = fulfillmentProcess(
+      form([{ n: 1, description: 'Triage', group: 'Groupe B', sequence: null }], null),
+      'flow',
+    )!;
     expect(process.steps[1].actor).toBe('Groupe B');
   });
 
@@ -114,5 +117,75 @@ describe('fulfillmentProcess : délais et tasks en parallèle', () => {
         { n: 3, description: 'C', group: null, sequence: 'En parallèle de la task 2' },
       ]).map((group) => group.map((task) => task.n)),
     ).toEqual([[1], [2, 3]]);
+  });
+});
+
+describe('fulfillmentWorkflows : un flow qui décrit plusieurs cas', () => {
+  const choice: FormQuestion = {
+    n: 2,
+    label: 'Sous-rubrique',
+    type: 'select',
+    typeText: 'Menu déroulant',
+    mandatory: true,
+    explanation: null,
+    options: ['Pièce manquante', 'Erreur de prix'],
+    fields: [],
+    documents: [],
+    help: null,
+    example: null,
+    conditions: [],
+    conditionText: null,
+    cell: 'D3',
+  };
+  const cases = {
+    ...form([
+      { n: 1, description: 'Pièce manquante – Fournir le document', group: 'Service client', sequence: '1', ola: 3 },
+      { n: 2, description: 'Pièce manquante – Classer le document', group: 'Back-office', sequence: '2', ola: 2 },
+      { n: 3, description: 'Erreur de prix – Corriger la facture', group: 'Facturation', sequence: '1', ola: 3 },
+      { n: 4, description: 'Erreur de prix – Prévenir le client', group: 'Service client', sequence: '2' },
+    ]),
+    name: 'Dossier',
+    questions: [choice],
+  };
+
+  it('range les tasks par cas, sans le nom du cas', () => {
+    expect(fulfillmentCases(cases)?.map((item) => [item.label, item.tasks.map((task) => task.description)])).toEqual([
+      ['Pièce manquante', ['Fournir le document', 'Classer le document']],
+      ['Erreur de prix', ['Corriger la facture', 'Prévenir le client']],
+    ]);
+  });
+
+  it('fait un workflow par cas, sans parallèle entre deux cas qui ont la même séquence', () => {
+    const workflows = fulfillmentWorkflows(cases, 'flow');
+    expect(workflows.map((process) => process.name)).toEqual(['Dossier · Pièce manquante', 'Dossier · Erreur de prix']);
+    for (const process of workflows) expect(process.steps.some((step) => step.kind === 'parallel')).toBe(false);
+    expect(workflows[1].steps.map((step) => step.title)).toEqual([
+      'Remplir et envoyer le formulaire',
+      'Ticket créé et attribué',
+      'Task 1 : Corriger la facture',
+      'Task 2 : Prévenir le client',
+      'Ticket clôturé',
+    ]);
+  });
+
+  it('trouve le cas même quand son nom contient déjà un tiret', () => {
+    const withDash = {
+      ...cases,
+      questions: [{ ...choice, options: ['Autre(s) - divers', 'Erreur de prix'] }],
+      tasks: [
+        { n: 1, description: 'Autre(s) - divers – Fournir le document', group: null, sequence: '1' },
+        { n: 2, description: 'Erreur de prix – Corriger la facture', group: null, sequence: '1' },
+      ],
+    };
+    expect(fulfillmentCases(withDash)?.map((item) => [item.label, item.tasks[0].description])).toEqual([
+      ['Autre(s) - divers', 'Fournir le document'],
+      ['Erreur de prix', 'Corriger la facture'],
+    ]);
+  });
+
+  it('garde un seul workflow quand les tasks ne commencent pas par un choix du formulaire', () => {
+    const plain = { ...cases, tasks: cases.tasks.map((task) => ({ ...task, description: `Étape – ${task.n}` })) };
+    expect(fulfillmentCases(plain)).toBeNull();
+    expect(fulfillmentWorkflows(plain, 'flow')).toHaveLength(1);
   });
 });

@@ -32,7 +32,7 @@ import {
 } from '@/import';
 import {
   describeWorkbook,
-  fulfillmentProcess,
+  fulfillmentWorkflows,
   readFormTemplate,
   readTableFile,
   sheetGrid,
@@ -679,8 +679,8 @@ export default function ImportScreen() {
 /** Le workflow d'un template, seul : ses situations, sinon son Fulfillment flow. `null` s'il n'en a pas. */
 function templateWorkflow(form: FormTemplate, situations: Situation[], importId: string): ImportResult | null {
   if (situations.length > 0) return situationsToProcesses(situations, `${importId}-situation`);
-  const flow = fulfillmentProcess(form, `${importId}-flow`);
-  return flow ? { processes: [flow], warnings: [] } : null;
+  const flows = fulfillmentWorkflows(form, `${importId}-flow`);
+  return flows.length > 0 ? { processes: flows, warnings: [] } : null;
 }
 
 /** Les 8 sources, dans l'ordre des tuiles. */

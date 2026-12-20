@@ -10,11 +10,36 @@
  * les lance, une autre attend qu'elles soient toutes finies. Les lignes
  * facultatives « OLA (jours) » et « SLA (jours) » donnent le délai de chaque
  * task et celui de tout le workflow.
+ *
+ * Plusieurs cas dans un même flow : quand chaque task commence par le nom
+ * d'un choix du formulaire (« PV de livraison – Fournir le doc »), les tasks
+ * sont rangées par cas (`fulfillmentCases`) et chaque cas devient son propre
+ * workflow (`fulfillmentWorkflows`). Deux tasks de cas différents ne sont
+ * jamais mises en parallèle, même avec le même numéro de séquence.
  */
 
 import type { Link, Process, Step } from '@/domain/types';
 
 import type { FormTask, FormTemplate } from './formulaire';
+import { labelOfOption } from './lien';
+
+/** Un cas du flow : le choix du formulaire qui le désigne, et ses tasks (sans le préfixe). */
+export type FulfillmentCase = { label: string; tasks: FormTask[] };
+
+/** Les coupures possibles « Cas – action » (tiret long, moyen, ou court entouré d'espaces). */
+const CASE_SEPARATOR = /\s+[–—-]\s+/g;
+
+/** Le choix qui commence la description (« Cas – action »), et l'action ; `null` sinon. */
+function splitCase(description: string, options: string[]): { label: string; rest: string } | null {
+  for (const separator of description.matchAll(CASE_SEPARATOR)) {
+    const prefix = description.slice(0, separator.index).trim();
+    const index = options.findIndex((option) => option.trim() === prefix);
+    const found = index >= 0 ? index : labelOfOption(prefix, options);
+    if (found >= 0)
+      return { label: options[found], rest: description.slice(separator.index + separator[0].length).trim() };
+  }
+  return null;
+}
 
 /** Le numéro de séquence d'une task (« 3a » → 3), `null` s'il n'y en a pas. */
 const sequenceNumber = (task: FormTask): number | null => {
@@ -35,6 +60,47 @@ export function taskGroups(tasks: FormTask[]): FormTask[][] {
     else groups.push([task]);
   }
   return groups;
+}
+
+/**
+ * Les cas du flow, quand chaque task commence par un choix d'une même
+ * question du formulaire ; `null` s'il n'y a pas au moins deux cas.
+ */
+export function fulfillmentCases(form: FormTemplate): FulfillmentCase[] | null {
+  if (form.tasks.length < 2) return null;
+  for (const question of form.questions) {
+    if (question.options.length < 2) continue;
+    const cases: FulfillmentCase[] = [];
+    let all = true;
+    for (const task of form.tasks) {
+      const split = splitCase((task.description ?? '').trim(), question.options);
+      if (!split) {
+        all = false;
+        break;
+      }
+      const { label } = split;
+      const rest = { ...task, description: split.rest };
+      const found = cases.find((item) => item.label === label);
+      if (found) found.tasks.push(rest);
+      else cases.push({ label, tasks: [rest] });
+    }
+    if (all && cases.length >= 2) return cases;
+  }
+  return null;
+}
+
+/** Un workflow par cas du flow (nommé « Formulaire · Cas »), ou le flow entier s'il n'a qu'un cas. */
+export function fulfillmentWorkflows(form: FormTemplate, id: string): Process[] {
+  const cases = fulfillmentCases(form);
+  if (!cases) {
+    const whole = fulfillmentProcess(form, id);
+    return whole ? [whole] : [];
+  }
+  return cases.map((item, index) => {
+    const tasks = item.tasks.map((task, n) => ({ ...task, n: n + 1 }));
+    const process = fulfillmentProcess({ ...form, tasks }, `${id}-${index + 1}`)!;
+    return { ...process, name: `${form.name ?? 'Fulfillment flow'} · ${item.label}` };
+  });
 }
 
 /** Le process des tasks du formulaire, ou `null` s'il n'en a aucune. */

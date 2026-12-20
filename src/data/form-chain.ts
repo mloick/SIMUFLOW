@@ -11,7 +11,7 @@ import { ImportError, importProcessFile } from '@/import';
 import {
   describeWorkbook,
   findFormLink,
-  fulfillmentProcess,
+  fulfillmentWorkflows,
   readFormTemplate,
   readTableFile,
   situationToProcess,
@@ -119,8 +119,12 @@ const TABLE_NAME = /\.(xlsx|xlsm|xls|csv)$/i;
  */
 export function sameWorkbookWorkflow(form: FormTemplate, source: string, situations: Situation[]): LinkedWorkflow | null {
   if (situations.length > 0) return { kind: 'situations', source, situations };
-  const process = fulfillmentProcess(form, `flow-${Date.now()}`);
-  return process ? { kind: 'process', source, process } : null;
+  // Un flow à plusieurs cas : un workflow par cas, la réponse du formulaire choisit le sien (comme les pages d'un schéma).
+  const [process, ...others] = fulfillmentWorkflows(form, `flow-${Date.now()}`);
+  if (!process) return null;
+  return others.length > 0
+    ? { kind: 'process', source, process, pages: [process, ...others] }
+    : { kind: 'process', source, process };
 }
 
 export type FormBundle = { form: FormTemplate; source: string; workflow: LinkedWorkflow | null };
