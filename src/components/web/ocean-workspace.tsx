@@ -327,7 +327,9 @@ function Simulate({ process, layout }: { process: Process; layout: Layout }) {
           key={whole ? 'whole' : 'case'}
           layout={shownLayout}
           process={whole ? process : study.process}
-          minScale={whole ? 0 : 0.75}
+          minScale={whole ? 0.6 : 0.75}
+          zoomable
+          fitLabel={w.fitAll}
           paint={{ active: state.status === 'running' ? current?.id : null, done, live, selected }}
           height={diagramHeight(shownLayout)}
           onStep={setSelected}
@@ -532,6 +534,9 @@ function AllCases({ process, layout }: { process: Process; layout: Layout }) {
         process={process}
         paint={{ strokes: paint.strokes, dimSteps: paint.dimmedSteps, dimLinks: paint.dimmedLinks }}
         height={diagramHeight(layout)}
+        minScale={0.6}
+        zoomable
+        fitLabel={t.webProcess.fitAll}
       />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="card glass" style={{ gap: 6 }}>

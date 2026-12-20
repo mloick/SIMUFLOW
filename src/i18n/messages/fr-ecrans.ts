@@ -229,6 +229,7 @@ export const frScreens = {
     thisCase: 'Ce cas',
     thisCaseNamed: (name: string): string => `Ce cas : ${name}`,
     wholeWorkflow: 'Tout le workflow',
+    fitAll: 'Tout voir',
     changeCase: 'Changer de cas',
     chooseCase: 'Choisissez le cas à étudier',
     pickHint: 'Cliquez une étape du schéma pour la modifier ici.',

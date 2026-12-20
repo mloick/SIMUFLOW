@@ -453,3 +453,7 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .pm-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font:400 12px PlusJakartaSans_500Medium,var(--f);color:var(--ink2)}
 .sfw .pm-legend span{display:flex;align-items:center;gap:7px}
 .sfw .pm-legend .pm-dia{width:11px;height:11px}
+.sfw .zoom-bar{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:3}
+.sfw .zoom-bar .chip-btn{min-width:38px;background:rgba(255,255,255,.92)}
+.sfw.dark .zoom-bar .chip-btn{background:rgba(10,30,50,.9)}
+.sfw .zoom-bar .chip-btn.on{background:#0077bb;color:#fff}

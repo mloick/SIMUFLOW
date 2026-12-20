@@ -220,6 +220,7 @@ export const enScreens: ScreenMessages = {
     thisCase: 'This case',
     thisCaseNamed: (name: string) => `This case: ${name}`,
     wholeWorkflow: 'Whole workflow',
+    fitAll: 'Fit all',
     changeCase: 'Change case',
     chooseCase: 'Choose the case to study',
     pickHint: 'Click a step on the diagram to edit it here.',
