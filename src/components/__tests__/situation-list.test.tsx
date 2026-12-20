@@ -17,7 +17,7 @@ describe('SituationList', () => {
   it('résume chaque situation et montre les avertissements de celle choisie', async () => {
     const onSelect = jest.fn();
     await render(<SituationList situations={situations} selected={3} onSelect={onSelect} skipped={2} />);
-    expect(screen.getByText('6 situations : chacune devient un process · 4 à vérifier. 2 lignes sans SLA ni étape, pas encore décrites, sont ignorées.')).toBeOnTheScreen();
+    expect(screen.getByText('6 situations, un workflow par rubrique · 4 à vérifier. 2 lignes sans SLA ni étape, pas encore décrites, sont ignorées.')).toBeOnTheScreen();
     expect(screen.getByText('Famille Y')).toBeOnTheScreen();
     expect(screen.getAllByText('Lue sans ambiguïté')).toHaveLength(2);
     expect(screen.getByText('SLA de 4 JO différent de OLA 1 + OLA 2 (6 JO).')).toBeOnTheScreen();

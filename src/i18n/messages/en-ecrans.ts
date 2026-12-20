@@ -1061,6 +1061,9 @@ export const enScreens: ScreenMessages = {
     },
     sheetToImport: 'Sheet to import',
     pageToImport: 'Page to import',
+    toImportMany: 'To import (tap a name to preview it)',
+    importMany: (n: number) => `Import ${n} workflows`,
+    toggleLabel: (name: string, on: boolean) => `${on ? 'Do not import' : 'Import'} ${name}`,
     preview: 'Preview',
     anonymized: (actors: string, name: string) => `${actors} · imported as “${name}”`,
     renamedActor: ['actor renamed', 'actors renamed'],
@@ -1076,7 +1079,7 @@ export const enScreens: ScreenMessages = {
     formOnly: 'Import the form only',
     formOnlyHint: 'The form opens without its workflow: you can link one later.',
     workflowOnly: 'Import the workflow only',
-    workflowOnlyHint: 'The template’s workflow becomes a process, without the form.',
+    workflowOnlyHint: 'The template’s workflow becomes a process (one per rubric), without the form.',
     backToForm: 'Fill in the form instead',
     import: 'Import',
     importLabel: 'Import the process',
@@ -1119,7 +1122,7 @@ export const enScreens: ScreenMessages = {
     formNext: 'Tap “See the form” to fill it in as the requester would.',
     formAlone: ' Form only: the simulation stops at submission, unless you link a workflow to it.',
     situations:
-      'Each situation of the workflow becomes a process ready to simulate: choose it below, with its reading report.',
+      'Each rubric of the workflow becomes a process ready to simulate, with its situations as the first choice: tick below the ones to import.',
     partialForm: 'No form was read (“Questions” sheet not found): only the “Process” sheets are imported.',
     noSituation: 'No situation is described yet (no SLA and no step): nothing to import.',
     formNoQuestions:
@@ -1173,7 +1176,7 @@ export const enScreens: ScreenMessages = {
     wd: (days: string) => `${days} WD`,
     unknownGroup: 'group ?',
     noStep: 'no step',
-    toImport: 'Situation to import',
+    toImport: 'Situations read',
     variants: {
       one_step: 'One step',
       escalation: 'Two steps, escalation if unresolved',
@@ -1181,7 +1184,7 @@ export const enScreens: ScreenMessages = {
       takeover: 'Taken over by the owner',
       complex_escalation: 'Step 2 if complex case',
     },
-    eachBecomes: (situations: string) => `${situations}: each one becomes a process`,
+    eachBecomes: (situations: string) => `${situations}, one workflow per rubric`,
     toFix: (n: number) => `${n} to fix`,
     toCheck: (n: number) => `${n} to check`,
     skipped: (n: number) =>

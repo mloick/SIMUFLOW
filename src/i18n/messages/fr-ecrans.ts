@@ -1096,6 +1096,9 @@ export const frScreens = {
     } as Record<string, readonly [string, string]>,
     sheetToImport: 'Onglet à importer',
     pageToImport: 'Page à importer',
+    toImportMany: 'À importer (touchez un nom pour l’aperçu)',
+    importMany: (n: number): string => `Importer ${n} workflows`,
+    toggleLabel: (name: string, on: boolean): string => `${on ? 'Ne pas importer' : 'Importer'} ${name}`,
     preview: 'Aperçu',
     anonymized: (actors: string, name: string): string => `${actors} · importé sous le nom « ${name} »`,
     renamedActor: ['acteur renommé', 'acteurs renommés'] as readonly [string, string],
@@ -1111,7 +1114,7 @@ export const frScreens = {
     formOnly: 'Importer seulement le formulaire',
     formOnlyHint: 'Le formulaire s’ouvre sans son workflow : vous pourrez en lier un plus tard.',
     workflowOnly: 'Importer seulement le workflow',
-    workflowOnlyHint: 'Le workflow du template devient un process, sans le formulaire.',
+    workflowOnlyHint: 'Le workflow du template devient un process (un par rubrique), sans le formulaire.',
     backToForm: 'Remplir plutôt le formulaire',
     import: 'Importer',
     importLabel: 'Importer le process',
@@ -1154,7 +1157,7 @@ export const frScreens = {
     formNext: 'Touchez « Voir le formulaire » pour le remplir comme le demandeur.',
     formAlone: ' Formulaire seul : la simulation s’arrête à l’envoi, sauf si vous lui liez un workflow.',
     situations:
-      'Chaque situation du workflow devient un process prêt à simuler : choisissez-la plus bas, avec son rapport de lecture.',
+      'Chaque rubrique du workflow devient un process prêt à simuler, avec ses situations comme premier choix : cochez plus bas celles à importer.',
     partialForm:
       'Aucun formulaire n’a été lu (onglet « Questions » introuvable) : seuls les onglets « Process » s’importent.',
     noSituation: 'Aucune situation n’est encore décrite (ni SLA ni étape) : rien à importer.',
@@ -1209,7 +1212,7 @@ export const frScreens = {
     wd: (days: string): string => `${days} JO`,
     unknownGroup: 'groupe ?',
     noStep: 'aucune étape',
-    toImport: 'Situation à importer',
+    toImport: 'Situations lues',
     variants: {
       one_step: 'Une étape',
       escalation: 'Deux étapes, escalade si non résolu',
@@ -1217,7 +1220,7 @@ export const frScreens = {
       takeover: 'Reprise en main par le propriétaire',
       complex_escalation: 'Étape 2 si cas complexe',
     },
-    eachBecomes: (situations: string): string => `${situations} : chacune devient un process`,
+    eachBecomes: (situations: string): string => `${situations}, un workflow par rubrique`,
     toFix: (n: number): string => `${n} à corriger`,
     toCheck: (n: number): string => `${n} à vérifier`,
     skipped: (n: number): string =>
