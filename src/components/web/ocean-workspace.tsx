@@ -6,7 +6,7 @@ import { caseView } from '@/components/web/case-view';
 import { OceanDiagram } from '@/components/web/ocean-diagram';
 import { StepActions, StepAfter, StepFields, StepKindChoice, type StepApply } from '@/components/web/ocean-step-edit';
 import { FamilyColors } from '@/constants/theme';
-import { isImported, updateImportedProcess, useCloudId } from '@/data/process-store';
+import { isImported, isInCloud, removeImportedProcess, updateImportedProcess, useCloudId } from '@/data/process-store';
 import { useShared } from '@/data/shared-store';
 import { useTrackings } from '@/data/tracking-store';
 import { explainIssue, summarize, type Process, type Step } from '@/domain';
@@ -17,6 +17,7 @@ import { overviewOf, paintFamilies } from '@/simulation/families';
 import { layoutProcess } from '@/simulation/layout';
 import { pathCount } from '@/simulation/runs';
 import { formatMoment } from '@/tracking/format';
+import { confirmAction } from '@/utils/confirm';
 
 /**
  * L'espace de travail d'un process dans la version web, à l'identique de la
@@ -93,6 +94,25 @@ export function OceanWorkspace({ process, initialTab = 'apercu' }: { process: Pr
               onClick={() => router.push({ pathname: '/export/[id]', params: { id } })}>
               {w.export}
             </button>
+            {isImported(id) && (
+              <button
+                type="button"
+                className="btn gh danger-text"
+                onClick={() =>
+                  confirmAction(
+                    t.detail.deleteTitle,
+                    isInCloud(id) ? t.detail.deleteCloud(process.name) : t.detail.deleteLocal(process.name),
+                    t.detail.delete,
+                    () => {
+                      removeImportedProcess(id);
+                      router.navigate('/process');
+                    },
+                    t.common.cancel,
+                  )
+                }>
+                {t.detail.delete}
+              </button>
+            )}
           </div>
         </div>
 

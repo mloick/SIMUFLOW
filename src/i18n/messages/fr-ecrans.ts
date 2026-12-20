@@ -147,6 +147,15 @@ export const frScreens = {
     sharedChip: 'Partagé · à relire',
     empty: 'Aucun process ici. Importez un schéma, un tableau ou une photo pour commencer.',
     search: 'Rechercher un process',
+    select: 'Sélectionner',
+    selectOne: (name: string, on: boolean): string => `${on ? 'Ne plus choisir' : 'Choisir'} ${name}`,
+    selected: (n: number): string => `${n} process choisi${n > 1 ? 's' : ''}`,
+    selectAll: 'Tout choisir',
+    deleteSelected: 'Supprimer',
+    cancel: 'Annuler',
+    deleteManyTitle: (n: number): string => `Supprimer ${n} process ?`,
+    deleteManyText: (n: number, cloud: number): string =>
+      `${n > 1 ? 'Ils seront retirés' : 'Il sera retiré'} de cet appareil${cloud > 0 ? `, et ${cloud} de votre compte aussi` : ''}. Les exemples ne se suppriment pas.`,
   },
 
   /** Éditeur d'un process, version web (même organisation que l'éditeur de formulaire). */

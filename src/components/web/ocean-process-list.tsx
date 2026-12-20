@@ -4,9 +4,11 @@ import { useMemo, useState } from 'react';
 import type { SharedProcess } from '@/backend/shared';
 import { splitExamples } from '@/data/examples';
 import { useProcessList } from '@/data/process-list';
+import { isImported, isInCloud, removeImportedProcess } from '@/data/process-store';
 import { useSharedProcesses } from '@/data/shared-store';
 import { summarize, type Process } from '@/domain';
 import { useT } from '@/i18n';
+import { confirmAction } from '@/utils/confirm';
 
 /**
  * Rubrique « Process » de la version web dans le cadre Océan, reprise de la
@@ -55,6 +57,30 @@ export function OceanProcessList() {
   }, [processes, shared]);
   const items = filterItems(groups, filter);
   const total = groups.own.length + groups.shared.length;
+  // Sélection : seulement mes process importés (ni les exemples, ni ceux partagés avec moi).
+  const [selecting, setSelecting] = useState(false);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const deletable = items
+    .filter((item) => !item.sharedBy && isImported(item.process.id))
+    .map((item) => item.process.id);
+  const picked = chosen.filter((id) => deletable.includes(id));
+  const toggle = (id: string) =>
+    setChosen(chosen.includes(id) ? chosen.filter((item) => item !== id) : [...chosen, id]);
+  const stopSelecting = () => {
+    setSelecting(false);
+    setChosen([]);
+  };
+  const deletePicked = () =>
+    confirmAction(
+      w.deleteManyTitle(picked.length),
+      w.deleteManyText(picked.length, picked.filter((id) => isInCloud(id)).length),
+      w.deleteSelected,
+      () => {
+        for (const id of picked) removeImportedProcess(id);
+        stopSelecting();
+      },
+      w.cancel,
+    );
 
   return (
     <div className="view stag" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -66,9 +92,20 @@ export function OceanProcessList() {
             {w.title}
           </h1>
         </div>
-        <button type="button" className="btn" onClick={() => router.push('/import')}>
-          {w.add}
-        </button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          {groups.own.length > 0 && (
+            <button
+              type="button"
+              className={selecting ? 'btn gh on' : 'btn gh'}
+              aria-pressed={selecting}
+              onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
+              {selecting ? w.cancel : w.select}
+            </button>
+          )}
+          <button type="button" className="btn" onClick={() => router.push('/import')}>
+            {w.add}
+          </button>
+        </div>
       </div>
       <div className="tabs" role="tablist">
         <div className="tind" style={{ transform: `translateX(${FILTERS.indexOf(filter) * TAB_WIDTH}px)` }} />
@@ -91,15 +128,41 @@ export function OceanProcessList() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
           {items.map((item) => (
-            <ProcessCard key={item.process.id} item={item} />
+            <ProcessCard
+              key={item.process.id}
+              item={item}
+              select={
+                selecting && deletable.includes(item.process.id)
+                  ? { on: picked.includes(item.process.id), toggle: () => toggle(item.process.id) }
+                  : undefined
+              }
+            />
           ))}
+        </div>
+      )}
+      {selecting && (
+        <div className="sel-bar" role="toolbar" aria-label={w.selected(picked.length)}>
+          <span>{w.selected(picked.length)}</span>
+          <button
+            type="button"
+            className="btn gh sm"
+            disabled={picked.length === deletable.length}
+            onClick={() => setChosen(deletable)}>
+            {w.selectAll}
+          </button>
+          <button type="button" className="btn sm danger" disabled={picked.length === 0} onClick={deletePicked}>
+            {w.deleteSelected}
+          </button>
+          <button type="button" className="btn gh sm" onClick={stopSelecting}>
+            {w.cancel}
+          </button>
         </div>
       )}
     </div>
   );
 }
 
-function ProcessCard({ item }: { item: Item }) {
+function ProcessCard({ item, select }: { item: Item; select?: { on: boolean; toggle: () => void } }) {
   const t = useT();
   const d = t.webDashboard;
   const { process, sharedBy, issues } = item;
@@ -110,7 +173,19 @@ function ProcessCard({ item }: { item: Item }) {
   const label = issues > 0 ? d.issues(issues) : sharedBy ? t.webProcessList.sharedChip : d.noIssue;
 
   return (
-    <div className="card glass tilt" style={{ cursor: 'default', minHeight: 210 }}>
+    <div
+      className={select?.on ? 'card glass tilt picked' : 'card glass tilt'}
+      style={{ cursor: 'default', minHeight: 210, position: 'relative' }}>
+      {select && (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={select.on}
+          aria-label={t.webProcessList.selectOne(process.name, select.on)}
+          className={select.on ? 'pick on' : 'pick'}
+          onClick={select.toggle}
+        />
+      )}
       <div
         aria-hidden
         style={{
