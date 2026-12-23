@@ -433,6 +433,11 @@ export const frScreens = {
     sendButton: 'Envoyer',
     byCondition: 'Grâce à la condition',
     chooses: 'Choisit le chemin',
+    followsAnswer: 'Le parcours suit ce choix',
+    notLinked: 'Pas relié au workflow',
+    notOnPath: 'Ne change pas le chemin',
+    notLinkedForm:
+      'Les choix de ce formulaire ne portent pas les mêmes noms que les cas du workflow : changer une réponse ne change pas le parcours.',
     workflow: 'Le workflow lié',
     steps: (name: string, n: number, paths: number): string =>
       `${name} · ${n} étape${n > 1 ? 's' : ''} · ${paths} chemin${paths > 1 ? 's' : ''}`,
