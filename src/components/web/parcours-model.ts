@@ -1,5 +1,5 @@
-import type { LinkedWorkflow } from "@/data/form-store";
-import { shortestPath, type Process } from "@/domain";
+import type { LinkedWorkflow } from '@/data/form-store';
+import { shortestPath, type Process } from '@/domain';
 import {
   answersOf,
   answerText,
@@ -13,7 +13,7 @@ import {
   type FormAnswers,
   type FormQuestion,
   type FormTemplate,
-} from "@/import/tableau";
+} from '@/import/tableau';
 
 /**
  * Le « Parcours complet » d'une demande (vue « parcours » de la maquette web),
@@ -47,7 +47,7 @@ export type ParcoursField = {
 export type ParcoursStation = {
   id: string;
   title: string;
-  kind: "task" | "decision" | "parallel" | "end";
+  kind: 'task' | 'decision' | 'parallel' | 'end';
   actor: string | null;
   /** Délai prévu (OLA), en jours ouvrés. */
   duration: number | null;
@@ -71,33 +71,26 @@ export type Parcours = {
   slaDays: number | null;
 };
 
-const firstLine = (label: string) => label.split("\n")[0] ?? "";
+const firstLine = (label: string) => label.split('\n')[0] ?? '';
 
 const plain = (text: string) =>
   text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/\s+/g, " ")
+    .replace(/\s+/g, ' ')
     .trim();
 /** Un choix du formulaire et un cas du workflow qui portent le même nom (aux accents et majuscules près). */
-const sameLabel = (option: string, label: string) =>
-  plain(option) === plain(label);
+const sameLabel = (option: string, label: string) => plain(option) === plain(label);
 
 /** Le choix qui affiche le plus de questions suivantes ; le premier sinon. */
-function unlockingChoice(
-  question: FormQuestion,
-  form: FormTemplate,
-): string | undefined {
+function unlockingChoice(question: FormQuestion, form: FormTemplate): string | undefined {
   const choices = answersOf(question);
   let best = choices[0];
   let bestCount = 0;
   for (const choice of choices) {
     const count = form.questions.filter((item) =>
-      item.conditions.some(
-        (condition) =>
-          condition.question === question.n && condition.equals === choice,
-      ),
+      item.conditions.some((condition) => condition.question === question.n && condition.equals === choice),
     ).length;
     if (count > bestCount) {
       best = choice;
@@ -108,36 +101,22 @@ function unlockingChoice(
 }
 
 /** Une réponse d'exemple pour une question. */
-function sampleAnswer(
-  question: FormQuestion,
-  form: FormTemplate,
-  sample: SampleValues,
-  forced?: string,
-): FormAnswer {
-  if (forced !== undefined)
-    return question.type === "checkbox" && !question.single ? [forced] : forced;
-  if (
-    listKind(question.type) === "fields" &&
-    question.fields.some((field) => field.trim())
-  ) {
-    return Object.fromEntries(
-      question.fields
-        .filter((field) => field.trim())
-        .map((field) => [field, sample.text]),
-    );
+function sampleAnswer(question: FormQuestion, form: FormTemplate, sample: SampleValues, forced?: string): FormAnswer {
+  if (forced !== undefined) return question.type === 'checkbox' && !question.single ? [forced] : forced;
+  if (listKind(question.type) === 'fields' && question.fields.some((field) => field.trim())) {
+    return Object.fromEntries(question.fields.filter((field) => field.trim()).map((field) => [field, sample.text]));
   }
   const choice = unlockingChoice(question, form);
-  if (choice !== undefined)
-    return question.type === "checkbox" && !question.single ? [choice] : choice;
-  if (question.type === "date") return sample.date;
-  if (question.type === "email") return sample.email;
-  if (question.type === "attachment") return sample.file;
+  if (choice !== undefined) return question.type === 'checkbox' && !question.single ? [choice] : choice;
+  if (question.type === 'date') return sample.date;
+  if (question.type === 'email') return sample.email;
+  if (question.type === 'attachment') return sample.file;
   return sample.text;
 }
 
 /** Les libellés des chemins du workflow (situations, ou pages d'un schéma qui en a plusieurs). */
 function pathLabels(workflow: LinkedWorkflow): string[] {
-  return workflow.kind === "situations"
+  return workflow.kind === 'situations'
     ? workflow.situations.map((situation) => situation.label)
     : (workflow.pages ?? []).map((page) => pageLabel(page.name));
 }
@@ -151,12 +130,9 @@ export function stationsOf(process: Process): ParcoursStation[] {
   const stations: ParcoursStation[] = [];
   path.steps.forEach((item, index) => {
     const step = steps.get(item.stepId);
-    if (!step || step.kind === "start") return;
+    if (!step || step.kind === 'start') return;
     const next = path.steps[index + 1];
-    const branch =
-      step.kind === "decision" && next?.linkId
-        ? (links.get(next.linkId)?.label ?? null)
-        : null;
+    const branch = step.kind === 'decision' && next?.linkId ? (links.get(next.linkId)?.label ?? null) : null;
     stations.push({
       id: step.id,
       title: step.title,
@@ -182,13 +158,8 @@ export function buildParcours(
 ): Parcours {
   const labels = workflow ? pathLabels(workflow) : [];
   const link = labels.length > 0 ? findLabelLink(form, labels) : null;
-  const choices = link
-    ? link.question.options.filter((_, index) => link.matches[index] >= 0)
-    : [];
-  const safeChoice =
-    choices.length > 0
-      ? ((choice % choices.length) + choices.length) % choices.length
-      : 0;
+  const choices = link ? link.question.options.filter((_, index) => link.matches[index] >= 0) : [];
+  const safeChoice = choices.length > 0 ? ((choice % choices.length) + choices.length) % choices.length : 0;
   const chosenOption = choices[safeChoice];
 
   // Les réponses, dans l'ordre : une question cachée ne reçoit pas de réponse.
@@ -211,35 +182,23 @@ export function buildParcours(
     value: answerText(question, answers[question.n]),
     byCondition: question.conditions.length > 0,
     chooses: link?.question.n === question.n,
-    options:
-      question.type === "checkbox" && !question.single
-        ? []
-        : answersOf(question),
+    options: question.type === 'checkbox' && !question.single ? [] : answersOf(question),
   }));
 
   let process: Process | null = null;
   let pathLabel: string | null = null;
   let slaDays: number | null = null;
-  if (workflow?.kind === "situations") {
-    const index =
-      link && chosenOption !== undefined
-        ? link.matches[link.question.options.indexOf(chosenOption)]
-        : 0;
+  if (workflow?.kind === 'situations') {
+    const index = link && chosenOption !== undefined ? link.matches[link.question.options.indexOf(chosenOption)] : 0;
     const situation = workflow.situations[index ?? 0];
     if (situation) {
-      process = situationToProcess(situation, "parcours");
+      process = situationToProcess(situation, 'parcours');
       pathLabel = situation.label;
       slaDays = situation.slaDays;
     }
-  } else if (workflow?.kind === "process") {
-    const index =
-      link && chosenOption !== undefined
-        ? link.matches[link.question.options.indexOf(chosenOption)]
-        : -1;
-    process =
-      (index !== undefined && index >= 0
-        ? workflow.pages?.[index]
-        : undefined) ?? workflow.process;
+  } else if (workflow?.kind === 'process') {
+    const index = link && chosenOption !== undefined ? link.matches[link.question.options.indexOf(chosenOption)] : -1;
+    process = (index !== undefined && index >= 0 ? workflow.pages?.[index] : undefined) ?? workflow.process;
     pathLabel = link ? (labels[index ?? 0] ?? null) : null;
   }
 
@@ -262,11 +221,6 @@ export function caseOfAnswer(labels: string[], answer: string): number {
 }
 
 /** Jours ouvrés écoulés une fois passées les `count` premières étapes. */
-export function elapsedDays(
-  stations: ParcoursStation[],
-  count: number,
-): number {
-  return stations
-    .slice(0, Math.max(0, count))
-    .reduce((sum, station) => sum + (station.duration ?? 0), 0);
+export function elapsedDays(stations: ParcoursStation[], count: number): number {
+  return stations.slice(0, Math.max(0, count)).reduce((sum, station) => sum + (station.duration ?? 0), 0);
 }

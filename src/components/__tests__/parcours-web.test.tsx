@@ -6,7 +6,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { lireExemple } from '../../../jest/lire-exemple';
-import { buildParcours, elapsedDays } from '@/components/web/parcours-model';
+import { buildParcours, caseOfAnswer, elapsedDays } from '@/components/web/parcours-model';
 import { readFormTemplate, readTableFile, workbookToSituations } from '@/import/tableau';
 
 const workbook = readTableFile('formulaire-et-workflow.xlsx', lireExemple('formulaire-et-workflow.xlsx'));
@@ -38,6 +38,26 @@ describe('Parcours complet, version web', () => {
     const parcours = buildParcours(form, null, 0, sample);
     expect(parcours.stations).toEqual([]);
     expect(parcours.fields.length).toBeGreaterThan(0);
+  });
+
+  it('propose les autres réponses de la question qui choisit le chemin', () => {
+    const chooser = buildParcours(form, workflow, 0, sample).fields.find((field) => field.chooses)!;
+    expect(chooser.options).toContain('Cas 1');
+    expect(chooser.options).toContain('Cas 3');
+  });
+
+  it('garde une réponse changée à la main, même sans cas du même nom', () => {
+    const chooser = buildParcours(form, workflow, 0, sample).fields.find((field) => field.chooses)!;
+    const parcours = buildParcours(form, workflow, 0, sample, undefined, { [chooser.n]: 'Autre réponse' });
+    expect(parcours.fields.find((field) => field.chooses)?.value).toBe('Autre réponse');
+    // Le chemin ne bouge pas : l'écran le signale (« Pas relié au workflow »).
+    expect(parcours.pathLabel).toBe(situations[0].label);
+  });
+
+  it('trouve le cas qui porte le nom d’une réponse, aux accents et majuscules près', () => {
+    const labels = ['Mot de passe', 'Réseau / VPN'];
+    expect(caseOfAnswer(labels, 'reseau / vpn')).toBe(1);
+    expect(caseOfAnswer(labels, 'Application métier')).toBe(-1);
   });
 
   it('additionne les délais des étapes passées', () => {
