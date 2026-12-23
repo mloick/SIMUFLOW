@@ -688,6 +688,10 @@ La rubrique allumée vient de `railIndexFor(pathname)` (préfixes : `/process`, 
 
 ![Parcours complet : une réponse sans cas du même nom, « Pas relié au workflow »](captures/etape-w34-parcours-pas-relie.png)
 
+En mode sombre, les lignes du formulaire prennent un fond sombre (`.sfw.dark .pfr`), comme les autres cartes, pour que les réponses claires restent lisibles :
+
+![Parcours complet en mode sombre : le formulaire lisible](captures/etape-w34-parcours-sombre.png)
+
 Avant l'étape w29, la carte se lisait de haut en bas :
 
 ![Parcours complet : le formulaire et la carte du workflow](captures/etape-w25-parcours-carte.png)
