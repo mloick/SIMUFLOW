@@ -399,6 +399,12 @@ to{clip-path:inset(0 0 0 0)}
 .sfw .btn:disabled{opacity:.45;cursor:default}
 .sfw.dark .chip-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 .sfw.dark .chip-btn.on{background:#3aa0e0;border-color:#3aa0e0;color:#04121f}
+.sfw.dark .pfr{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+.sfw.dark .pfr.cond{border-color:rgba(111,224,182,.45)}
+.sfw.dark .pfr .psel{color-scheme:dark}
+.sfw.dark .pfr .psel option{background:#0d2236;color:var(--ink)}
+.sfw.dark .pfr .tg.bad,.sfw.dark .pwarn{background:var(--warnbg);color:var(--warn)}
+.sfw.dark .pnow.fin{background:linear-gradient(135deg,rgba(60,200,150,.18),rgba(255,255,255,.04))}
 .sfw .pst-label{max-width:100%;padding:0 8px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sfw .stn .nm{overflow-wrap:anywhere}
 .sfw .pst{min-width:0}
