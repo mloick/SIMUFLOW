@@ -423,6 +423,11 @@ export const enScreens: ScreenMessages = {
     sendButton: 'Send',
     byCondition: 'Thanks to the condition',
     chooses: 'Chooses the path',
+    followsAnswer: 'The path follows this choice',
+    notLinked: 'Not linked to the workflow',
+    notOnPath: 'Does not change the path',
+    notLinkedForm:
+      'The choices of this form do not have the same names as the workflow cases: changing an answer does not change the path.',
     workflow: 'The linked workflow',
     steps: (name: string, n: number, paths: number): string =>
       `${name} · ${n} step${n > 1 ? 's' : ''} · ${paths} path${paths > 1 ? 's' : ''}`,

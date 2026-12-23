@@ -40,6 +40,8 @@ export type ParcoursField = {
   byCondition: boolean;
   /** C'est la réponse qui choisit le chemin du workflow. */
   chooses: boolean;
+  /** Les autres réponses possibles, quand on peut changer celle-ci dans le parcours (choix unique). */
+  options: string[];
 };
 
 export type ParcoursStation = {
@@ -151,6 +153,8 @@ export function buildParcours(
   sample: SampleValues,
   /** Le cas suivi dans le workflow (« PV de livraison ») : une question qui le propose y répond. */
   caseLabel?: string,
+  /** Les réponses changées à la main dans le formulaire du parcours (numéro de question → choix). */
+  picked: Record<number, string> = {},
 ): Parcours {
   const labels = workflow ? pathLabels(workflow) : [];
   const link = labels.length > 0 ? findLabelLink(form, labels) : null;
@@ -163,11 +167,12 @@ export function buildParcours(
   for (const question of form.questions) {
     if (!expectsAnswer(question)) continue;
     const forced =
-      link && question.n === link.question.n
+      picked[question.n] ??
+      (link && question.n === link.question.n
         ? chosenOption
         : caseLabel
           ? answersOf(question).find((option) => sameLabel(option, caseLabel))
-          : undefined;
+          : undefined);
     answers[question.n] = sampleAnswer(question, form, sample, forced);
   }
   const shown = visibleQuestions(form.questions, answers).filter(expectsAnswer);
@@ -177,6 +182,7 @@ export function buildParcours(
     value: answerText(question, answers[question.n]),
     byCondition: question.conditions.length > 0,
     chooses: link?.question.n === question.n,
+    options: question.type === 'checkbox' && !question.single ? [] : answersOf(question),
   }));
 
   let process: Process | null = null;
@@ -207,6 +213,11 @@ export function buildParcours(
     stations: process ? stationsOf(process) : [],
     slaDays,
   };
+}
+
+/** Le cas du workflow qui porte le nom de cette réponse (aux accents et majuscules près), ou -1. */
+export function caseOfAnswer(labels: string[], answer: string): number {
+  return labels.findIndex((label) => sameLabel(answer, label));
 }
 
 /** Jours ouvrés écoulés une fois passées les `count` premières étapes. */

@@ -682,6 +682,12 @@ La rubrique allumée vient de `railIndexFor(pathname)` (préfixes : `/process`, 
 
 ![Parcours complet en ligne : choix du cas, Oui sur la ligne, Non dessous](captures/etape-w29-parcours-en-ligne.png)
 
+**Changer une réponse dans le formulaire** (étape w34). Dans le formulaire du parcours, une question à choix unique a un menu (`ParcoursField.options`, `select.psel`). `buildParcours` reçoit les réponses changées à la main (`picked`, numéro de question → choix), qui passent avant l'exemple. Dans `OceanParcours`, `pickAnswer` : pour la question qui choisit le workflow, une réponse présente dans `parcours.choices` change `choice` (comme la puce du haut) ; pour une autre question, `caseOfAnswer` cherche le cas du premier aiguillage qui porte le même nom (aux accents et majuscules près) et change `caseIndex`. La lecture repart alors de l'envoi (phase 1), sans rejouer la saisie, et la réponse est marquée « Le parcours suit ce choix ». Sans cas du même nom, la réponse est gardée (les questions conditionnelles suivent), le parcours ne bouge pas et la ligne passe en orange, « Pas relié au workflow » (`.pfr.warn`) ; si aucune question du formulaire ne peut choisir un cas, un bandeau le dit au-dessus (`.pwarn`). Les liaisons se font seulement par le nom : relier à la main un choix et un cas aux noms différents n'existe pas encore. Une puce du haut efface les réponses changées qui choisissent un cas. Tests : `parcours-web.test.tsx` (menu, réponse gardée sans cas, `caseOfAnswer`).
+
+![Parcours complet : la réponse changée dans le formulaire, suivie par le parcours](captures/etape-w34-parcours-changer-reponse.png)
+
+![Parcours complet : une réponse sans cas du même nom, « Pas relié au workflow »](captures/etape-w34-parcours-pas-relie.png)
+
 Avant l'étape w29, la carte se lisait de haut en bas :
 
 ![Parcours complet : le formulaire et la carte du workflow](captures/etape-w25-parcours-carte.png)

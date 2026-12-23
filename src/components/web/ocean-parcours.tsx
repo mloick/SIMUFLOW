@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildParcoursMap, stepsAtLevel, type ForkKind, type MapNode } from '@/components/web/parcours-map';
 import { firstRoute, onlyCase, shortTitle } from '@/components/web/parcours-line';
-import { buildParcours, elapsedDays } from '@/components/web/parcours-model';
+import { buildParcours, caseOfAnswer, elapsedDays, type ParcoursField } from '@/components/web/parcours-model';
 import { useShownForm } from '@/data/form-store';
 import { useT } from '@/i18n';
 import { pathCount } from '@/simulation/runs';
@@ -33,17 +33,21 @@ export function OceanParcours() {
   /** Le cas suivi : une sortie du premier aiguillage (« Quelle situation ? »), ou -1 pour tous. */
   const [caseIndex, setCaseIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
+  /** Les réponses changées dans le formulaire du parcours, et la dernière changée (pour l'allumer). */
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const [changed, setChanged] = useState<{ n: number; linked: boolean; at: number } | null>(null);
   const base = useMemo(
-    () => (shown ? buildParcours(shown.form, shown.workflow, choice, w.sample) : null),
-    [shown, choice, w.sample],
+    () => (shown ? buildParcours(shown.form, shown.workflow, choice, w.sample, undefined, picked) : null),
+    [shown, choice, w.sample, picked],
   );
   const route = useMemo(() => (base?.process ? firstRoute(base.process) : null), [base]);
   const caseLabel =
     route && caseIndex >= 0 ? route.links[Math.min(caseIndex, route.links.length - 1)]?.label : undefined;
   // Le formulaire d'exemple répond comme le cas suivi, quand une de ses questions propose ce cas.
   const parcours = useMemo(
-    () => (shown && caseLabel ? buildParcours(shown.form, shown.workflow, choice, w.sample, caseLabel) : base),
-    [shown, choice, w.sample, caseLabel, base],
+    () =>
+      shown && caseLabel ? buildParcours(shown.form, shown.workflow, choice, w.sample, caseLabel, picked) : base,
+    [shown, choice, w.sample, caseLabel, base, picked],
   );
   const stations = parcours?.stations ?? [];
   const answers = useMemo(() => parcours?.fields.map((field) => field.value) ?? [], [parcours]);
@@ -117,15 +121,58 @@ export function OceanParcours() {
     if (phase >= last) setPhase(0);
     setRunning(true);
   };
+  const caseLabels = route ? route.links.map((link) => link.label ?? '') : [];
+  /** Cette réponse choisit-elle le chemin (le workflow, ou un cas du premier aiguillage) ? */
+  const drives = (field: ParcoursField) =>
+    field.chooses || field.options.some((option) => caseOfAnswer(caseLabels, option) >= 0);
+  const withoutDrivers = (current: Record<number, string>) =>
+    Object.fromEntries(
+      Object.entries(current).filter(([n]) => {
+        const field = parcours.fields.find((item) => item.n === Number(n));
+        return !field || !drives(field);
+      }),
+    );
   const pickChoice = (index: number) => {
     setChoice(index);
     setCaseIndex(0);
+    setPicked({});
+    setChanged(null);
     restart();
   };
   const pickCase = (index: number) => {
     setCaseIndex(index);
+    setPicked(withoutDrivers);
+    setChanged(null);
     restart();
   };
+  /** Une réponse changée dans le formulaire : le parcours suit, quand elle porte le nom d'un chemin ou d'un cas. */
+  const pickAnswer = (field: ParcoursField, value: string) => {
+    let linked = false;
+    const next = { ...picked, [field.n]: value };
+    if (field.chooses) {
+      const index = parcours.choices.indexOf(value);
+      if (index >= 0) {
+        linked = true;
+        setChoice(index);
+        setCaseIndex(0);
+        delete next[field.n];
+      }
+    } else {
+      const index = caseOfAnswer(caseLabels, value);
+      if (index >= 0) {
+        linked = true;
+        setCaseIndex(index);
+        delete next[field.n];
+      }
+    }
+    setPicked(next);
+    setChanged((previous) => ({ n: field.n, linked, at: (previous?.at ?? 0) + 1 }));
+    // Le parcours repart de l'envoi de la demande, sans rejouer la saisie.
+    setPhase(1);
+    setRunning(true);
+  };
+  const anyDriver = parcours.fields.some(drives);
+  const linkable = parcours.choices.length > 1 || (route?.links.length ?? 0) > 1;
   const zoomTo = (next: number) => setZoom(Math.min(2, Math.max(0.3, Math.round(next * 20) / 20)));
   const fitAll = () => {
     const box = scroller.current;
@@ -328,7 +375,10 @@ export function OceanParcours() {
                 ? w.fillText + (conditional ? w.fillCondition(conditional.label) : '')
                 : phase === 1
                   ? w.sendText +
-                    (chooser && parcours.chooserLabel && parcours.pathLabel
+                    (chooser &&
+                    !(changed && !changed.linked && changed.n === chooser.n) &&
+                    parcours.chooserLabel &&
+                    parcours.pathLabel
                       ? w.sendChooses(chooser.value, parcours.chooserLabel, parcours.pathLabel)
                       : '') +
                     (map.levels === 0 ? ` ${w.noWorkflow}` : '')
@@ -371,14 +421,34 @@ export function OceanParcours() {
               </div>
               <span className={phase >= 1 ? 'chip o' : 'chip n'}>{phase >= 1 ? w.sent : w.inProgress}</span>
             </div>
+            {linkable && !anyDriver && <p className="pwarn">{w.notLinkedForm}</p>}
             {parcours.fields.map((field, i) => {
-              const used = field.chooses && phase === 1;
-              const tag =
-                field.chooses && phase >= 1 ? w.chooses : field.byCondition && phase === 0 ? w.byCondition : null;
+              const isDriver = drives(field);
+              const used = (field.chooses || (isDriver && changed?.n === field.n)) && phase === 1;
+              const justChanged = changed?.n === field.n;
+              const tag = justChanged
+                ? changed.linked
+                  ? w.followsAnswer
+                  : isDriver || field.options.length === 0
+                    ? w.notLinked
+                    : w.notOnPath
+                : (field.chooses || isDriver) && phase >= 1
+                  ? w.chooses
+                  : field.byCondition && phase === 0
+                    ? w.byCondition
+                    : null;
+              const warn = justChanged && !changed.linked && (isDriver || !anyDriver);
               return (
                 <div
-                  key={`${phase === 0 ? 'typ' : 'ok'}-${field.n}`}
-                  className={['pfr', phase === 0 && 'typ', field.byCondition && 'cond', used && 'used']
+                  key={`${phase === 0 ? 'typ' : 'ok'}-${field.n}-${justChanged ? changed.at : 0}`}
+                  className={[
+                    'pfr',
+                    phase === 0 && 'typ',
+                    field.byCondition && 'cond',
+                    used && 'used',
+                    justChanged && 'chg',
+                    warn && 'warn',
+                  ]
                     .filter(Boolean)
                     .join(' ')}
                   style={{
@@ -390,9 +460,23 @@ export function OceanParcours() {
                     style={{
                       animationDelay: `${phase === 0 ? Math.min(i, 12) * 0.25 : 0}s`,
                     }}>
-                    {field.value}
+                    {field.options.length > 1 ? (
+                      <select
+                        className="psel"
+                        value={field.value}
+                        aria-label={field.label}
+                        onChange={(event) => pickAnswer(field, event.target.value)}>
+                        {field.options.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      field.value
+                    )}
                   </span>
-                  {tag && <span className="tg">{tag}</span>}
+                  {tag && <span className={warn ? 'tg bad' : 'tg'}>{tag}</span>}
                 </div>
               );
             })}
